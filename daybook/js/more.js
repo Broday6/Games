@@ -44,7 +44,7 @@ const MORE_META = {
   'Invoices': ['invoices', 'mail', () => `Next number ${S.settings.nextInv}`],
   'Fitness': ['gym', 'gym', () => `${S.settings.units}, ${S.settings.rest}s rest`],
   'Check-ins': ['checkins', 'sun', () => (S.settings.checkins === 'off' ? 'Off' : `${S.settings.amTime} and ${S.settings.pmTime}`)],
-  'To-dos and Today': ['today', 'life', () => 'Categories, Today layout'],
+  'To-dos and Today': ['today', 'life', () => 'To-do categories'],
   'Install on your phone': ['install', 'download', () => 'Home screen icon'],
   'Your data': ['data', 'copy', () => 'Backup, restore, sync'],
 };
@@ -57,9 +57,9 @@ function hubify(html) {
     const [id, ic, sub] = MORE_META[title] || [title.toLowerCase().replace(/\W+/g, '-'), 'more', () => ''];
     return { id, title, icon: ic, sub: sub(), html: () => x.replace(/<header class="group-head"><h3>.*?<\/h3>/, '<header class="group-head">') };
   });
-  return hubView({ cur: S.ui.moreTab, act: 'more-open', backLabel: 'More', sections: secs }) + (S.ui.moreTab ? '' : `<p class="muted small center">${tail[1] || ''}`);
+  return hubView({ cur: S.ui.moreTab, act: 'more-open', backLabel: 'You', sections: secs }) + (S.ui.moreTab ? '' : `<p class="muted small center">${tail[1] || ''}`);
 }
-acts['more-open'] = el => { S.ui.moreTab = el.dataset.v; commit(); window.scrollTo(0, 0); };
+acts['more-open'] = el => { S.ui.moreTab = el.dataset.v; S.ui.lifeSec = ''; commit(); window.scrollTo(0, 0); };
 
 export function view() {
   const counts = `${S.jobs.length} jobs · ${S.time.length} time entries · ${S.invoices.length} invoices · ${S.workouts.length} workouts · ${S.checkins.length} check-ins · ${S.goals.length} goals`;
@@ -111,7 +111,7 @@ export function view() {
         <span class="muted small">${['morning', 'evening', 'weekly'].some(k => customQ(k).length) ? 'Using your questions' : 'Using Daybook\'s rotating questions'}</span></div></div></section>
     <section class="group"><header class="group-head"><h3>To-dos and Today</h3></header><div class="panel pad form">
       ${f('cats', 'To-do categories', 'Comma separated. Rename or add your own, like Church or Family. In quick add, type #home to file a to-do.')}
-      <div><button type="button" class="btn ghost" data-act="today-layout">${icon('more')} Customize Today</button></div></div></section>
+</div></section>
     <section class="group"><header class="group-head"><h3>Install on your phone</h3></header><div class="panel pad">${installHelp()}</div></section>
     <section class="group"><header class="group-head"><h3>Your data</h3>${sync.state === 'on' ? '<span class="pill good">Synced</span>' : ''}</header><div class="panel pad">
       <p class="muted small">${counts}. ${sync.state === 'on'

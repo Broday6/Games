@@ -197,9 +197,9 @@ function applyVoice(p, heard) {
 // ---------- active workout ----------
 const newItem = (exId, n = 3, lo = 8, hi = 12) => ({ exId, lo, hi, sets: Array.from({ length: n }, () => ({ w: '', r: '', rpe: '', done: false })) });
 function startWorkout(name, items, templateId = '') {
-  if (S.active) { S.ui.gymTab = 'workout'; commit(); return toast('Finish or discard the workout in progress first.'); }
+  if (S.active) { S.ui.gymTab = ''; commit(); return toast('Finish or discard the workout in progress first.'); }
   S.active = { id: uid(), name, templateId, date: today(), start: Date.now(), items, hr: null, focus: 0, restEnd: 0, restTotal: 0 };
-  S.ui.gymTab = 'workout';
+  S.ui.gymTab = '';
   unlockAudio();
   commit();
   syncWakeLock();
@@ -258,6 +258,7 @@ function completeSet(i, j) {
     buzz([50, 40, 50, 40, 140]);
   } else buzz(25);
   startRest(num(ex?.rest) || num(set('rest')));
+  if (it.sets.every(x => x.done)) { const nx = a.items.findIndex((x, k) => k > i && x.sets.some(y => !y.done)); const any = nx >= 0 ? nx : a.items.findIndex(x => x.sets.some(y => !y.done)); if (any >= 0) a.focus = any; }
   commit();
 }
 acts['set-add'] = el => { const it = S.active?.items[+el.dataset.i]; if (it) { const l = it.sets[it.sets.length - 1]; it.sets.push({ w: l?.w || '', r: '', rpe: '', done: false }); commit(); } };
@@ -314,56 +315,141 @@ acts['tpl-from'] = el => {
   templateEditor({ id: '', name: w.name, items: w.items.map(it => ({ exId: it.exId, sets: it.sets.length, lo: it.lo || 8, hi: it.hi || 12 })) });
 };
 
-const RPE = [['', 'RPE'], ...[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(v => [String(v), String(v)])];
 export const staleActive = () => !!S.active && S.active.date < today();
-function activeView() {
-  const a = S.active;
-  const stale = staleActive();
-  const doneSets = setCount(a.items);
-  const hrChip = hrSupported() || hr.on
-    ? `<button type="button" class="chip${hr.on ? ' on' : ''}" data-act="hr-connect" title="${hr.on ? 'Disconnect ' + esc(hr.name) : 'Connect a Bluetooth heart-rate strap'}">${icon('heart')} <span data-hr>${hr.on ? hr.bpm || '··' : 'HR'}</span>${hr.on ? ' bpm <span data-hrzone></span>' : ''}</button>` : '';
-  return `${stale ? `<div class="callout"><b>${esc(a.name)} from ${esc(fmtDate(a.date, { weekday: 'long' }))} was never finished.</b> ${doneSets ? `It has ${doneSets} logged set${doneSets > 1 ? 's' : ''}.` : 'No sets were logged.'}
-      <div class="row-actions wrap">${doneSets ? `<button type="button" class="btn primary sm" data-act="wo-finish">Save it to ${esc(fmtDate(a.date, { weekday: 'long' }))}</button>` : ''}<button type="button" class="btn ghost sm danger-text" data-act="wo-discard">Discard it</button></div></div>` : ''}
-    ${!stale && fit.readiness() ? `<div class="ready-strip ${fit.readiness().level}"><b>${fit.readiness().score}</b><span>${esc(fit.readiness().advice)}</span></div>` : ''}
-    <section class="wo-head">
-      <div class="wo-title"><label class="sr-only" for="wo-name">Workout name</label><input id="wo-name" class="wo-name" data-chg="wo-name" value="${esc(a.name)}">
-        <span class="muted">${stale ? esc(fmtDate(a.date)) : `<span data-since="${a.start}">0:00</span>`} · ${setCount(a.items)} sets · ${fmtW(volume(a.items))}</span></div>
-      <div class="wo-tools">${hrChip}<button type="button" class="icon-btn mic" data-act="voice" aria-label="Log a set by voice" title="Log a set by voice: say “225 for 8”">${icon('mic')}</button></div>
-    </section>
-    ${a.items.map((it, i) => exBlock(it, i, a.items.length)).join('') || empty('No exercises yet', 'Add your first exercise to start logging.')}
-    <div class="row-actions wrap"><button type="button" class="btn" data-act="ex-add">${icon('plus')} Add exercise</button><span class="grow"></span>
-      <button type="button" class="btn ghost danger-text" data-act="wo-discard">Discard</button><button type="button" class="btn primary" data-act="wo-finish">${icon('check')} Finish workout</button></div>
-    <div class="link-row"><button type="button" class="btn ghost sm" data-act="gym-tab" data-v="tools">${icon('scale')} Plates, 1RM, warm-ups</button><button type="button" class="btn ghost sm" data-act="gym-tab" data-v="history">${icon('clock')} History</button></div>`;
-}
-function exBlock(it, i, n) {
-  const ex = exercise(it.exId) || { name: 'Deleted exercise', group: '' };
+// ---------- focus mode: one exercise, one set at a time, thumb-sized controls ----------
+// Values for the next set come from what you typed, else the progression suggestion, else last session.
+function setDefaults(it, j) {
+  const s = it.sets[j];
   const sg = suggest(it.exId, it.lo, it.hi);
   const prev = lastFor(it.exId)?.sets || [];
-  const curFocus = S.active.focus === i;
-  return `<section class="ex-block${curFocus ? ' focus' : ''}">
-    <header class="ex-head"><div><h3>${esc(ex.name)}</h3>
-      <span class="muted">${esc(ex.group)} · <label class="range">reps <input data-chg="ex-range" data-i="${i}" value="${it.lo}–${it.hi}" aria-label="Rep range for ${esc(ex.name)}" inputmode="numeric"></label></span></div>
-      <div class="ex-menu"><button type="button" class="icon-btn sm" data-act="ex-move" data-i="${i}" data-d="-1" aria-label="Move up"${i ? '' : ' disabled'}>${icon('up')}</button>
-      <button type="button" class="icon-btn sm" data-act="ex-move" data-i="${i}" data-d="1" aria-label="Move down"${i < n - 1 ? '' : ' disabled'}>${icon('down')}</button>
-      <button type="button" class="icon-btn sm" data-act="ex-rm" data-i="${i}" aria-label="Remove ${esc(ex.name)}">${icon('x')}</button></div></header>
-    ${sg ? `<p class="sugg">${icon('bolt')}<span>Try <b>${sg.w ? esc(sg.w) + ' × ' : ''}${esc(sg.r)}</b>. ${esc(sg.why)}.</span></p>` : '<p class="sugg muted">First time logging this. Pick a weight you could lift for 2 more reps.</p>'}
-    <div class="sets" role="table" aria-label="${esc(ex.name)} sets">
-      <div class="set-row head" role="row"><span>Set</span><span>Last</span><span>${U()}</span><span>Reps</span><span>RPE</span><span></span></div>
-      ${it.sets.map((s, j) => {
-        const p = prev[j];
-        return `<div class="set-row${s.done ? ' done' : ''}${s.pr ? ' pr' : ''}" role="row">
-          <button type="button" class="set-n" data-act="set-rm" data-i="${i}" data-j="${j}" title="Remove set" aria-label="Remove set ${j + 1}">${j + 1}</button>
-          <span class="prev">${p ? `${num(p.w) ? esc(p.w) + '×' : ''}${esc(p.r)}` : '—'}</span>
-          <input data-chg="set-field" data-k="w" data-i="${i}" data-j="${j}" inputmode="decimal" value="${esc(s.w)}" placeholder="${esc(sg?.w ?? p?.w ?? '')}" aria-label="Weight, set ${j + 1}"${s.done ? ' readonly' : ''}>
-          <input data-chg="set-field" data-k="r" data-i="${i}" data-j="${j}" inputmode="numeric" value="${esc(s.r)}" placeholder="${esc(sg?.r ?? p?.r ?? '')}" aria-label="Reps, set ${j + 1}"${s.done ? ' readonly' : ''}>
-          ${select(`rpe-${i}-${j}`, RPE, s.rpe, `data-chg="set-field" data-k="rpe" data-i="${i}" data-j="${j}" aria-label="RPE, set ${j + 1}"`)}
-          <button type="button" class="tick${s.done ? ' on' : ''}" data-act="set-done" data-i="${i}" data-j="${j}" aria-label="${s.done ? 'Undo set' : 'Complete set'} ${j + 1}">${s.pr ? icon('bolt') : icon('check')}</button>
-        </div>`;
-      }).join('')}
-    </div>
-    <button type="button" class="btn ghost sm" data-act="set-add" data-i="${i}">${icon('plus')} Set</button>
-  </section>`;
+  const before = it.sets.slice(0, j).reverse().find(x => x.done);
+  const ex = exercise(it.exId);
+  // A barbell lift never logged before starts at the empty bar.
+  const start = ex?.equip === 'Barbell' ? String(num(set('bar')) || 45) : '';
+  return {
+    w: s.w !== '' ? s.w : before?.w ?? (sg?.w !== undefined && sg?.w !== '' ? String(sg.w) : prev[j]?.w ?? prev[prev.length - 1]?.w ?? start),
+    r: s.r !== '' ? s.r : String(sg?.r ?? prev[j]?.r ?? before?.r ?? it.lo ?? ''),
+  };
 }
+const curSet = it => it.sets.findIndex(s => !s.done);
+function focusView() {
+  const a = S.active;
+  const i = Math.min(Math.max(0, a.focus || 0), Math.max(0, a.items.length - 1));
+  const it = a.items[i];
+  const n = setCount(a.items);
+  const strip = `<div class="fx-strip" role="tablist">${a.items.map((x, k) => { const d = done(x).length; return `<button type="button" role="tab" aria-selected="${k === i}" class="fx-chip${k === i ? ' on' : ''}${d && d >= x.sets.length ? ' full' : ''}" data-act="fx-go" data-i="${k}"><span>${esc(exName(x.exId))}</span><small>${d}/${x.sets.length}</small></button>`; }).join('')}
+    <button type="button" class="fx-chip add" data-act="ex-add" aria-label="Add exercise">${icon('plus')}</button></div>`;
+  const head = `<header class="fx-head"><button type="button" class="icon-btn" data-act="fx-min" aria-label="Minimize workout">${icon('down')}</button>
+    <div class="fx-title"><strong>${esc(a.name)}</strong><span><span data-since="${a.start}">0:00</span> · ${n} set${n === 1 ? '' : 's'}${hr.on ? ` · ${icon('heart', 'xs')} <span data-hr>${hr.bpm || '··'}</span>` : ''}</span></div>
+    <button type="button" class="btn primary sm" data-act="wo-finish">Finish</button></header>`;
+  if (!it) return `<div class="fx">${head}${strip}${empty('No exercises yet', 'Add your first exercise to start logging.', `<button type="button" class="btn primary" data-act="ex-add">${icon('plus')} Add exercise</button>`)}${fxTools()}</div>`;
+  const ex = exercise(it.exId) || { name: 'Deleted exercise', group: '' };
+  const sg = suggest(it.exId, it.lo, it.hi);
+  const last = lastFor(it.exId);
+  const j = curSet(it);
+  const doneRows = it.sets.map((s, k) => s.done ? `<li class="fx-done${s.pr ? ' pr' : ''}"><span class="n">${k + 1}</span><b>${num(s.w) ? `${esc(s.w)} × ` : ''}${esc(s.r)}</b>${s.rpe ? `<small>RPE ${esc(s.rpe)}</small>` : ''}${s.pr ? `<span class="pr-tag">${icon('bolt', 'xs')} PR</span>` : ''}
+      <button type="button" class="icon-btn sm" data-act="set-done" data-i="${i}" data-j="${k}" aria-label="Undo set ${k + 1}">${icon('x')}</button></li>` : '').join('');
+  let editor;
+  if (j < 0) {
+    const nextI = a.items.findIndex((x, k) => k !== i && curSet(x) >= 0);
+    editor = `<div class="fx-allset"><strong>All ${it.sets.length} sets done</strong>
+      <div class="fx-row">${nextI >= 0 ? `<button type="button" class="btn primary lg" data-act="fx-go" data-i="${nextI}">Next: ${esc(exName(a.items[nextI].exId))} ${icon('chevR')}</button>` : `<button type="button" class="btn primary lg" data-act="wo-finish">${icon('check')} Finish workout</button>`}
+      <button type="button" class="btn lg" data-act="set-add" data-i="${i}">${icon('plus')} One more set</button></div></div>`;
+  } else {
+    const v = setDefaults(it, j);
+    const s = it.sets[j];
+    const step = inc(ex);
+    editor = `<div class="fx-editor" data-row data-i="${i}" data-j="${j}">
+      <div class="fx-setlabel">Set ${j + 1} of ${it.sets.length}</div>
+      <div class="fx-field"><span class="fx-lab">${U()}</span>
+        <button type="button" class="fx-step" data-act="fx-step" data-k="w" data-d="-${step}" aria-label="${step} less">−</button>
+        <input class="fx-num" data-chg="set-field" data-k="w" data-i="${i}" data-j="${j}" inputmode="decimal" value="${esc(v.w)}" aria-label="Weight">
+        <button type="button" class="fx-step" data-act="fx-step" data-k="w" data-d="${step}" aria-label="${step} more">+</button></div>
+      <div class="fx-field"><span class="fx-lab">reps</span>
+        <button type="button" class="fx-step" data-act="fx-step" data-k="r" data-d="-1" aria-label="One rep less">−</button>
+        <input class="fx-num" data-chg="set-field" data-k="r" data-i="${i}" data-j="${j}" inputmode="numeric" value="${esc(v.r)}" aria-label="Reps">
+        <button type="button" class="fx-step" data-act="fx-step" data-k="r" data-d="1" aria-label="One rep more">+</button></div>
+      <div class="fx-rpe" role="group" aria-label="How hard (optional)"><span class="fx-lab">reps left</span>${[['10', '0'], ['9', '1'], ['8', '2'], ['7', '3+']].map(([r, l]) => `<button type="button" class="fx-rpe-b${s.rpe === r ? ' on' : ''}" data-act="fx-rpe" data-v="${r}" aria-pressed="${s.rpe === r}">${l}</button>`).join('')}</div>
+      <button type="button" class="btn primary xl" data-act="fx-log" data-i="${i}" data-j="${j}">${icon('check')} Log set ${j + 1}</button>
+    </div>`;
+  }
+  return `<div class="fx">${head}${strip}
+    <section class="fx-card">
+      <div class="fx-ex"><div><h2>${esc(ex.name)}</h2><span class="muted">${esc(ex.group)} · ${it.lo}–${it.hi} reps</span></div>
+        <button type="button" class="icon-btn" data-act="fx-menu" data-i="${i}" aria-label="Exercise options">${icon('dots')}</button></div>
+      <p class="fx-hint">${sg ? `${icon('bolt', 'xs')} ${esc(sg.why)}.` : 'First time: pick a weight you could lift for 2 more reps.'}${last ? ` <span class="muted">Last time ${esc(relDay(last.w.date).toLowerCase())}: ${last.sets.map(x => `${num(x.w) ? esc(x.w) + '×' : ''}${esc(x.r)}`).join(', ')}</span>` : ''}</p>
+      ${doneRows ? `<ol class="fx-dones">${doneRows}</ol>` : ''}
+      ${editor}
+    </section>
+    ${fxTools()}</div>`;
+}
+const fxTools = () => `<div class="fx-tools"><button type="button" class="btn ghost sm" data-act="voice">${icon('mic')} Voice</button>${hrSupported() || hr.on ? `<button type="button" class="btn ghost sm" data-act="hr-connect">${icon('heart')} ${hr.on ? 'HR on' : 'HR strap'}</button>` : ''}
+  <button type="button" class="btn ghost sm" data-act="gym-tab" data-v="tools">${icon('scale')} Plates</button><button type="button" class="btn ghost sm danger-text" data-act="wo-discard">Discard</button></div>`;
+acts['fx-go'] = el => { if (S.active) { S.active.focus = +el.dataset.i; commit(); window.scrollTo(0, 0); } };
+acts['fx-min'] = () => { location.hash = 'today'; };
+acts['fx-step'] = el => {
+  const row = el.closest('[data-row]');
+  const it = S.active?.items[+row.dataset.i];
+  const s = it?.sets[+row.dataset.j];
+  if (!s) return;
+  const v = setDefaults(it, +row.dataset.j);
+  const k = el.dataset.k;
+  const cur = num(row.querySelector(`input[data-k=${k}]`).value || v[k]);
+  s.w = s.w !== '' ? s.w : String(v.w);
+  s.r = s.r !== '' ? s.r : String(v.r);
+  s[k] = String(Math.max(0, round2(cur + num(el.dataset.d))));
+  commit();
+};
+acts['fx-rpe'] = el => {
+  const row = el.closest('[data-row]');
+  const s = S.active?.items[+row.dataset.i]?.sets[+row.dataset.j];
+  if (!s) return;
+  s.rpe = s.rpe === el.dataset.v ? '' : el.dataset.v;
+  commit();
+};
+acts['fx-log'] = el => {
+  const i = +el.dataset.i, j = +el.dataset.j;
+  const it = S.active?.items[i];
+  const s = it?.sets[j];
+  if (!s) return;
+  const row = el.closest('[data-row]');
+  s.w = row.querySelector('input[data-k=w]').value.trim();
+  s.r = row.querySelector('input[data-k=r]').value.trim();
+  if (!num(s.r)) { toast('Enter the reps for this set.'); row.querySelector('input[data-k=r]').focus(); return; }
+  unlockAudio();
+  completeSet(i, j);
+};
+acts['fx-menu'] = el => {
+  const a = S.active, i = +el.dataset.i, it = a?.items[i];
+  if (!it) return;
+  const m = sheet({
+    title: exName(it.exId),
+    body: `<div class="form">${field('Rep range', input('range', `${it.lo}–${it.hi}`, 'text', 'inputmode="numeric"'), 'Suggestions add weight once every set hits the top of the range.')}
+      <div class="menu-list">
+        <button type="button" class="row" data-m="add">${icon('plus')}<span class="row-main">Add a set</span></button>
+        ${it.sets.length > 1 && curSet(it) >= 0 ? `<button type="button" class="row" data-m="drop">${icon('x')}<span class="row-main">Remove the last set</span></button>` : ''}
+        ${i > 0 ? `<button type="button" class="row" data-m="up">${icon('up')}<span class="row-main">Do this earlier</span></button>` : ''}
+        ${i < a.items.length - 1 ? `<button type="button" class="row" data-m="down">${icon('down')}<span class="row-main">Do this later</span></button>` : ''}
+        <button type="button" class="row" data-m="swap">${icon('repeat')}<span class="row-main">Swap for another exercise</span></button>
+        <button type="button" class="row danger-text" data-m="rm">${icon('trash')}<span class="row-main">Remove from this workout</span></button>
+      </div></div>`,
+    onClose: () => {
+      const [lo, hi] = (m.el.querySelector('[name=range]').value.split(/[^0-9]+/).map(Number).filter(Boolean));
+      if (lo && (lo !== it.lo || (hi || lo) !== it.hi)) { it.lo = lo; it.hi = Math.max(lo, hi || lo); commit(); }
+    },
+  });
+  m.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]');
+    if (!b) return;
+    const k = b.dataset.m;
+    m.close();
+    if (k === 'add') { const l = it.sets[it.sets.length - 1]; it.sets.push({ w: l?.w || '', r: '', rpe: '', done: false }); commit(); }
+    if (k === 'drop') { const idx = it.sets.map(x => x.done).lastIndexOf(false); if (idx >= 0) it.sets.splice(idx, 1); commit(); }
+    if (k === 'up' || k === 'down') { const t = i + (k === 'up' ? -1 : 1); [a.items[i], a.items[t]] = [a.items[t], a.items[i]]; a.focus = t; commit(); }
+    if (k === 'swap') pickExercise(id => { it.exId = id; it.sets.forEach(x => { if (!x.done) { x.w = ''; x.r = ''; } }); commit(); });
+    if (k === 'rm') undoable(`Removed ${exName(it.exId)}`, () => { a.items.splice(i, 1); a.focus = Math.max(0, i - 1); });
+  });
+};
 
 // ---------- start screen ----------
 // Weekly plan: a template for each training weekday (settings.program = { weekday: templateId }).
@@ -374,7 +460,7 @@ export function workoutPlannedOn(d) {
   if (ev) return ev;
   return programFor(d) ? { start: '' } : null;
 }
-function nextTemplate() {
+export function nextTemplate() {
   if (!S.templates.length) return null;
   const planned = programFor(today());
   if (planned && !S.workouts.some(w => w.date === today() && w.templateId === planned.id)) return planned;
@@ -684,16 +770,68 @@ export function updateTools() {
 document.addEventListener('input', e => { if (e.target.closest('[data-tool]')) { updateTools(); save(); } });
 
 // ---------- view ----------
-const TABS = [['coach', 'Coach'], ['workout', 'Workout'], ['fuel', 'Fuel'], ['progress', 'Progress']];
-// History and Tools open from inside Progress and Workout, so the tab row fits on a phone.
-const INNER = { history: ['progress', 'Progress', 'History'], tools: ['workout', 'Workout', 'Tools'] };
-export function view() {
-  const tab = TABS.some(t => t[0] === S.ui.gymTab) || INNER[S.ui.gymTab] ? S.ui.gymTab : 'coach';
-  const body = { coach: fit.coachView, workout: () => (S.active ? activeView() : startView()), fuel: fit.fuelView, history: historyView, progress: progressView, tools: toolsView }[tab]();
-  const inner = INNER[tab];
-  return `<div class="fit-zone">${segs('gym-tab', TABS.map(([v, l]) => [v, v === 'workout' && S.active ? 'Workout •' : l]), inner ? inner[0] : tab)}
-    ${inner ? `<div class="hub-back"><button type="button" class="btn ghost sm" data-act="gym-tab" data-v="${inner[0]}">${icon('chevL')} ${inner[1]}</button></div><h2 class="hub-title">${inner[2]}</h2>` : ''}
-    <div class="tab-body">${body}</div></div>`;
+// Train: today's session up top, then the coach in brief, then everything else one tap away.
+// The coach's numbers lean on recent weigh-ins; say so plainly when there aren't any.
+const coachStale = () => {
+  if (!fit.cut()) return '';
+  const last = [...S.body].filter(b => num(b.weight)).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  if (last && daysBetween(last.date, today()) <= 7) return '';
+  return `<div class="callout"><b>${last ? `No weigh-in since ${esc(fmtDate(last.date, { month: 'long', day: 'numeric' }))}.` : 'No weigh-ins yet.'}</b> The targets below are from your starting numbers. Log a weight to put the plan back on your real trend. <button type="button" class="btn sm primary" data-act="cap-weight">${icon('scale')} Weigh in</button></div>`;
+};
+const SUB = { coach: ['Coach', () => coachStale() + fit.coachView()], fuel: ['Food', () => fit.fuelView()], progress: ['Progress', () => progressView()], history: ['History', () => historyView()], tools: ['Plates, 1RM and warm-ups', () => toolsView()], plan: ['Plan and templates', () => planView()] };
+function planView() {
+  return startView().replace(/^<div class="link-row">[\s\S]*?<\/div>\s*/, '').replace(/<section class="hero-card">[\s\S]*?<\/section>/, '');
 }
+function weekStrip() {
+  const ws = weekStart(today());
+  return `<div class="wk-strip">${Array.from({ length: 7 }, (_, k) => addDays(ws, k)).map(d => {
+    const did = S.workouts.some(w => w.date === d), plan = workoutPlannedOn(d), isT = d === today();
+    return `<span class="wk-day${did ? ' did' : plan ? ' plan' : ''}${isT ? ' today' : ''}" title="${esc(fmtDate(d))}"><small>${fmtDate(d, { weekday: 'narrow' })}</small><i></i></span>`;
+  }).join('')}</div>`;
+}
+function sessionCard() {
+  const t = today();
+  const doneToday = desc().find(w => w.date === t);
+  const tpl = nextTemplate();
+  const plan = workoutPlannedOn(t);
+  let body;
+  if (staleActive()) body = `<span class="hero-eyebrow">Unfinished workout</span><h2 class="hero-title">${esc(S.active.name)} from ${esc(fmtDate(S.active.date, { month: 'short', day: 'numeric' }))}</h2><div class="hero-actions"><button type="button" class="btn primary" data-act="wo-finish">Save it</button><button type="button" class="btn" data-act="wo-discard">Clear it</button></div>`;
+  else if (doneToday) body = `<span class="hero-eyebrow">Done today</span><h2 class="hero-title">${esc(doneToday.name)}</h2><p class="hero-sub">${fmtDur(doneToday.end - doneToday.start)} · ${setCount(doneToday.items)} sets · ${fmtW(volume(doneToday.items))}</p>`;
+  else if (plan || tpl) {
+    const nextDay = !plan ? Array.from({ length: 6 }, (_, k) => addDays(t, k + 1)).find(d => workoutPlannedOn(d)) : null;
+    body = `<span class="hero-eyebrow">${plan ? `Today${plan.start ? ' · ' + fmtTimeShort(plan.start) : ''}` : `Rest day${nextDay ? ` · next ${fmtDate(nextDay, { weekday: 'long' })}` : ''}`}</span><h2 class="hero-title">${esc(tpl?.name || 'Workout')}</h2>
+      ${tpl ? `<p class="hero-sub">${tpl.items.map(i => esc(exName(i.exId))).join(' · ')}</p>` : ''}
+      <div class="hero-actions"><button type="button" class="btn ${plan ? 'primary lg' : ''}" data-act="wo-start" data-id="${tpl?.id || ''}">${icon('play')} ${plan ? 'Start workout' : 'Train anyway'}</button></div>`;
+  } else body = `<span class="hero-eyebrow">No templates yet</span><h2 class="hero-title">Start a workout</h2><div class="hero-actions"><button type="button" class="btn primary lg" data-act="wo-start" data-id="">${icon('play')} Start</button></div>`;
+  return `<section class="hero ${doneToday ? 'calm' : 'go'}">${body}${weekStrip()}</section>`;
+}
+const fmtTimeShort = hm => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+function coachBrief() {
+  const c = fit.cut();
+  if (!c) return `<section class="card link-card" data-act="gym-tab" data-v="coach" role="button" tabindex="0"><div><span class="eyebrow">Coach</span><strong>Set up a lean cut that keeps your muscle</strong><span class="muted">Daily calories, protein and steps that adjust from your weigh-ins.</span></div>${icon('chevR')}</section>`;
+  const t = fit.targets(c), x = fit.intake(today());
+  const last = [...S.body].filter(b => num(b.weight)).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  const stale = !last || daysBetween(last.date, today()) > 7;
+  const w = fit.trendNow(), gw = fit.goalWeight(c), r = fit.weeklyRate();
+  const bar = (l, v, g, u) => `<div class="cbar"><div class="cbar-top"><span>${l}</span><span><b>${v.toLocaleString()}</b> / ${g.toLocaleString()} ${u}</span></div><i><b style="width:${Math.min(100, g ? v / g * 100 : 0)}%"></b></i></div>`;
+  return `<section class="card coach-brief">
+    <header class="cb-head"><div><span class="eyebrow">Coach</span><strong>${w ? `${Math.round(w * 10) / 10} → ${Math.round(gw * 10) / 10} ${U()}` : 'Cut plan'}</strong><span class="muted">${stale ? (last ? `No weigh-in since ${fmtDate(last.date, { month: 'short', day: 'numeric' })}. Log one to steer the plan.` : 'Log a weigh-in to start the trend.') : r ? `${r.perWeek < 0 ? 'Losing' : 'Gaining'} ${Math.abs(Math.round(r.perWeek * 10) / 10)} ${U()} a week` : 'A few more weigh-ins to see your rate.'}</span></div>
+      <button type="button" class="btn ${stale ? 'primary' : ''} sm" data-act="cap-weight">${icon('scale')} Weigh in</button></header>
+    ${t ? `<div class="cbars">${bar('Calories', x.kcal, t.kcal, 'kcal')}${bar('Protein', x.p, t.p, 'g')}</div>` : ''}
+    <div class="cb-actions"><button type="button" class="btn sm" data-act="cap-food">${icon('plus')} Log food</button><button type="button" class="btn ghost sm" data-act="gym-tab" data-v="coach">Full coach ${icon('chevR')}</button></div>
+  </section>`;
+}
+function trainView() {
+  const links = [['progress', 'chart', 'Progress and PRs', 'Lifts, body weight, sets per muscle'], ['history', 'clock', 'History', `${S.workouts.length} workout${S.workouts.length === 1 ? '' : 's'} logged`], ['plan', 'cal', 'Plan and templates', `${S.templates.length} templates · weekly plan`], ['fuel', 'heart', 'Food log', 'Meals, quick-adds, past days'], ['tools', 'scale', 'Plates, 1RM and warm-ups', 'Gym calculators']];
+  return `${sessionCard()}${coachBrief()}
+    <div class="list panel">${links.map(([v, ic, l, sub]) => `<button type="button" class="row" data-act="gym-tab" data-v="${v}"><span class="row-ico">${icon(ic)}</span><span class="row-main"><span class="row-title">${l}</span><span class="row-sub">${esc(sub)}</span></span>${icon('chevR')}</button>`).join('')}</div>`;
+}
+export function view() {
+  if (S.active && !staleActive() && S.ui.gymTab !== 'tools') return focusView();
+  const sub = SUB[S.ui.gymTab];
+  if (sub) return `<div class="fit-zone"><div class="hub-back"><button type="button" class="btn ghost sm" data-act="gym-tab" data-v="">${icon('chevL')} ${S.active ? 'Workout' : 'Train'}</button></div><h2 class="hub-title">${esc(sub[0])}</h2><div class="tab-body">${sub[1]()}</div></div>`;
+  return `<div class="fit-zone">${trainView()}</div>`;
+}
+export const focusMode = () => !!S.active && !staleActive() && S.ui.gymTab !== 'tools';
 export function after() { updateTools(); tickRest(); syncWakeLock(); }
 acts['gym-tab'] = el => { S.ui.gymTab = el.dataset.v; commit(); window.scrollTo(0, 0); };

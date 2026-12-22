@@ -20,7 +20,8 @@ const lastLog = p => p.log?.[p.log.length - 1];
 const status = p => {
   if (!p.next) return ['No follow-up set', 'muted'];
   const d = daysBetween(today(), p.next);
-  if (d < 0) return [`${-d} day${d === -1 ? '' : 's'} overdue`, 'bad'];
+  // A missed follow-up is a nudge, not a debt: no growing day counts.
+  if (d < 0) return [d >= -6 ? `Due ${relDay(p.next).toLowerCase()}` : `Due since ${fmtShort(p.next)}`, 'warn'];
   if (d === 0) return ['Due today', 'warn'];
   return [`Next ${relDay(p.next).toLowerCase()}`, 'muted'];
 };

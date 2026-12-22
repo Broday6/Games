@@ -248,11 +248,11 @@ acts['ics-week'] = el => {
 };
 
 // ---------- jobs ----------
-let jobFilter = 'open';
+let jobFilter = 'all';
 function jobsView() {
   const f = { open: j => ['active', 'scheduled'].includes(j.status), leads: j => ['lead', 'quoted'].includes(j.status), done: j => j.status === 'done', all: j => j.status !== 'archived' };
   const list = sortedJobs().filter(f[jobFilter]);
-  return `<div class="toolbar">${segs('job-filter', [['open', 'Open'], ['leads', 'Leads'], ['done', 'Complete'], ['all', 'All']], jobFilter)}<span class="grow"></span>
+  return `<div class="toolbar">${segs('job-filter', [['all', 'All'], ['open', 'Active'], ['leads', 'Leads'], ['done', 'Done']], jobFilter)}<span class="grow"></span>
     <button type="button" class="btn ghost sm" data-act="work-tab" data-v="clients">${icon('user')} Clients</button><button type="button" class="btn sm" data-act="job-new">${icon('plus')} Job</button></div>
     ${list.length ? `<div class="list panel">${list.map(jobRow).join('')}</div>` : empty('No jobs here yet', jobFilter === 'open' ? 'Jobs you schedule or start show up here.' : '', `<button type="button" class="btn" data-act="job-new">${icon('plus')} New job</button>`)}`;
 }
@@ -757,12 +757,42 @@ function invoiceForm(inv) {
 }
 
 // ---------- view ----------
-const TABS = [['schedule', 'Schedule'], ['jobs', 'Jobs'], ['time', 'Time'], ['invoices', 'Invoices'], ['money', 'Money']];
+// Work opens on one overview: what you're owed, what needs a fix, the open jobs. The detailed lists sit behind it.
+const PAGES = { schedule: 'Schedule', jobs: 'Jobs', time: 'Time', invoices: 'Invoices', money: 'Money and taxes', clients: 'Clients' };
 const VIEWS = { schedule: scheduleView, jobs: jobsView, time: timeView, invoices: invoicesView, money: moneyView, clients: clientsView };
+function homeView() {
+  const t = today();
+  const open = S.invoices.filter(i => i.status === 'sent');
+  const owed = sum(open, invTotal), overdue = open.filter(isOverdue);
+  const month = t.slice(0, 7);
+  const paidMonth = sum(S.invoices.filter(i => i.status === 'paid' && (i.paidDate || '').startsWith(month)), invTotal);
+  const paidYear = sum(S.invoices.filter(i => i.status === 'paid' && (i.paidDate || '').startsWith(t.slice(0, 4))), invTotal);
+  const live = S.jobs.filter(j => !['done', 'archived'].includes(j.status));
+  const unbilledJobs = S.jobs.filter(j => j.status !== 'archived').map(j => [j, jobStats(j).unbilled]).filter(x => x[1] > 0.5);
+  const fix = [
+    ...overdue.map(i => ({ html: invRow(i) })),
+    ...unbilledJobs.map(([j, amt]) => ({ html: `<div class="row"><div class="row-main" data-act="job-open" data-id="${j.id}" role="button" tabindex="0"><div class="row-title">${esc(j.title)}</div><div class="row-sub">${money(amt)} not invoiced yet</div></div><button type="button" class="btn sm primary" data-act="inv-from-job" data-job="${j.id}">Invoice</button></div>` })),
+    ...S.expenses.filter(e => e.billable && !e.jobId && !e.invoiceId).map(e => ({ html: `<div class="row"><div class="row-main" data-act="exp-edit" data-id="${e.id}" role="button" tabindex="0"><div class="row-title">${esc(e.desc || KIND[e.kind] || 'Expense')} · ${money(num(e.amount))}</div><div class="row-sub">Marked billable but not on a job, so it won't reach an invoice</div></div><button type="button" class="btn sm" data-act="exp-edit" data-id="${e.id}">Pick job</button></div>` })),
+    ...S.invoices.filter(i => i.status === 'draft' && !invTotal(i)).map(i => ({ html: `<div class="row"><div class="row-main" data-act="inv-open" data-id="${i.id}" role="button" tabindex="0"><div class="row-title">Draft #${esc(i.no)} is empty</div><div class="row-sub">No lines and $0. Delete it to keep your list clean.</div></div><button type="button" class="btn sm ghost danger-text" data-act="inv-del" data-id="${i.id}">Delete</button></div>` })),
+  ];
+  const actions = [['job-new', 'work', 'Job', ''], ['inv-new', 'mail', 'Invoice', ''], ['exp-new', 'receipt', 'Expense', ''], ['exp-new', 'pin', 'Miles', 'mileage'], ['time-new', 'clock', 'Hours', '']];
+  const pages = [['schedule', 'cal', `${eventsOn(t).length} today`], ['jobs', 'work', `${S.jobs.length} total · ${live.length} open`], ['invoices', 'mail', `${open.length} unpaid`], ['time', 'clock', 'Clock in, hours by week'], ['money', 'chart', `${money(paidYear)} collected this year`], ['clients', 'user', `${S.clients.length} clients`]];
+  return `<section class="money-hero">
+      <div class="mh-main"><span class="hero-eyebrow">Owed to you</span><strong class="mh-num">${money(owed)}</strong><span class="mh-sub">${open.length ? `${open.length} unpaid invoice${open.length === 1 ? '' : 's'}${overdue.length ? ` · <b class="bad-text">${overdue.length} overdue</b>` : ''}` : 'Nothing outstanding'}</span></div>
+      <div class="mh-side"><span>Paid this month</span><b>${money(paidMonth)}</b><span>This year</span><b>${money(paidYear)}</b></div>
+    </section>
+    ${S.timer ? timerCard() : ''}
+    <div class="action-row">${actions.map(([act, ic, l, kind]) => `<button type="button" class="act-btn" data-act="${act}"${kind ? ` data-kind="${kind}"` : ''}>${icon(ic)}<span>${l}</span></button>`).join('')}</div>
+    ${fix.length ? `<section class="group"><header class="group-head"><h3>Needs attention</h3><span class="muted">${fix.length}</span></header><div class="list panel">${fix.map(f => f.html).join('')}</div></section>` : ''}
+    <section class="group"><header class="group-head"><h3>Open jobs</h3><button type="button" class="btn ghost sm" data-act="job-new">${icon('plus')} Job</button></header>
+      ${live.length ? `<div class="list panel">${live.map(jobRow).join('')}</div>` : '<p class="quiet">No open jobs. Leads, quotes and jobs in progress show here.</p>'}</section>
+    <div class="list panel">${pages.map(([v, ic, sub]) => `<button type="button" class="row" data-act="work-tab" data-v="${v}"><span class="row-ico">${icon(ic)}</span><span class="row-main"><span class="row-title">${PAGES[v]}</span><span class="row-sub">${esc(sub)}</span></span>${icon('chevR')}</button>`).join('')}</div>`;
+}
 export function view() {
-  const tab = VIEWS[S.ui.workTab] ? S.ui.workTab : 'schedule';
-  const inClients = tab === 'clients';
-  return `${segs('work-tab', TABS, inClients ? 'jobs' : tab)}${inClients ? `<div class="hub-back"><button type="button" class="btn ghost sm" data-act="work-tab" data-v="jobs">${icon('chevL')} Jobs</button></div><h2 class="hub-title">Clients</h2>` : ''}<div class="tab-body">${VIEWS[tab]()}</div>`;
+  const tab = VIEWS[S.ui.workTab] ? S.ui.workTab : 'home';
+  if (tab === 'home') return homeView();
+  const back = tab === 'clients' ? ['jobs', 'Jobs'] : ['home', 'Work'];
+  return `<div class="hub-back"><button type="button" class="btn ghost sm" data-act="work-tab" data-v="${back[0]}">${icon('chevL')} ${back[1]}</button></div><h2 class="hub-title">${PAGES[tab]}</h2><div class="tab-body">${VIEWS[tab]()}</div>`;
 }
 acts['work-tab'] = el => { S.ui.workTab = el.dataset.v; commit(); window.scrollTo(0, 0); };
 export const openWork = tab => { S.ui.workTab = tab; };

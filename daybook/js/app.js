@@ -5,39 +5,44 @@ import { firstOn } from './tasks.js';
 import * as today from './today.js';
 import * as work from './work.js';
 import * as gym from './gym.js';
-import * as life from './life.js';
+import * as you from './you.js';
 import * as more from './more.js';
 import './checkin.js';
+import './capture.js';
 import { startSync, status as syncStatus } from './sync.js';
 import { startAssistant, available as askAvailable } from './assistant.js';
 import { applyTheme, watchMode } from './theme.js';
 import { runAutopay } from './bills.js';
 
 const TABS = [
-  ['today', 'Today', today],
-  ['work', 'Work', work],
-  ['gym', 'Fitness', gym],
-  ['life', 'Life', life],
-  ['more', 'More', more],
+  ['today', 'Today', today, 'today'],
+  ['work', 'Work', work, 'work'],
+  ['gym', 'Train', gym, 'gym'],
+  ['you', 'You', you, 'user'],
 ];
 const MOD = Object.fromEntries(TABS.map(t => [t[0], t]));
-const current = () => (MOD[location.hash.slice(1)] ? location.hash.slice(1) : 'today');
+// Old links (#life, #more, #fitness) land on their new homes.
+const ALIAS = { life: 'you', more: 'you', fitness: 'gym', train: 'gym' };
+const current = () => { const h = location.hash.slice(1); return MOD[h] ? h : MOD[ALIAS[h]] ? ALIAS[h] : 'today'; };
 
 function render() {
   applyTheme();
+  // An abandoned workout with nothing logged is cleared quietly instead of nagging.
+  if (gym.staleActive() && !S.active.items.some(it => it.sets.some(x => x.done))) { S.active = null; save({ quiet: true }); }
   const tab = current();
   const [, label, mod] = MOD[tab];
   const main = $('#main');
+  document.body.classList.toggle('focus-mode', tab === 'gym' && gym.focusMode());
   $('#page-title').textContent = tab === 'today' ? today.title() : label;
-  $('#page-eyebrow').textContent = tab === 'today' ? today.greeting() : today.title();
+  $('#page-eyebrow').textContent = tab === 'today' ? today.greeting() : '';
   const banner = S.sample ? `<div class="banner">Sample data. Nothing here is real. <button type="button" class="link" data-act="clear-sample">Clear and start fresh</button></div>`
-    : more.backupDue() && tab === 'today' ? `<div class="banner">It has been a while since your last backup. <a class="link" href="#more">Back up now</a></div>` : '';
+    : syncStatus.state !== 'on' && more.backupDue() && tab === 'today' ? `<div class="banner">It has been a while since your last backup. <button type="button" class="link" data-act="go-backup">Back up now</button></div>` : '';
   main.innerHTML = banner + mod.view();
   $$('#nav [data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
   $('#nav [data-tab=gym]').classList.toggle('live', !!S.active);
   $('#nav [data-tab=work]').classList.toggle('live', !!S.timer);
   const ask = $('#ask-btn');
-  if (ask) { ask.hidden = !askAvailable(); ask.innerHTML = `${icon('bolt')} Ask Claude`; }
+  if (ask) { ask.hidden = !askAvailable(); ask.innerHTML = `${icon('bolt')}<span>Ask</span>`; ask.setAttribute('aria-label', 'Ask Claude'); }
   document.body.classList.toggle('synced', syncStatus.state === 'on');
   mod.after?.();
   gym.tickRest();
@@ -84,17 +89,18 @@ function boot() {
   applyTheme();
   watchMode();
   applyPack(window.DAYBOOK_PACK);
-  $('#nav').innerHTML = TABS.map(([id, label]) => `<a href="#${id}" data-tab="${id}">${icon(id)}<span>${label}</span></a>`).join('');
+  const tabLink = ([id, label, , ic]) => `<a href="#${id}" data-tab="${id}">${icon(ic)}<span>${label}</span></a>`;
+  $('#nav').innerHTML = `${TABS.slice(0, 2).map(tabLink).join('')}<button type="button" class="nav-add" data-act="capture" aria-label="Add or log something">${icon('plus')}</button>${TABS.slice(2).map(tabLink).join('')}`;
   // Tapping the tab you are already on goes back to its main screen.
   $('#nav').addEventListener('click', e => {
     const a = e.target.closest('[data-tab]');
     if (!a) return;
-    if (a.dataset.tab === 'life') S.ui.lifeSec = '';
-    if (a.dataset.tab === 'more') S.ui.moreTab = '';
+    // Every tab opens on its main screen.
+    if (a.dataset.tab === 'you') { S.ui.lifeSec = ''; S.ui.moreTab = ''; }
+    if (a.dataset.tab === 'work') S.ui.workTab = '';
+    if (a.dataset.tab === 'gym') S.ui.gymTab = '';
     if (a.dataset.tab !== current()) return;
     e.preventDefault();
-    if (a.dataset.tab === 'gym') S.ui.gymTab = S.ui.gymTab === 'history' || S.ui.gymTab === 'tools' ? 'workout' : S.ui.gymTab;
-    if (a.dataset.tab === 'work' && S.ui.workTab === 'clients') S.ui.workTab = 'jobs';
     render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   lastTab = current();
@@ -112,4 +118,5 @@ function boot() {
   }
 }
 acts.noop = () => {};
+acts['go-backup'] = () => { S.ui.lifeSec = ''; S.ui.moreTab = 'data'; location.hash = 'you'; };
 boot();

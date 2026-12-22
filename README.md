@@ -74,9 +74,9 @@ On iPhone: Safari → Share → *Add to Home Screen*. On Android: Chrome menu �
 phone and computer and Claude can read and update it from a chat. An **Ask Claude** button lets you change things by
 talking ("move Bible study to 6:30", "plan my day", "how did this week go?"); every change it makes can be undone.
 
-**Your day at a glance**: three rings at the top of Today (Plan, Habits, Body) with a run of "full days", and the
-schedule as a timeline with free gaps you can tap to fill. **Plan my day** fits your focus and due to-dos into the free
-time around fixed commitments (each to-do has a length), with one-tap undo.
+**Today** shows one thing up next (start the workout, check in, what's on now or next), then a short list of what's
+due (to-dos, follow-ups, bills) and three tappable numbers: weight, food left for the day, and steps. An abandoned
+workout with nothing logged clears itself, and missed follow-ups read "due since" instead of a growing overdue count.
 
 **People and follow-ups**: the people you keep up with, each with a rhythm (every N days, or set weekdays). Log a
 call, text or visit and the next follow-up is scheduled; overdue ones show on Today.
@@ -92,8 +92,16 @@ edge tab bar are separate options under More → Appearance. **Make it yours** i
 accent color (swatches or any color, with text kept readable), headline and body fonts, corner shape, card style and
 heading case.
 
-**Layout**: Life and More open on a grid of sections with live summaries (what's due, what's overdue) instead of a long
-row of tabs; tapping the tab again returns to the grid. Long forms keep Save in reach at the bottom of the sheet.
+**Layout**: four tabs (Today, Work, Train, You) and a **+** button in the middle of the tab bar. The + opens one box
+that understands what you type: `138.4` logs your weight, `$45 gas` an expense, `40 miles to the yard` mileage,
+`chicken and rice 650 cal 45g` a meal, `called Sam` a follow-up, and anything else becomes a to-do with its date and
+time. Tiles under the box open the full form for each kind of entry. **Work** opens on what you're owed, what needs
+attention (overdue invoices, finished jobs not invoiced, billable costs not on a job, empty drafts) and your open jobs;
+schedule, invoices, time, money and clients are one tap in. **Train** opens on today's session, the coach in brief and
+links to progress, history, plan and tools. Starting a workout switches to **focus mode**: one exercise at a time, big
++/− buttons for weight and reps prefilled from your last session or the progression suggestion, an optional "reps
+left" tap, and the rest timer across the bottom. **You** holds check-ins, to-dos, people, habits, bills, goals and the
+journal, with settings underneath.
 
 **Make it yours**: rearrange or hide Today's sections, write your own check-in questions and choose which scales to
 ask, rename or add to-do categories, and type to-dos in plain language with a live preview
@@ -107,7 +115,7 @@ regularly and to move to a new phone (*Restore from file*). First launch offers 
 Source: [`daybook/`](daybook/) — vanilla JS modules, no build step, no dependencies. `js/work.js` (contracting),
 `js/gym.js` (training), `js/life.js` + `js/tasks.js` (to-dos, habits), `js/checkin.js` (check-ins, patterns, journal),
 `js/goals.js`, `js/habits.js`, `js/parse.js` (quick-add language), `js/sync.js` + `js/assistant.js` (Claude), `js/plan.js` (timeline, plan my day), `js/people.js`, `js/bills.js`, `js/fitness.js` (coach, fuel, recovery), `js/theme.js` (themes and custom looks),
-`js/today.js`, `js/more.js` (settings, backup), `js/store.js` (state),
+`js/today.js`, `js/capture.js` (the + button), `js/you.js`, `js/more.js` (settings, backup), `js/store.js` (state),
 `sw.js` (offline cache).
 
 ## DRIFTWOOD — a co-op survival roguelike (browser, 1–4 players)

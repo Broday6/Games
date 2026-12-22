@@ -105,18 +105,22 @@ document.addEventListener('submit', e => {
   const inp = f.querySelector('input');
   const raw = inp.value.trim();
   if (!raw) return;
-  const p = parseTask(raw, catKeys());
-  if (!p.title) return toast('Add what the to-do is, not just when.');
-  if (p.newCat) addCat(p.newCat);
   const life = inp.id === 'qa-life';
-  const cat = p.cat || (life && S.ui.taskCat && S.ui.taskCat !== 'all' ? S.ui.taskCat : /\b(job|client|quote|invoice|order|supplier|permit|bid|follow up|contact|estimate)\b/i.test(p.title) ? 'work' : 'personal');
-  const due = p.due || (f.dataset.default === 'today' ? today() : '');
+  if (addTask(raw, { defaultDue: f.dataset.default === 'today' ? today() : '', cat: life && S.ui.taskCat && S.ui.taskCat !== 'all' ? S.ui.taskCat : '' })) document.getElementById(inp.id)?.focus();
+});
+// A to-do from plain language ("Call Sam tomorrow 9am #work"); returns false when there is no title.
+export function addTask(raw, { defaultDue = '', cat: catHint = '' } = {}) {
+  const p = parseTask(raw, catKeys());
+  if (!p.title) { toast('Add what the to-do is, not just when.'); return false; }
+  if (p.newCat) addCat(p.newCat);
+  const cat = p.cat || catHint || (/\b(job|client|quote|invoice|order|supplier|permit|bid|follow up|contact|estimate)\b/i.test(p.title) ? 'work' : 'personal');
+  const due = p.due || defaultDue;
   S.tasks.push({ id: uid(), title: p.title, due, time: p.time, cat, jobId: '', done: false, focus: p.focus ? today() : '', repeat: p.repeat, repeatDays: p.repeatDays, notes: '' });
   commit();
   const bits = describe({ ...p, due }, catLabel);
   toast(`Added${bits.length ? ': ' + bits.join(' · ') : ''}`);
-  document.getElementById(inp.id)?.focus();
-});
+  return true;
+}
 
 let showDone = false;
 export function view() {
@@ -155,7 +159,7 @@ export function view() {
     { id: 'goals', title: 'Goals', icon: 'flag', sub: goalsOpen ? `${goalsOpen} active` : 'Set a target and track pace', html: goals.view },
     { id: 'journal', title: 'Journal', icon: 'book', sub: `${S.checkins.length} entr${S.checkins.length === 1 ? 'y' : 'ies'}`, html: checkin.journalView },
   ];
-  return hubView({ cur: S.ui.lifeSec, act: 'life-sec', backLabel: 'Life', sections });
+  return hubView({ cur: S.ui.lifeSec, act: 'life-sec', backLabel: 'You', sections });
 }
 acts['life-sec'] = el => { S.ui.lifeSec = el.dataset.v; commit(); window.scrollTo(0, 0); };
 acts['task-cat'] = el => { S.ui.taskCat = el.dataset.v; commit(); };

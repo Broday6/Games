@@ -303,7 +303,7 @@ const FAVS = [
   { name: '3 eggs', kcal: 215, p: 19, c: 1, f: 15 }, { name: 'Greek yogurt, nonfat, 1 cup', kcal: 130, p: 23, c: 9, f: 0 },
   { name: 'Rice, 1 cup cooked', kcal: 205, p: 4, c: 45, f: 0 }, { name: 'Lean ground beef 93%, 6 oz', kcal: 300, p: 40, c: 0, f: 15 },
 ];
-const favs = () => [...(S.foods || []), ...FAVS.filter(f => !(S.foods || []).some(x => x.name === f.name))].slice(0, 12);
+export const favs = () => [...(S.foods || []), ...FAVS.filter(f => !(S.foods || []).some(x => x.name === f.name))].slice(0, 12);
 const bar = (label, v, t, unit) => `<div class="macro"><div class="macro-top"><b>${label}</b><span>${Math.round(v).toLocaleString()}${t ? ` / ${t.toLocaleString()}` : ''} ${unit}</span></div><div class="mbar${t && v > t * 1.05 ? ' over' : ''}"><i style="width:${t ? Math.min(100, v / t * 100) : 0}%"></i></div></div>`;
 export function fuelSummary(d = today()) {
   const t = targets(), x = intake(d);
