@@ -13,6 +13,7 @@ import { dueToday as followups, personRow } from './people.js';
 import * as bills from './bills.js';
 import * as fit from './fitness.js';
 import { weightSheet, foodSheet, stepsSheet } from './capture.js';
+import { todayCard as recapCard } from './recap.js';
 
 function welcome() {
   return `<section class="welcome">
@@ -114,7 +115,7 @@ function bodyStrip() {
 export function view() {
   if (!S.welcomed) return welcome();
   const h = habitChips();
-  return `${hero()}${S.timer ? timerCard() : ''}${agenda()}${bodyStrip()}
+  return `${hero()}${S.timer ? timerCard() : ''}${recapCard()}${agenda()}${bodyStrip()}
     ${h ? `<section class="group"><header class="group-head"><h3>Habits</h3><button type="button" class="btn ghost sm" data-act="go-life" data-v="habits">All</button></header>${h}</section>` : ''}`;
 }
 

@@ -9,6 +9,7 @@ import * as you from './you.js';
 import * as more from './more.js';
 import './checkin.js';
 import './capture.js';
+import './estimates.js';
 import { startSync, status as syncStatus } from './sync.js';
 import { startAssistant, available as askAvailable } from './assistant.js';
 import { applyTheme, watchMode } from './theme.js';
@@ -55,6 +56,7 @@ let lastTab = null;
 window.addEventListener('hashchange', () => {
   const t = current();
   render();
+  if (t !== lastTab) { const m = $('#main'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); }
   if (t !== lastTab) window.scrollTo(0, 0);
   lastTab = t;
 });
@@ -118,5 +120,9 @@ function boot() {
   }
 }
 acts.noop = () => {};
+// A light tap under the thumb for the actions you do most (Android; ignored where unsupported).
+document.addEventListener('click', e => {
+  if (e.target.closest('.tick:not(.on), .fx-step, [data-act=fx-log], .nav-add, .cap-tile, .act-btn, .chip[data-fav], .habit-chip')) { try { navigator.vibrate?.(8); } catch { /* unsupported */ } }
+}, true);
 acts['go-backup'] = () => { S.ui.lifeSec = ''; S.ui.moreTab = 'data'; location.hash = 'you'; };
 boot();

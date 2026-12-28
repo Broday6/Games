@@ -5,6 +5,7 @@ import {
   monthKey, addMonths, fmtMonth, download, copyText, csv, telLink, mailLink, mapLink, empty, pill, segs, daysLabel, dayPicker, DOW,
 } from './util.js';
 import { S, commit, undoable, job, client, set } from './store.js';
+import * as est from './estimates.js';
 
 export const STATUSES = [['lead', 'Lead'], ['quoted', 'Quoted'], ['scheduled', 'Scheduled'], ['active', 'In progress'], ['done', 'Complete'], ['archived', 'Archived']];
 const STATUS_KIND = { lead: 'muted', quoted: 'info', scheduled: 'info', active: 'accent', done: 'good', archived: 'muted' };
@@ -350,6 +351,7 @@ function jobDetail(id) {
           <button type="button" class="btn" data-act="time-new" data-job="${id}">${icon('clock')} Log hours</button>
           <button type="button" class="btn" data-act="exp-new" data-job="${id}">${icon('receipt')} Expense</button>
           <button type="button" class="btn" data-act="ev-new" data-job="${id}" data-date="${today()}">${icon('cal')} Visit</button>
+          <button type="button" class="btn" data-act="est-new" data-job="${id}">${icon('edit')} Estimate</button>
           <button type="button" class="btn" data-act="inv-from-job" data-job="${id}">${icon('mail')} Invoice</button>
           <button type="button" class="btn ghost" data-act="job-edit" data-id="${id}">${icon('edit')} Edit</button>
         </div>
@@ -758,8 +760,8 @@ function invoiceForm(inv) {
 
 // ---------- view ----------
 // Work opens on one overview: what you're owed, what needs a fix, the open jobs. The detailed lists sit behind it.
-const PAGES = { schedule: 'Schedule', jobs: 'Jobs', time: 'Time', invoices: 'Invoices', money: 'Money and taxes', clients: 'Clients' };
-const VIEWS = { schedule: scheduleView, jobs: jobsView, time: timeView, invoices: invoicesView, money: moneyView, clients: clientsView };
+const PAGES = { schedule: 'Schedule', jobs: 'Jobs', estimates: 'Estimates', time: 'Time', invoices: 'Invoices', money: 'Money and taxes', clients: 'Clients' };
+const VIEWS = { schedule: scheduleView, jobs: jobsView, estimates: est.view, time: timeView, invoices: invoicesView, money: moneyView, clients: clientsView };
 function homeView() {
   const t = today();
   const open = S.invoices.filter(i => i.status === 'sent');
@@ -771,15 +773,17 @@ function homeView() {
   const unbilledJobs = S.jobs.filter(j => j.status !== 'archived').map(j => [j, jobStats(j).unbilled]).filter(x => x[1] > 0.5);
   const fix = [
     ...overdue.map(i => ({ html: invRow(i) })),
+    ...est.waiting().filter(est.needsNudge).map(e => ({ html: est.estRow(e).replace('</div></div>\n    <div class="row-end">', ` · no answer yet</div></div>\n    <div class="row-end">`) })),
     ...unbilledJobs.map(([j, amt]) => ({ html: `<div class="row"><div class="row-main" data-act="job-open" data-id="${j.id}" role="button" tabindex="0"><div class="row-title">${esc(j.title)}</div><div class="row-sub">${money(amt)} not invoiced yet</div></div><button type="button" class="btn sm primary" data-act="inv-from-job" data-job="${j.id}">Invoice</button></div>` })),
     ...S.expenses.filter(e => e.billable && !e.jobId && !e.invoiceId).map(e => ({ html: `<div class="row"><div class="row-main" data-act="exp-edit" data-id="${e.id}" role="button" tabindex="0"><div class="row-title">${esc(e.desc || KIND[e.kind] || 'Expense')} · ${money(num(e.amount))}</div><div class="row-sub">Marked billable but not on a job, so it won't reach an invoice</div></div><button type="button" class="btn sm" data-act="exp-edit" data-id="${e.id}">Pick job</button></div>` })),
     ...S.invoices.filter(i => i.status === 'draft' && !invTotal(i)).map(i => ({ html: `<div class="row"><div class="row-main" data-act="inv-open" data-id="${i.id}" role="button" tabindex="0"><div class="row-title">Draft #${esc(i.no)} is empty</div><div class="row-sub">No lines and $0. Delete it to keep your list clean.</div></div><button type="button" class="btn sm ghost danger-text" data-act="inv-del" data-id="${i.id}">Delete</button></div>` })),
   ];
-  const actions = [['job-new', 'work', 'Job', ''], ['inv-new', 'mail', 'Invoice', ''], ['exp-new', 'receipt', 'Expense', ''], ['exp-new', 'pin', 'Miles', 'mileage'], ['time-new', 'clock', 'Hours', '']];
-  const pages = [['schedule', 'cal', `${eventsOn(t).length} today`], ['jobs', 'work', `${S.jobs.length} total · ${live.length} open`], ['invoices', 'mail', `${open.length} unpaid`], ['time', 'clock', 'Clock in, hours by week'], ['money', 'chart', `${money(paidYear)} collected this year`], ['clients', 'user', `${S.clients.length} clients`]];
+  const actions = [['est-new', 'edit', 'Estimate', ''], ['job-new', 'work', 'Job', ''], ['inv-new', 'mail', 'Invoice', ''], ['exp-new', 'receipt', 'Expense', ''], ['exp-new', 'pin', 'Miles', 'mileage'], ['time-new', 'clock', 'Hours', '']];
+  const quoted = est.waiting();
+  const pages = [['schedule', 'cal', `${eventsOn(t).length} today`], ['jobs', 'work', `${S.jobs.length} total · ${live.length} open`], ['estimates', 'edit', quoted.length ? `${money(est.pipeline())} waiting on ${quoted.length} client${quoted.length === 1 ? '' : 's'}` : `${est.estimates().length} estimate${est.estimates().length === 1 ? '' : 's'}`], ['invoices', 'mail', `${open.length} unpaid`], ['time', 'clock', 'Clock in, hours by week'], ['money', 'chart', `${money(paidYear)} collected this year`], ['clients', 'user', `${S.clients.length} clients`]];
   return `<section class="money-hero">
       <div class="mh-main"><span class="hero-eyebrow">Owed to you</span><strong class="mh-num">${money(owed)}</strong><span class="mh-sub">${open.length ? `${open.length} unpaid invoice${open.length === 1 ? '' : 's'}${overdue.length ? ` · <b class="bad-text">${overdue.length} overdue</b>` : ''}` : 'Nothing outstanding'}</span></div>
-      <div class="mh-side"><span>Paid this month</span><b>${money(paidMonth)}</b><span>This year</span><b>${money(paidYear)}</b></div>
+      <div class="mh-side"><span>Paid this month</span><b>${money(paidMonth)}</b>${quoted.length ? `<span>Out on estimates</span><b>${money(est.pipeline())}</b>` : `<span>This year</span><b>${money(paidYear)}</b>`}</div>
     </section>
     ${S.timer ? timerCard() : ''}
     <div class="action-row">${actions.map(([act, ic, l, kind]) => `<button type="button" class="act-btn" data-act="${act}"${kind ? ` data-kind="${kind}"` : ''}>${icon(ic)}<span>${l}</span></button>`).join('')}</div>

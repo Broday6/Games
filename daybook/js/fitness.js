@@ -348,7 +348,7 @@ document.addEventListener('submit', async e => {
   const btn = mf.querySelector('button');
   btn.disabled = true; btn.textContent = 'Estimating…';
   try {
-    const out = extractJSON((await sample(`Estimate the nutrition of this meal as typically prepared in the US. Reply with only a JSON array, one object per food: {"name": string (short, with amount), "kcal": number, "p": protein grams, "c": carb grams, "f": fat grams}.\n\nMeal: ${text}`, { modelTier: 'quick' })).text);
+    const out = extractJSON((await sample(`Estimate the nutrition of this meal as typically prepared in the US. Reply with only a JSON array, one object per food: {"name": string (short, with amount), "kcal": number, "p": protein grams, "c": carb grams, "f": fat grams}.\n\nMeal: ${text}`, { modelTier: 'default' })).text);
     const list = (Array.isArray(out) ? out : [out]).filter(x => x && num(x.kcal) > 0).map(x => ({ ...x, est: true }));
     if (!list.length) throw { code: 'invalid_json' };
     addFood(list, day());

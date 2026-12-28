@@ -13,6 +13,7 @@ import * as people from './people.js';
 import { planDay } from './plan.js';
 import * as fit from './fitness.js';
 import * as billsMod from './bills.js';
+import * as est from './estimates.js';
 
 let sample = null;
 export async function startAssistant() {
@@ -20,9 +21,15 @@ export async function startAssistant() {
   const s = await window.claude.use('sample').catch(() => null);
   if (!s) return;
   sample = s;
+  const lim = await s.limits?.().catch(() => null);
+  imagesOk = !!lim?.images;
   bus.render();
 }
+let imagesOk = false;
 export const available = () => !!sample;
+// Claude for other features (meal photos, estimates from a description): the sample function, and whether it takes images.
+export const claudeSample = () => sample;
+export const canSeeImages = () => !!sample && imagesOk;
 
 export function askBar() {
   if (!sample) return '';
@@ -299,6 +306,20 @@ const TOOLS = [
     },
   },
   {
+    name: 'save_estimate',
+    description: 'Draft an estimate (quote) for a job. Use the rate from the data for labor unless told otherwise; estimate typical material costs when asked. Client is a name (matched to a client, or added). Returns the estimate number and total.',
+    inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'what the job is' }, client: { type: 'string' }, lines: { type: 'array', items: { type: 'object', properties: { desc: { type: 'string' }, qty: { type: 'number' }, rate: { type: 'number' } } } }, tax_pct: { type: 'number' }, deposit_pct: { type: 'number' }, notes: { type: 'string' } }, required: ['lines'] },
+    execute: ({ title = '', client: name = '', lines = [], tax_pct, deposit_pct, notes }) => {
+      const ls = (Array.isArray(lines) ? lines : []).map(l => ({ desc: String(l.desc || '').trim(), qty: num(l.qty) || 1, rate: num(l.rate) })).filter(l => l.desc && l.rate);
+      if (!ls.length) throw new Error('An estimate needs at least one line with a price.');
+      let c = S.clients.find(x => x.name.toLowerCase() === String(name).trim().toLowerCase()) || (name && S.clients.find(x => x.name.toLowerCase().startsWith(String(name).trim().toLowerCase())));
+      if (!c && String(name).trim()) { c = { id: uid(), name: String(name).trim(), phone: '', email: '', address: '', notes: '', rate: '' }; S.clients.push(c); }
+      const e = est.addEstimate({ title: String(title).trim(), clientId: c?.id || '', lines: ls, taxPct: tax_pct ? String(tax_pct) : '', depositPct: deposit_pct ? String(deposit_pct) : '', ...(notes ? { notes: String(notes) } : {}) });
+      touch();
+      return { number: e.no, total: est.estTotal(e), client: c?.name || null, status: 'draft (open it in Work → Estimates to send)' };
+    },
+  },
+  {
     name: 'pay_bill',
     description: 'Mark a bill paid (optionally a different amount) and move it to its next due date.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, amount: { type: 'number' } }, required: ['id'] },
@@ -341,6 +362,8 @@ function snapshot(deep) {
     habits: run('list_habits'),
     people: run('list_people'),
     bills: run('list_bills'),
+    estimates: est.estimates().slice(-15).map(e => ({ id: e.id, no: e.no, title: e.title, client: S.clients.find(c => c.id === e.clientId)?.name || e.clientName || null, total: est.estTotal(e), status: e.status, sent: e.sentDate || null })),
+    labor_rate: num(S.settings.rate) || null,
     templates: S.templates.map(t => t.name),
     fitness: fit.cut()?.on ? run('get_fitness') : undefined,
     last_two_weeks: deep ? run('get_reflection') : undefined,
@@ -433,7 +456,7 @@ async function send(el, text) {
   while (history.length && history[0].role !== 'user') history.shift();
   try {
     const { text: raw } = await sample([{ role: 'user', content: instructions(deep) }, ...history, { role: 'user', content: `${text}\n\n(Answer with the JSON object only.)` }], {
-      modelTier: deep ? 'default' : 'quick', signal: ctl.signal, cache: false,
+      modelTier: 'default', signal: ctl.signal, cache: false,
       onText: ({ text: tx }) => { const r = partialReply(tx); if (r) { out.classList.remove('thinking'); out.textContent = r; log.scrollTop = log.scrollHeight; } },
     });
     const parsed = extractJSON(raw);

@@ -2,7 +2,7 @@
 // voice logging (speech recognition), screen wake lock, history, progress charts and plate/1RM/warm-up tools.
 import {
   $, $$, esc, uid, num, sum, round2, acts, chg, icon, toast, sheet, formSheet, confirmSheet, field, input, select, checkbox,
-  today, addDays, weekStart, fmtDate, fmtShort, relDay, daysBetween, clock, fmtDur, empty, pill, segs, bus, parseDate, DOW, WEEK_ORDER,
+  copyText, today, addDays, weekStart, fmtDate, fmtShort, relDay, daysBetween, clock, fmtDur, empty, pill, segs, bus, parseDate, DOW, WEEK_ORDER,
 } from './util.js';
 import { eventsOn } from './work.js';
 import * as fit from './fitness.js';
@@ -300,14 +300,35 @@ acts['wo-finish'] = async () => {
 };
 
 function summarySheet(w) {
-  const prs = w.items.flatMap(it => it.sets.filter(s => s.pr).map(s => `${exName(it.exId)}: ${s.w} × ${s.r}`));
-  sheet({
-    title: 'Workout saved',
-    body: `<div class="stats three"><div><span>Time</span><strong>${fmtDur(w.end - w.start)}</strong></div><div><span>Sets</span><strong>${setCount(w.items)}</strong></div><div><span>Volume</span><strong>${fmtW(volume(w.items))}</strong></div>
+  const prs = w.items.flatMap(it => it.sets.filter(s => s.pr).map(s => ({ ex: exName(it.exId), w: s.w, r: s.r })));
+  const vol = volume(w.items);
+  // Compared with the last time you did the same workout (or any workout, if it's new).
+  const prev = desc().find(x => x.id !== w.id && x.start < w.start && (w.templateId ? x.templateId === w.templateId : true));
+  const pv = prev ? volume(prev.items) : 0;
+  const delta = pv ? Math.round((vol - pv) / pv * 100) : null;
+  const groups = {};
+  for (const it of w.items) { const g = exercise(it.exId)?.group || 'Other'; groups[g] = (groups[g] || 0) + it.sets.length; }
+  const ws = weekStart(w.date);
+  const weekN = S.workouts.filter(x => x.date >= ws && x.date <= addDays(ws, 6)).length;
+  let streakW = 0;
+  for (let k = 0; k < 52; k++) { const a = addDays(ws, -7 * k); if (S.workouts.some(x => x.date >= a && x.date <= addDays(a, 6))) streakW++; else break; }
+  const text = [`${w.name} · ${fmtDur(w.end - w.start)} · ${setCount(w.items)} sets · ${fmtW(vol)}${delta !== null ? ` (${delta >= 0 ? '+' : ''}${delta}% vs last time)` : ''}`,
+    ...w.items.map(it => `${exName(it.exId)}: ${it.sets.map(s => `${num(s.w) ? s.w + '×' : ''}${s.r}`).join(', ')}`), prs.length ? `PRs: ${prs.map(p => `${p.ex} ${p.w}×${p.r}`).join(', ')}` : ''].filter(Boolean).join('\n');
+  const s = sheet({
+    title: 'Workout done',
+    cls: 'done-sheet',
+    body: `<div class="done-hero${prs.length ? ' has-pr' : ''}">${prs.length ? '<div class="burst" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>' : ''}
+        <span class="hero-eyebrow">${esc(fmtDate(w.date, { weekday: 'long', month: 'short', day: 'numeric' }))}</span>
+        <h2 class="hero-title">${esc(w.name)}</h2>
+        <p class="hero-sub">${weekN} workout${weekN === 1 ? '' : 's'} this week${streakW > 1 ? ` · ${streakW} weeks in a row` : ''}</p></div>
+      <div class="stats three"><div><span>Time</span><strong>${fmtDur(w.end - w.start)}</strong></div><div><span>Sets</span><strong>${setCount(w.items)}</strong></div><div><span>Volume</span><strong>${fmtW(vol)}</strong>${delta !== null ? `<small class="${delta >= 0 ? 'good-text' : 'bad-text'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}% vs last time</small>` : ''}</div>
       ${w.hr ? `<div><span>Avg heart rate</span><strong>${Math.round(w.hr.sum / w.hr.n)} bpm</strong></div><div><span>Max heart rate</span><strong>${w.hr.max} bpm</strong></div>` : ''}</div>
-      ${prs.length ? `<h4 class="sub-h">Personal records</h4><ul class="plain">${prs.map(p => `<li>${icon('bolt')} ${esc(p)}</li>`).join('')}</ul>` : ''}
-      <div class="row-actions">${w.templateId ? '' : `<button type="button" class="btn ghost" data-act="tpl-from" data-id="${w.id}">Save as template</button>`}<span class="grow"></span><button type="button" class="btn primary" data-close>Done</button></div>`,
+      ${prs.length ? `<h4 class="sub-h">${icon('bolt')} Personal records</h4><div class="list panel">${prs.map(p => `<div class="row"><div class="row-main"><div class="row-title">${esc(p.ex)}</div><div class="row-sub">${esc(p.w)} × ${esc(p.r)} · best estimated 1-rep max yet</div></div></div>`).join('')}</div>` : ''}
+      <h4 class="sub-h">Worked</h4><div class="chips">${Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<span class="chip">${esc(g)} <small>${n} sets</small></span>`).join('')}</div>
+      <div class="row-actions wrap"><button type="button" class="btn ghost" data-copy>${icon('copy')} Copy summary</button>${w.templateId ? '' : `<button type="button" class="btn ghost" data-act="tpl-from" data-id="${w.id}">Save as template</button>`}<span class="grow"></span><button type="button" class="btn primary" data-close>Done</button></div>`,
   });
+  s.el.querySelector('[data-copy]').onclick = () => copyText(text, 'Summary copied');
+  buzz(prs.length ? [40, 30, 40, 30, 120] : 30);
 }
 acts['tpl-from'] = el => {
   const w = S.workouts.find(x => x.id === el.dataset.id);

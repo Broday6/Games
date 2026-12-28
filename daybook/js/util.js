@@ -110,6 +110,7 @@ const P = {
   more: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
   plus: 'M12 5v14M5 12h14',
   dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  camera: 'M4 8h3l2-2.5h6L17 8h3v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   x: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7',

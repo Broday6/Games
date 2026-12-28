@@ -8,7 +8,8 @@ export const storage = { ok: true, warned: false };
 
 export const DEFAULT_SETTINGS = {
   name: '', biz: '', bizAddr: '', bizEmail: '', bizPhone: '', currency: 'USD',
-  rate: '75', mileRate: '0.70', taxPct: '25', markupPct: '0', terms: '14', nextInv: 1001,
+  rate: '75', mileRate: '0.70', taxPct: '25', markupPct: '0', terms: '14', nextInv: 1001, nextEst: 1001,
+  estNote: 'Price good for 30 days. Includes labor, materials listed and cleanup.',
   invNote: 'Thank you for your business.', payNote: '',
   units: 'lb', bar: '45', plates: '45, 35, 25, 10, 5, 2.5', rest: '120', setTarget: '12', age: '',
   checkins: 'on', amTime: '07:00', pmTime: '20:30', reviewDay: '0',
@@ -21,7 +22,7 @@ export function fresh() {
   return {
     v: 1, created: Date.now(), welcomed: false, sample: false,
     settings: { ...DEFAULT_SETTINGS },
-    clients: [], jobs: [], events: [], time: [], timer: null, expenses: [], invoices: [],
+    clients: [], jobs: [], events: [], time: [], timer: null, expenses: [], invoices: [], estimates: [],
     tasks: [], people: [], checkins: [], goals: [], habits: HABITS.map(h => ({ id: uid() + h.name.length, ...h })), habitLog: {}, habitCount: {},
     exercises: EXERCISES.map(e => ({ ...e })), templates: TEMPLATES.map(t => ({ ...t, items: t.items.map(i => ({ ...i })) })),
     workouts: [], active: null, body: [], ui: {},

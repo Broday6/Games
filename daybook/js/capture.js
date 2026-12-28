@@ -1,13 +1,13 @@
 // Capture: the + button. One box that understands what you type ("138.4", "$45 gas", "40 miles to the yard",
 // "chicken and rice 650 cal 45g", "called Sam", "Call Sam tomorrow 9am") plus one-tap forms for each kind of log.
-import { esc, uid, num, round2, acts, icon, toast, sheet, field, input, numInput, today, money } from './util.js';
+import { esc, uid, num, sum, round2, extractJSON, acts, icon, toast, sheet, field, input, numInput, today, money } from './util.js';
 import { S, commit, set } from './store.js';
 import { addTask } from './life.js';
 import { parseTask, describe } from './parse.js';
 import { cats, catLabel } from './tasks.js';
 import { logContact, KINDS as CONTACT } from './people.js';
 import * as fit from './fitness.js';
-import { available as askAvailable, openChat } from './assistant.js';
+import { available as askAvailable, openChat, claudeSample, canSeeImages } from './assistant.js';
 import { openCheckin, dueCheckins } from './checkin.js';
 
 const people = () => S.people || [];
@@ -81,7 +81,7 @@ export function logWeight(w, date = today()) {
 }
 
 const TILES = [
-  ['weight', 'scale', 'Weight'], ['food', 'heart', 'Food'], ['steps', 'bolt', 'Steps'], ['todo', 'check', 'To-do'],
+  ['weight', 'scale', 'Weight'], ['food', 'heart', 'Food'], ['todo', 'check', 'To-do'], ['estimate', 'edit', 'Estimate'],
   ['expense', 'receipt', 'Expense'], ['miles', 'pin', 'Miles'], ['hours', 'clock', 'Hours'], ['contact', 'user', 'Follow-up'],
   ['job', 'work', 'Job'], ['invoice', 'mail', 'Invoice'], ['bill', 'cal', 'Bill'], ['checkin', 'sun', 'Check-in'],
 ];
@@ -116,6 +116,7 @@ const TILE = {
   weight: () => weightSheet(),
   food: () => foodSheet(),
   steps: () => stepsSheet(),
+  estimate: () => acts['est-new'](),
   todo: () => numberless(),
   expense: () => acts['exp-new']({ dataset: {} }),
   miles: () => acts['exp-new']({ dataset: { kind: 'mileage' } }),
@@ -156,11 +157,15 @@ export function foodSheet() {
   const favs = fit.favs();
   const s = sheet({
     title: 'Log food',
-    body: `<div class="chips">${favs.map((f, i) => `<button type="button" class="chip" data-fav="${i}">${esc(f.name)} <small>${f.kcal} · ${f.p}g</small></button>`).join('')}</div>
+    body: `${canSeeImages() ? `<button type="button" class="snap" data-snap>${icon('camera')}<span><b>Snap your meal</b><small>Claude estimates calories and protein from a photo</small></span></button><input type="file" accept="image/*" capture="environment" data-photo hidden>` : ''}
+      <div class="chips">${favs.map((f, i) => `<button type="button" class="chip" data-fav="${i}">${esc(f.name)} <small>${f.kcal} · ${f.p}g</small></button>`).join('')}</div>
       <form class="form" data-food><div class="grid3">${field('Food', input('fname', '', 'text', 'placeholder="Chicken and rice"'))}${field('Calories', numInput('fkcal', ''))}${field('Protein (g)', numInput('fp', ''))}</div>
       <div class="row-actions"><span class="muted small grow">Saved foods become one-tap buttons.</span><button type="submit" class="btn primary">Add</button></div></form>`,
     onMount: el => {
       el.addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (!b) return; const f = favs[+b.dataset.fav]; fit.addFood([f]); commit(); toast(`Added ${f.name}`); b.classList.add('on'); });
+      const photo = el.querySelector('[data-photo]');
+      el.querySelector('[data-snap]')?.addEventListener('click', () => photo.click());
+      photo?.addEventListener('change', () => { const file = photo.files?.[0]; if (file) { s.close(); mealPhoto(file); } });
       el.querySelector('[data-food]').addEventListener('submit', e => {
         e.preventDefault();
         const name = el.querySelector('[name=fname]').value.trim(), kcal = num(el.querySelector('[name=fkcal]').value), p = num(el.querySelector('[name=fp]').value);
@@ -172,6 +177,52 @@ export function foodSheet() {
     },
   });
 }
+// Meal photo: Claude names each food, estimates portions, and you confirm or fix the list before it's logged.
+function mealPhoto(file) {
+  const url = URL.createObjectURL(file);
+  let items = [], ctl = null;
+  const s = sheet({
+    title: 'Your meal',
+    onClose: () => { ctl?.abort(); URL.revokeObjectURL(url); },
+    body: `<div class="meal-photo"><img src="${url}" alt="Your meal"></div>
+      <div class="field"><label class="lbl" for="meal-note">Anything the photo doesn't show? (optional)</label><input id="meal-note" placeholder="About 8 oz chicken, cooked in butter" autocomplete="off"></div>
+      <div data-out><button type="button" class="btn primary lg block" data-go>${icon('bolt')} Estimate</button></div>`,
+    onMount: el => {
+      const out = el.querySelector('[data-out]');
+      const draw = () => {
+        const tk = sum(items, i => num(i.kcal)), tp = sum(items, i => num(i.p));
+        out.innerHTML = items.length ? `<div class="meal-items">${items.map((it, k) => `<div class="meal-item"><input value="${esc(it.name)}" data-k="${k}" data-f="name" aria-label="Food">
+            <label><input value="${esc(it.kcal)}" data-k="${k}" data-f="kcal" inputmode="numeric" aria-label="Calories"><small>kcal</small></label>
+            <label><input value="${esc(it.p)}" data-k="${k}" data-f="p" inputmode="numeric" aria-label="Protein grams"><small>g P</small></label>
+            <button type="button" class="icon-btn sm" data-rm="${k}" aria-label="Remove">${icon('x')}</button></div>`).join('')}</div>
+          <p class="muted small">Estimates from a photo can be off by 20% or more. Fix anything that looks wrong.</p>
+          <button type="button" class="btn primary lg block" data-log>${icon('check')} Log ${tk.toLocaleString()} kcal · ${tp} g protein</button>` : '<p class="muted">No foods left. Close and log it by hand.</p>';
+      };
+      out.addEventListener('input', e => { const i = e.target.dataset; if (i.k !== undefined) { items[+i.k][i.f] = i.f === 'name' ? e.target.value : num(e.target.value); const b = out.querySelector('[data-log]'); if (b) b.innerHTML = `${icon('check')} Log ${sum(items, x => num(x.kcal)).toLocaleString()} kcal · ${sum(items, x => num(x.p))} g protein`; } });
+      out.addEventListener('click', async e => {
+        if (e.target.closest('[data-rm]')) { items.splice(+e.target.closest('[data-rm]').dataset.rm, 1); draw(); return; }
+        if (e.target.closest('[data-log]')) { fit.addFood(items.map(i => ({ ...i, est: true }))); commit(); s.close(); toast(`Logged ${items.length} item${items.length === 1 ? '' : 's'}: ${sum(items, i => num(i.kcal)).toLocaleString()} kcal`); return; }
+        if (!e.target.closest('[data-go]')) return;
+        const sample = claudeSample();
+        if (!sample) return toast('Meal photos need Daybook open inside Claude.');
+        out.innerHTML = `<div class="thinking-row"><span class="spin"></span>Looking at your meal…</div>`;
+        ctl = new AbortController();
+        try {
+          const note = el.querySelector('#meal-note').value.trim();
+          const { text } = await sample(`You estimate nutrition from a photo of a meal. List each separate food you can see with a realistic portion for what is on the plate, as typically prepared in the US.${note ? ` The person adds: "${note}".` : ''} Reply with only a JSON array, one object per food: {"name": string (short, with the portion, e.g. "Grilled chicken, 6 oz"), "kcal": number, "p": protein grams, "c": carb grams, "f": fat grams}. If there is no food in the photo, reply [].`, { images: [file], modelTier: 'default', cache: false, signal: ctl.signal });
+          const got = extractJSON(text);
+          items = (Array.isArray(got) ? got : []).filter(x => x && x.name && num(x.kcal) > 0).map(x => ({ name: String(x.name).slice(0, 60), kcal: Math.round(num(x.kcal)), p: Math.round(num(x.p)), c: Math.round(num(x.c)), f: Math.round(num(x.f)) }));
+          if (!items.length) { out.innerHTML = '<p class="callout">Couldn\'t find food in that photo. Try again closer, or log it by hand.</p>'; return; }
+          draw();
+        } catch (err) {
+          if (err?.code === 'cancelled') return;
+          out.innerHTML = `<p class="callout">${err?.code === 'not_granted' ? 'Claude isn\'t allowed for this page yet. Allow it in the page\'s Permissions menu.' : err?.code === 'images_unavailable' ? 'This view can\'t send photos to Claude.' : err?.code === 'rate_limited' ? 'Usage limit reached. Try again in a few minutes.' : 'Couldn\'t read that photo. Try again or log it by hand.'}</p><button type="button" class="btn block" data-go>Try again</button>`;
+        }
+      });
+    },
+  });
+}
+
 function contactSheet() {
   const list = people();
   if (!list.length) return acts['person-new']?.();

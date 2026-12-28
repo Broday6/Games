@@ -92,6 +92,21 @@ edge tab bar are separate options under More → Appearance. **Make it yours** i
 accent color (swatches or any color, with text kept readable), headline and body fonts, corner shape, card style and
 heading case.
 
+**Estimates**: quote a job before you do it. Line items (with one-tap Labor at your rate, Materials, Disposal,
+Equipment, Permit, Travel), tax, a deposit percentage and how long the price holds; print or save as PDF with a
+signature line, copy as text, email or text it to the client. A sent estimate with no answer after 3 days shows under
+Needs attention with a ready-made follow-up. When the client says yes, one tap turns it into a fixed-price job and,
+if you want, a deposit invoice. Work shows what's out for approval, what you've won and your win rate. Ask Claude can
+draft one from a sentence ("estimate gutters for Dana, 6 hours plus $640 materials, 30% down").
+
+**Snap your meal**: in Log food, take a photo and Claude lists each food with a portion, calories and protein; fix
+anything that looks off, then log it in one tap.
+
+**Workout done** card after every session: time, sets, volume against the last time you did that workout, personal
+records with a small celebration, muscles worked, weeks in a row, and a copyable summary. **Your week** recap (on
+Today at the end and start of the week, and any week from You) puts training, weight, food, money collected and
+invoiced, estimates, to-dos, follow-ups and habits on one card, with the week's best moment and one thing to aim at.
+
 **Layout**: four tabs (Today, Work, Train, You) and a **+** button in the middle of the tab bar. The + opens one box
 that understands what you type: `138.4` logs your weight, `$45 gas` an expense, `40 miles to the yard` mileage,
 `chicken and rice 650 cal 45g` a meal, `called Sam` a follow-up, and anything else becomes a to-do with its date and
@@ -115,7 +130,7 @@ regularly and to move to a new phone (*Restore from file*). First launch offers 
 Source: [`daybook/`](daybook/) — vanilla JS modules, no build step, no dependencies. `js/work.js` (contracting),
 `js/gym.js` (training), `js/life.js` + `js/tasks.js` (to-dos, habits), `js/checkin.js` (check-ins, patterns, journal),
 `js/goals.js`, `js/habits.js`, `js/parse.js` (quick-add language), `js/sync.js` + `js/assistant.js` (Claude), `js/plan.js` (timeline, plan my day), `js/people.js`, `js/bills.js`, `js/fitness.js` (coach, fuel, recovery), `js/theme.js` (themes and custom looks),
-`js/today.js`, `js/capture.js` (the + button), `js/you.js`, `js/more.js` (settings, backup), `js/store.js` (state),
+`js/today.js`, `js/capture.js` (the + button), `js/estimates.js`, `js/recap.js`, `js/you.js`, `js/more.js` (settings, backup), `js/store.js` (state),
 `sw.js` (offline cache).
 
 ## DRIFTWOOD — a co-op survival roguelike (browser, 1–4 players)
