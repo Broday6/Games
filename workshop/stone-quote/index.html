@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Photo stone quote</title>
-<meta name="claude:search" content="Put real stone on a photo of a customer's wall and quote it. Marks the wall in perspective, matches the light and shadows, cuts round doors, bushes and furniture, plans every panel cut, and makes a priced PDF quote with an installer sheet.">
+<meta name="claude:search" content="Put real stone on a photo of a customer's wall and quote it. Lists every part with its price, draws how each panel is cut and what goes to waste, compares textures on the same wall, and makes a priced PDF and a cart file.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17191a);--pan:light-dark(#fff,#1d2021);--well:light-dark(#e6e8e6,#0f1011);--ink:light-dark(#1b1f1e,#f1f3f1);--mut:light-dark(#5a625f,#a7b0ac);--line:light-dark(#d5d9d6,#34393a);--soft:light-dark(#f2f4f2,#262a2b);--pink:light-dark(#d6136a,#ff5fa0);--mark:#ff2e7e;--btn:light-dark(#1b1f1e,#f1f3f1);--btnT:light-dark(#fff,#17191a);--warn:light-dark(#8a4b00,#ffc37a);--warnB:light-dark(#fff3e0,#3a2a14)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191a);--pan:light-dark(#fff,#1d2021);--well:light-dark(#e6e8e6,#0f1011);--ink:light-dark(#1b1f1e,#f1f3f1);--mut:light-dark(#5a625f,#a7b0ac);--line:light-dark(#d5d9d6,#34393a);--soft:light-dark(#f2f4f2,#262a2b);--pink:light-dark(#d6136a,#ff5fa0);--mark:#ff2e7e;--btn:light-dark(#1b1f1e,#f1f3f1);--btnT:light-dark(#fff,#17191a);--warn:light-dark(#8a4b00,#ffc37a);--warnB:light-dark(#fff3e0,#3a2a14);--hat:light-dark(#aab1ad,#59615e);--keep:light-dark(#dff0e2ee,#1f3a29ee);--keepL:light-dark(#3c8f58,#5fb87c);--keepT:light-dark(#1d5a34,#bfe8cb)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 404px;height:100vh;height:100dvh;overflow:hidden}
+*{box-sizing:border-box}[hidden]{display:none!important}.hts .plain{min-width:44px;min-height:44px}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(384px,32vw,460px);height:100vh;height:100dvh;overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 header{grid-column:1/-1;display:flex;align-items:center;gap:6px 22px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -41,17 +41,25 @@ h1{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0;white-space:now
 #drop{position:absolute;inset:0;background:#161918d9;color:#fff;display:none;place-items:center;font-size:24px;font-weight:700;z-index:9;text-align:center;padding:20px}
 aside{border-left:1px solid var(--line);background:var(--pan);display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}
 #sum{padding:12px 18px 8px}#tot{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.05}#totS{color:var(--mut);font-size:15px;margin-top:3px}
-#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}#tabs button{flex:1;background:none;border:0;min-height:46px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}#tabs button{flex:1 1 auto;padding:0 4px;background:none;border:0;min-height:46px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 .pg{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 28px;display:none}.pg.on{display:block}
 h2{font-size:17px;font-weight:700;margin:24px 0 8px;letter-spacing:-.01em}h2:first-child{margin-top:0}
 p{margin:0 0 10px}.mut{color:var(--mut)}.sm{font-size:14px}
-#looks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#looks button{border:0;background:none;padding:0;text-align:left;display:block;border-radius:7px}
-#looks canvas{width:100%;aspect-ratio:3/2;display:block;border-radius:7px;background:var(--soft)}
-#looks button[aria-checked=true] canvas{outline:3px solid var(--mark);outline-offset:2px}
-#looks span{display:block;font-weight:600;font-size:15px;padding:5px 1px 0}
-#fins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#fins button{border:0;background:none;padding:0;font-size:14px;font-weight:500;text-align:left}#fins canvas{width:100%;height:46px;display:block;border-radius:6px;margin-bottom:3px}#fins button[aria-checked=true] canvas{outline:3px solid var(--mark);outline-offset:2px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 10px}h3{font-size:15px;font-weight:600;margin:16px 0 8px;color:var(--mut)}#looks h3:first-child{margin-top:0}
+.cards button,#fins button{border:0;background:none;padding:0;text-align:left;display:block;border-radius:6px;min-width:0}
+.sw{display:block;background:var(--soft) center/cover no-repeat;border-radius:6px;aspect-ratio:9/8;font:500 13px/1.2 "Schibsted Grotesk",system-ui,sans-serif;color:var(--mut)}.sw.nopic{display:grid;place-items:center;text-align:center;padding:4px}
+.cards span{display:block;font-weight:600;font-size:14px;line-height:1.25;padding-top:6px}.cards small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+[aria-checked=true]>.sw{outline:3px solid var(--mark);outline-offset:2px}
+#fins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}#fins span{display:block;font-size:13px;line-height:1.2;padding-top:5px}#fins .off{opacity:.38;cursor:default}
+#now{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center;margin-bottom:8px}#now b{font-size:18px}.dot{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-4px;border:1px solid var(--line)}
+.parts{list-style:none;margin:0;padding:0}.part{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.part svg{width:84px;display:block}.pt b,.pt span{display:block}.pt b{font-size:15px;line-height:1.25}.pt span{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.pt select{margin-top:6px;font-size:16px;text-overflow:ellipsis}.pq{text-align:right;font-size:15px}.pq label{white-space:nowrap}.pq .f{width:74px;padding:0 7px;text-align:right;margin-left:2px;font-size:16px}.pq b,.pq span{display:block}.pq b{font-size:16px;margin-top:4px}.pq span{font-size:13px}.needp{color:var(--warn);font-weight:600}.gone svg{opacity:.35}.warnt{color:var(--warn)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;flex:none}.step button{width:44px;height:44px;border:0;background:none;font-size:20px}.step button:disabled{opacity:.3}.step b{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.sumr{display:flex;justify-content:space-between;font-size:19px;font-weight:700;padding:16px 0 8px}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden;gap:2px;margin:4px 0 10px}.split i.a,.key i.a{background:var(--ink)}.split i.b,.key i.b{background:var(--keepL)}.split i.c,.key i.c,.bar .h{background:repeating-linear-gradient(135deg,var(--hat) 0 2px,var(--soft) 2px 7px)}
+.key{list-style:none;margin:0 0 14px;padding:0}.key li{display:flex;gap:10px;align-items:center;min-height:30px;font-size:15px}.key i{width:18px;height:18px;border-radius:4px}.key b{margin-left:auto}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}.sheets figure{margin:0;min-width:0}.sheets svg{width:100%;display:block;background:var(--pan)}figcaption{font-size:13px;line-height:1.35;margin-top:4px;color:var(--mut)}figcaption b{color:var(--ink)}
+.bars{display:grid;gap:6px}.bar{display:flex;gap:2px;height:32px;font-size:13px;font-weight:600}.bar span{background:var(--btn);color:var(--btnT);display:grid;place-items:center;min-width:3px;overflow:hidden;white-space:nowrap;border-radius:3px}.bar .h{color:var(--ink)}
+.cmp button{display:grid;grid-template-columns:52px minmax(0,1fr) auto 72px;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;text-align:left;font-size:15px}.cmp .sw{width:52px}.cmp small{display:block;font-size:13px;color:var(--mut);font-weight:400}.cmp .n{text-align:right}.cmp [aria-current]{background:var(--soft);box-shadow:-10px 0 0 var(--soft),10px 0 0 var(--soft)}.cmp button:hover span b{text-decoration:underline}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}.seg button{border:0;background:none;min-height:44px;font-weight:600;padding:0 6px}.seg button+button{border-left:1px solid var(--line)}.seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnT)}
 .sl{display:grid;grid-template-columns:104px minmax(0,1fr) 76px;gap:10px;align-items:center;min-height:44px;font-size:15px}.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
 input[type=range]{width:100%;height:44px;accent-color:var(--mark);margin:0;background:none}
@@ -64,7 +72,7 @@ ul.it{list-style:none;margin:0 0 8px;padding:0}ul.it li{display:flex;align-items
 .x{border:0;background:none;width:44px;height:44px;font-size:22px;line-height:1;color:var(--mut);flex:none}.x:hover{color:var(--ink)}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:20px;height:20px;accent-color:var(--mark);margin:0;flex:none}
 .note{background:var(--soft);border-radius:7px;padding:11px 13px;font-size:15px;margin:10px 0}.note.w{background:var(--warnB);color:var(--warn)}.note .btn{margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:0 0 0 8px;border-bottom:1px solid var(--line);height:48px;text-align:right;font-weight:500}th{color:var(--mut);height:32px;font-size:14px;font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:0}td .f{width:88px;text-align:right;padding:0 8px;min-height:44px;margin:1px 0;display:inline-block}td b{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}td small{display:block;color:var(--mut);font-size:13px}td,th{padding:0 0 0 8px;border-bottom:1px solid var(--line);height:48px;text-align:right;font-weight:500}th{color:var(--mut);height:32px;font-size:14px;font-weight:500}td:first-child,th:first-child{text-align:left;padding-left:0}td .f{width:88px;text-align:right;padding:0 8px;min-height:44px;margin:1px 0;display:inline-block}td b{font-weight:700}
 tr.t td{font-weight:800;font-size:18px;border-bottom:0;height:54px}
 #plan svg{width:100%;height:auto;display:block;margin:6px 0 4px}
 details{border-top:1px solid var(--line);margin-top:18px}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:6px}details[open]>summary:after{transform:rotate(225deg)}
@@ -72,6 +80,7 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{min-height:48px
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:899px){body{display:block;height:auto;overflow:visible}header{padding:4px 14px}h1{font-size:19px;flex:1}#eg{order:3;flex-basis:100%;margin:0 -14px;padding:0 6px}#stage{position:sticky;top:0;z-index:6;height:min(52vh,var(--sh,60vw));touch-action:pan-y}#stage.edit{touch-action:none}aside{border:0;display:block}.pg{height:auto;overflow:visible}#tabs{position:sticky;top:min(52vh,var(--sh,60vw));background:var(--pan);z-index:5}#hint>div{padding:5px 6px 5px 12px;font-size:15px;gap:8px}#loupe{width:112px;height:112px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#sub{margin-bottom:14px}[hidden]{display:none!important}.hts .plain{min-width:44px;min-height:44px}.cards button,#fins button{align-self:start}@media(min-width:1400px){.part{grid-template-columns:104px minmax(0,1fr) auto}.part svg{width:104px}}
 </style>
 </head>
 <body>
@@ -82,11 +91,16 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{min-height:48px
 <div id="tools"><button class="btn" id="undo">Undo</button><button class="btn" id="zoom" aria-pressed="false">Zoom to wall</button></div>
 <canvas id="loupe" width="280" height="280"></canvas><div id="hint" role="status"><div><span id="hintT"></span><button class="btn" id="hintX">Cancel</button></div></div><div id="drop">Drop the photo to start</div></main>
 <aside><div id="sum"><div id="tot">&nbsp;</div><div id="totS">Reading the photo</div></div>
-<div id="tabs" role="tablist"><button role="tab" id="t-stone" aria-controls="p-stone">Stone</button><button role="tab" id="t-wall" aria-controls="p-wall">Wall</button><button role="tab" id="t-quote" aria-controls="p-quote">Quote</button></div>
+<div id="tabs" role="tablist"><button role="tab" id="t-stone" aria-controls="p-stone">Stone</button><button role="tab" id="t-wall" aria-controls="p-wall">Wall</button><button role="tab" id="t-parts" aria-controls="p-parts">Parts</button><button role="tab" id="t-waste" aria-controls="p-waste">Waste</button><button role="tab" id="t-quote" aria-controls="p-quote">Quote</button></div>
 <div>
 <section class="pg" id="p-stone" role="tabpanel" aria-labelledby="t-stone">
-<h2>Pick a stone</h2><div id="looks" role="radiogroup" aria-label="Stone"></div>
-<h2>Finish</h2><div id="fins" role="radiogroup" aria-label="Finish"></div>
+<div id="now"></div><div id="spec"></div>
+<div class="row"><button class="btn" id="match" data-m="match">Match a color in the photo</button></div><div id="near"></div>
+<div id="brand" style="margin:16px 0 10px"></div>
+<div class="seg" id="sub"><button data-v="fin">Finish</button><button data-v="tex">Texture</button></div>
+<div id="subF"><div id="fins" role="radiogroup" aria-label="Finish"></div><p class="sm mut" id="finN" style="margin-top:8px"></p></div>
+<div id="subT"><div id="looks" role="radiogroup" aria-label="Texture"></div></div>
+
 <h2>How far up</h2><div class="seg" role="radiogroup" aria-label="How far up" id="upto"><button role="radio" data-v="full">Whole wall</button><button role="radio" data-v="part">Part way</button></div>
 <div class="sl" id="topR"><label for="top">Stone height</label><input type="range" id="top" min="12" max="96" step="1"><output id="topO"></output></div>
 <details><summary>Match the light by hand</summary>
@@ -95,10 +109,13 @@ details{border-top:1px solid var(--line);margin-top:18px}summary{min-height:48px
 <div class="sl"><label for="rake">Stone depth</label><input type="range" id="rake" min="20" max="220" step="10"><output id="rakeO"></output></div></details>
 </section>
 <section class="pg" id="p-wall" role="tabpanel" aria-labelledby="t-wall"><div id="wallUI"></div></section>
+<section class="pg" id="p-parts" role="tabpanel" aria-labelledby="t-parts"><div id="partsUI"></div></section>
+<section class="pg" id="p-waste" role="tabpanel" aria-labelledby="t-waste"><div id="wasteUI"></div></section>
 <section class="pg" id="p-quote" role="tabpanel" aria-labelledby="t-quote"><div id="quoteUI"></div></section>
 </div></aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><pattern id="hatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="var(--soft)"/><rect width=".7" height="2.4" fill="var(--hat)"/></pattern></svg>
 <div id="toast" role="status"></div>
-<script src="assets.js"></script>
+<script src="assets.js"></script><script src="products.js"></script>
 <script id="core">
 const Core=(()=>{
 /* ---------- small maths ---------- */
@@ -211,32 +228,15 @@ function layout(poly,ops,P,{shift=.5,start=null}={}){
   sh.sort((x,y)=>Math.min(...x.p.map(p=>p.r*1e4+p.x))-Math.min(...y.p.map(p=>p.r*1e4+p.x)));sh.forEach((s,i)=>s.p.forEach(p=>p.sheet=i+1));ps.forEach((p,i)=>p.n=i+1);
   const cov=sh.length*P.w*P.h;return{pieces:ps,sheets:sh,panels:sh.length,start:best,area:net,reused:ps.length-sh.length,cuts:ps.filter(p=>!p.full).length,waste:cov?1-net/cov:0,rule:Math.ceil(net*1.1/(P.w*P.h))}
 }
-/* everything needed for the job. walls: [{geo,ops,top,left,right}] */
-function takeoff(walls,prod,spare=0){
-  const R={walls:[],sqft:0,panels:0,corners:0,sill:0,sills:0};
-  for(const w of walls){const z=zone(w.geo,w.top),ops=w.ops||[],lay=layout(z.poly,ops,{w:prod.w,h:prod.h},{shift:prod.shift,start:w.start});
-    const b=z.poly.length?bbox(z.poly):[0,0,0,0];let cor=0;
-    for(const side of['left','right'])if(w[side]){// height of stone along that side
-      const x=side==='left'?0:w.geo.W,near=z.poly.filter(p=>Math.abs(p[0]-x)<.6);const hh=near.length>1?Math.max(...near.map(p=>p[1]))-Math.min(...near.map(p=>p[1])):b[3]-b[1];cor+=Math.ceil(hh/prod.cornerH-.02)}
-    let sill=0;if(z.capped){let xs=[];const p=z.poly;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];if(Math.abs(a[1]-z.y)<.01&&Math.abs(c[1]-z.y)<.01)sill+=Math.abs(a[0]-c[0])}
-      for(const o of ops)if(o.v<z.y&&o.v+o.h>z.y)sill-=Math.min(o.u+o.w,b[2])-Math.max(o.u,b[0]);sill=Math.max(0,sill)}
-    if(prod.windowSills)for(const o of ops)if(o.kind==='window'&&o.v+o.h<b[3]-1&&o.v+o.h>b[1])sill+=o.w;
-    R.walls.push({lay,zone:z,corners:cor,sill});R.sqft+=lay.area/144;R.panels+=lay.panels;R.corners+=cor;R.sill+=sill}
-  R.spare=spare?Math.ceil(R.panels*spare/100):0;R.order=R.panels+R.spare;R.sills=Math.ceil(R.sill/prod.sillL-.001);
-  R.glue=R.order?Math.ceil(R.order/prod.perTube):0;R.screws=R.order*prod.perPanel;R.boxes=Math.ceil(R.screws/100);
-  return R}
-const quote=(R,price)=>{const L=[['panel',R.order,price.panel],['corner',R.corners,price.corner],['sill',R.sills,price.sill],['glue',R.glue,price.glue],['screws',R.boxes,price.screws]].filter(l=>l[1]>0).map(([id,qty,each])=>({id,qty,each:+each||0,sum:Math.round(qty*(+each||0)*100)/100}));
-  const parts=L.reduce((s,l)=>s+l.sum,0),labor=Math.round(Math.round(R.sqft)*(+price.labor||0)*100)/100,ship=+price.ship||0;return{lines:L,parts:Math.round(parts*100)/100,labor,ship,total:Math.round((parts+labor+ship)*100)/100}};
-
-/* ---------- colour ---------- */
+/* ---------- color ---------- */
 const LIN=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;LIN[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
 const SR=new Uint8ClampedArray(4097);for(let i=0;i<=4096;i++){const c=i/4096;SR[i]=Math.round(255*(c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055))}
 const lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
-/* finishes recolour the scanned stone: pull colour toward a tint and move brightness, keeping each stone different */
+/* finishes recolour the scanned stone: pull color toward a tint and move brightness, keeping each stone different */
 const FIN={natural:null,buff:{t:[.50,.40,.27],m:.62,k:1.12},gray:{t:[.36,.365,.37],m:.86,k:1},charcoal:{t:[.105,.11,.12],m:.82,k:1.05},chalk:{t:[.70,.68,.64],m:.80,k:.72},rust:{t:[.36,.20,.115],m:.6,k:1.1}};
 function recolour(rgb,fin){const F=FIN[fin];if(!F)return;const n=rgb.length/3;let s=0;for(let i=0;i<n;i+=7)s+=lum(rgb[i*3],rgb[i*3+1],rgb[i*3+2]);const mean=s/Math.ceil(n/7),T=F.t;
   for(let i=0;i<n;i++){const r=rgb[i*3],g=rgb[i*3+1],b=rgb[i*3+2],y=lum(r,g,b)/mean,v=Math.pow(y,F.k);rgb[i*3]=r/mean*lum(...T)*(1-F.m)+T[0]*v*F.m;rgb[i*3+1]=g/mean*lum(...T)*(1-F.m)+T[1]*v*F.m;rgb[i*3+2]=b/mean*lum(...T)*(1-F.m)+T[2]*v*F.m}}
-/* A square stone scan (colour + height) becomes two tiles: in direct light and in open shade, with their smaller copies.
+/* A square stone scan (color + height) becomes two tiles: in direct light and in open shade, with their smaller copies.
    light: angle in the wall plane (0 = from the right, 90 = from above), rake 0..1 how low the light skims. */
 function makeTile(col,hgt,n,inches,{finish='natural',angle=60,rake=.55,relief=1.25,gain=1}={}){
   const rgb=new Float32Array(n*n*3);for(let i=0;i<n*n;i++){rgb[i*3]=LIN[col[i*4]]*gain;rgb[i*3+1]=LIN[col[i*4+1]]*gain;rgb[i*3+2]=LIN[col[i*4+2]]*gain}
@@ -256,12 +256,22 @@ function makeTile(col,hgt,n,inches,{finish='natural',angle=60,rake=.55,relief=1.
   {let a=0,b=0;for(let i=0;i<n*n;i+=5){a+=lum(lit[i*4],lit[i*4+1],lit[i*4+2]);b+=lum(amb[i*4],amb[i*4+1],amb[i*4+2])}const g=b/a*1.06;for(let i=0;i<n*n;i++){lit[i*4]*=g;lit[i*4+1]*=g;lit[i*4+2]*=g}}
   const lv=[{n,lit,amb}];let m=n;while(m>4){const p=lv[lv.length-1],q=m>>1,L=new Float32Array(q*q*4),A=new Float32Array(q*q*4);for(let y=0;y<q;y++)for(let x=0;x<q;x++)for(let c=0;c<4;c++){const o=(y*q+x)*4+c,a0=(y*2*m+x*2)*4+c,b0=a0+m*4;L[o]=(p.lit[a0]+p.lit[a0+4]+p.lit[b0]+p.lit[b0+4])/4;A[o]=(p.amb[a0]+p.amb[a0+4]+p.amb[b0]+p.amb[b0+4])/4}lv.push({n:q,lit:L,amb:A});m=q}
   const top=lv[lv.length-1];let av=[0,0,0];for(let i=0;i<top.n*top.n;i++)for(let c=0;c<3;c++)av[c]+=top.amb[i*4+c]/(top.n*top.n);
-  return{n,inches,ppi,levels:lv,avg:av}}
+  for(const l of lv)l.w=l.h=l.n;return{iw:inches,ih:inches,ppi,off:[inches*.413,inches*.631],levels:lv,avg:av}}
+/* A wall's worth of product picture becomes the same kind of tile. The picture is already lit, so light and shade only
+   deepen or soften what is there. off: how far to step when a second copy hides the repeat (null = never). */
+function makeFlat(d,w,h,{iw,ih,W=1024,H=512,depth=1,gain=1.04,off=null}={}){
+  const lv=[],rgb=new Float32Array(W*H*3),fx=w/W,fy=h/H;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=(x+.5)*fx-.5,Y=(y+.5)*fy-.5,x0=Math.floor(X),y0=Math.floor(Y),a=X-x0,b=Y-y0,xa=(x0+w)%w,xb=(x0+1)%w,ya=(y0+h)%h*w,yb=(y0+1)%h*w,o=(y*W+x)*3;for(let c=0;c<3;c++)rgb[o+c]=((LIN[d[(ya+xa)*4+c]]*(1-a)+LIN[d[(ya+xb)*4+c]]*a)*(1-b)+(LIN[d[(yb+xa)*4+c]]*(1-a)+LIN[d[(yb+xb)*4+c]]*a)*b)*gain}
+  const L=new Float32Array(W*H);for(let i=0;i<W*H;i++)L[i]=lum(rgb[i*3],rgb[i*3+1],rgb[i*3+2])+.004;const B=blurBox(L,W,H,Math.max(2,Math.round(1.3*W/iw)),Math.max(2,Math.round(1.3*H/ih)));
+  const lit=new Float32Array(W*H*4),amb=new Float32Array(W*H*4),kl=.42*depth-.3,ka=.2*depth-.36;for(let i=0;i<W*H;i++){const q=Math.log(clamp(L[i]/B[i],.08,4)),a=Math.exp(q*kl),b=Math.exp(q*ka);for(let c=0;c<3;c++){lit[i*4+c]=rgb[i*3+c]*a;amb[i*4+c]=rgb[i*3+c]*b}lit[i*4+3]=clamp(q*.5,-.6,.4)}
+  lv.push({w:W,h:H,lit,amb});let m=W,n=H;while(m>4&&n>4){const p=lv[lv.length-1],q=m>>1,r=n>>1,A=new Float32Array(q*r*4),C=new Float32Array(q*r*4);for(let y=0;y<r;y++)for(let x=0;x<q;x++)for(let c=0;c<4;c++){const o=(y*q+x)*4+c,a0=(y*2*m+x*2)*4+c,b0=a0+m*4;A[o]=(p.lit[a0]+p.lit[a0+4]+p.lit[b0]+p.lit[b0+4])/4;C[o]=(p.amb[a0]+p.amb[a0+4]+p.amb[b0]+p.amb[b0+4])/4}lv.push({w:q,h:r,lit:A,amb:C});m=q;n=r}
+  return{iw,ih,ppi:Math.sqrt(W/iw*H/ih),off,levels:lv}}
+function blurBox(s,w,h,rx,ry){const t=new Float32Array(w*h),o=new Float32Array(w*h),a=2*rx+1,b=2*ry+1;for(let y=0;y<h;y++){let q=0;for(let k=-rx;k<=rx;k++)q+=s[y*w+((k%w+w)%w)];for(let x=0;x<w;x++){t[y*w+x]=q/a;q+=s[y*w+(x+rx+1)%w]-s[y*w+((x-rx)%w+w)%w]}}
+  for(let x=0;x<w;x++){let q=0;for(let k=-ry;k<=ry;k++)q+=t[((k%h+h)%h)*w+x];for(let y=0;y<h;y++){o[y*w+x]=q/b;q+=t[((y+ry+1)%h)*w+x]-t[(((y-ry)%h+h)%h)*w+x]}}return o}
 function blurWrap(h,n,r){const t=new Float32Array(n*n),o=new Float32Array(n*n),w=2*r+1;for(let y=0;y<n;y++){let s=0;for(let k=-r;k<=r;k++)s+=h[y*n+((k%n+n)%n)];for(let x=0;x<n;x++){t[y*n+x]=s/w;s+=h[y*n+(x+r+1)%n]-h[y*n+((x-r)%n+n)%n]}}for(let x=0;x<n;x++){let s=0;for(let k=-r;k<=r;k++)s+=t[((k%n+n)%n)*n+x];for(let y=0;y<n;y++){o[y*n+x]=s/w;s+=t[((y+r+1)%n)*n+x]-t[(((y-r)%n+n)%n)*n+x]}}return o}
 
 /* ---------- light on the wall ----------
    Reads how light falls across the real wall, so shadows land on the stone. Works flat-on, in inches.
-   Different paint is told apart from shadow by colour: shadow changes brightness, paint changes colour. */
+   Different paint is told apart from shadow by color: shadow changes brightness, paint changes color. */
 function readLight(px,w,h,geo,poly,ops,mask){
   const b=bbox(poly),bw=b[2]-b[0],bh=b[3]-b[1],s=Math.min(3,420/Math.max(bw,bh)),gw=Math.max(8,Math.ceil(bw*s)),gh=Math.max(8,Math.ceil(bh*s)),N=gw*gh;
   const R=new Float32Array(N*3),K=new Uint8Array(N);let cnt=0;const pad=1.6;
@@ -269,17 +279,17 @@ function readLight(px,w,h,geo,poly,ops,mask){
     let r=0,g=0,bl=0,k=0;for(let a=0;a<4;a++){const[x,y]=proj(geo.M,u+((a&1)-.5)*.5/s,v+((a>>1)-.5)*.5/s),X=x|0,Y=y|0;if(X<0||Y<0||X>=w||Y>=h)continue;const q=(Y*w+X);if(mask&&mask[q]>40)continue;r+=LIN[px[q*4]];g+=LIN[px[q*4+1]];bl+=LIN[px[q*4+2]];k++}
     if(k<3)continue;R[o*3]=r/k+.002;R[o*3+1]=g/k+.002;R[o*3+2]=bl/k+.002;K[o]=1;cnt++}
   const flat={gw,gh,s,x0:b[0],y0:b[1],rgb:new Float32Array(N*3).fill(1),E:1};if(cnt<40)return flat;
-  // paint groups by colour
+  // paint groups by color
   const A=new Float32Array(N),B=new Float32Array(N),idx=[];for(let i=0;i<N;i++)if(K[i]){A[i]=Math.log((R[i*3]+.02)/(R[i*3+1]+.02));B[i]=Math.log((R[i*3+2]+.02)/(R[i*3+1]+.02));idx.push(i)}
   let C=kmeans2(idx,A,B,4);C=mergeC(C,.2);const lab=new Uint8Array(N),sum=C.map(()=>0);for(const i of idx){let k=0,m=1e9;C.forEach((c,q)=>{const d=(A[i]-c[0])**2+(B[i]-c[1])**2;if(d<m){m=d;k=q}});lab[i]=k;sum[k]++}
-  // colours that belong to the wall, as against plants, lamps and signs: smooth, and a fair share of it
+  // colors that belong to the wall, as against plants, lamps and signs: smooth, and a fair share of it
   const good=paints(C,sum,lab,R,K,idx,gw);for(const i of idx)if(!good[lab[i]]){K[i]=0;sum[lab[i]]--}for(let n=idx.length,j=n-1;j>=0;j--)if(!K[idx[j]]){idx[j]=idx[idx.length-1];idx.pop()}
   const refs=()=>C.map((_,k)=>{const L=[];for(const i of idx)if(lab[i]===k)L.push(lum(R[i*3],R[i*3+1],R[i*3+2]));if(L.length<20)return null;
     // the paint in full light: the brightest level that a fair share of it sits at
     const H=new Float32Array(140),bin=v=>clamp((Math.log(v+1e-4)+7)*17|0,0,139);for(const v of L)H[bin(v)]++;const Q=H.map((v,i)=>(H[i-1]||0)*.5+v+(H[i+1]||0)*.5),mx=Math.max(...Q);let t=139;while(t>0&&Q[t]<mx*.22)t--;while(t>0&&Q[t-1]>Q[t])t--;const T=Math.exp((t+.5)/17-7);
     let r=[0,0,0],n=0;for(const i of idx)if(lab[i]===k){const y=lum(R[i*3],R[i*3+1],R[i*3+2]);if(Math.abs(Math.log(y/T))<.09){r[0]+=R[i*3];r[1]+=R[i*3+1];r[2]+=R[i*3+2];n++}}if(!n)return null;r=r.map(v=>v/n);const g=T/lum(...r);return r.map(v=>v*g)});
   let ref=refs();
-  // shadow also shifts colour a little. Paint changes with height far more than sideways, so a dim patch in a row of
+  // shadow also shifts color a little. Paint changes with height far more than sideways, so a dim patch in a row of
   // brighter wall is that wall in shadow, not another paint
   if(C.length>1){const W=C.map(()=>new Float32Array(gh));for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const o=j*gw+i;if(K[o])W[lab[o]][j]+=lum(R[o*3],R[o*3+1],R[o*3+2])}const wn=Math.max(1,Math.round(2*s));let last=-1;const row=new Int8Array(gh).fill(-1),peak=C.map((_,k)=>ref[k]?lum(...ref[k]):0);
     for(let j=gh-1;j>=0;j--){let m=0,b=-1;for(let k=0;k<C.length;k++){let q=0;for(let e=Math.max(0,j-wn);e<=Math.min(gh-1,j+wn);e++)q+=W[k][e];if(q>m){m=q;b=k}}let br=0;if(b>=0)for(let i=0;i<gw;i++){const o=j*gw+i;if(K[o]&&lab[o]===b&&lum(R[o*3],R[o*3+1],R[o*3+2])>peak[b]*.7)br++}row[j]=br>gw*.05||last<0?b:last;last=row[j]}
@@ -302,7 +312,7 @@ function readLight(px,w,h,geo,poly,ops,mask){
 function paints(C,sum,lab,R,K,idx,gw){const T=C.map(()=>[0,0]),all=idx.length;for(const i of idx){const j=i+2;if(j%gw<2||!K[j])continue;const a=lum(R[i*3],R[i*3+1],R[i*3+2]),b=lum(R[j*3],R[j*3+1],R[j*3+2]);T[lab[i]][0]+=Math.min(1,Math.abs(a-b)/(Math.min(a,b)+.02));T[lab[i]][1]++}
   const rough=T.map(t=>t[1]?t[0]/t[1]:1),good=C.map((_,k)=>sum[k]>all*.09&&rough[k]<.2);let m=-1;C.forEach((_,k)=>{const v=sum[k]*(rough[k]<.2?1:.25);if(m<0||v>sum[m]*(rough[m]<.2?1:.25))m=k});good[m]=true;
   C.forEach((c,k)=>{if(!good[k]&&rough[k]<.35&&C.some((d,j)=>good[j]&&j!==k&&(sum[j]>all*.09||j===m)&&Math.hypot(c[0]-d[0],c[1]-d[1])<.3))good[k]=true});return good}
-/* look for things standing in front of the wall: blobs that are not wall coloured. Returns boxes in photo pixels. */
+/* look for things standing in front of the wall: blobs that are not wall colored. Returns boxes in photo pixels. */
 function findFront(px,w,h,geo,ops){const b=bbox(geo.poly),s=Math.min(2,300/Math.max(b[2]-b[0],b[3]-b[1])),gw=Math.ceil((b[2]-b[0])*s),gh=Math.ceil((b[3]-b[1])*s),N=gw*gh,R=new Float32Array(N*3),K=new Uint8Array(N),A=new Float32Array(N),B=new Float32Array(N),idx=[];
   for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const u=b[0]+(i+.5)/s,v=b[1]+(j+.5)/s,o=j*gw+i;if(!inside(geo.poly,u,v)||ops.some(q=>u>q.u-2.5&&u<q.u+q.w+2.5&&v>q.v-2.5&&v<q.v+q.h+2.5))continue;let r=0,g=0,l=0,k=0;for(let a=0;a<4;a++){const[x,y]=proj(geo.M,u+((a&1)-.5)*.5/s,v+((a>>1)-.5)*.5/s),X=x|0,Y=y|0;if(X<0||Y<0||X>=w||Y>=h)continue;const e=(Y*w+X)*4;r+=LIN[px[e]];g+=LIN[px[e+1]];l+=LIN[px[e+2]];k++}if(k<3)continue;R[o*3]=r/k+.002;R[o*3+1]=g/k+.002;R[o*3+2]=l/k+.002;A[o]=Math.log((R[o*3]+.02)/(R[o*3+1]+.02));B[o]=Math.log((R[o*3+2]+.02)/(R[o*3+1]+.02));K[o]=1;idx.push(o)}
   if(idx.length<60)return[];const C=mergeC(kmeans2(idx,A,B,6),.2),lab=new Uint8Array(N),sum=C.map(()=>0);for(const i of idx){let k=0,m=1e9;C.forEach((c,q)=>{const d=(A[i]-c[0])**2+(B[i]-c[1])**2;if(d<m){m=d;k=q}});lab[i]=k;sum[k]++}const good=paints(C,sum,lab,R,K,idx,gw),F=new Float32Array(N);for(const i of idx){let d=9;C.forEach((c,k)=>{if(good[k])d=Math.min(d,Math.hypot(A[i]-c[0],B[i]-c[1]))});F[i]=!good[lab[i]]&&d>.36?1:0}
@@ -335,13 +345,13 @@ function coverage(geo,poly,ops,mask,w,h,k=1){const im=poly.map(p=>proj(geo.M,p[0
    px: photo RGBA (changed in place), then what coverage() gave for this same size: how much stone shows at each pixel, darkening at joints, and the box to work in */
 const NZ=(()=>{const a=new Float32Array(256);let s=7;for(let i=0;i<256;i++){s=(s*16807)%2147483647;a[i]=s/2147483647}return a})();
 function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,shift=[0,0],k=1}={}){
-  const m=k===1?geo.Mi:mul3(geo.Mi,[1/k,0,0,0,1/k,0,0,0,1]),LV=tile.levels,E=light.E*bright,gs=light.s,gw=light.gw,gh=light.gh,gr=light.rgb;let done=0;const BL=8,O=[0,0,0,0],NF=1/(tile.inches*.42),OX=tile.inches*.413,OY=tile.inches*.631;
+  const m=k===1?geo.Mi:mul3(geo.Mi,[1/k,0,0,0,1/k,0,0,0,1]),LV=tile.levels,E=light.E*bright,gs=light.s,gw=light.gw,gh=light.gh,gr=light.rgb;let done=0;const BL=8,O=[0,0,0,0],NF=1/(Math.min(tile.iw,tile.ih*1.6)*.42),two=!!tile.off,OX=two?tile.off[0]:0,OY=two?tile.off[1]:0;
   for(let by=y0;by<y1;by+=BL)for(let bx=x0;bx<x1;bx+=BL){
     const cx=bx+BL/2,cy=by+BL/2,d0=m[6]*cx+m[7]*cy+m[8],u0=(m[0]*cx+m[1]*cy+m[2])/d0,v0=(m[3]*cx+m[4]*cy+m[5])/d0;
     const ax=(m[0]-u0*m[6])/d0,ay=(m[3]-v0*m[6])/d0,bx2=(m[1]-u0*m[7])/d0,by2=(m[4]-v0*m[7])/d0;const la=Math.hypot(ax,ay)*tile.ppi,lb=Math.hypot(bx2,by2)*tile.ppi,mn=Math.min(la,lb),mx=Math.max(la,lb);
-    const lod=clamp(Math.log2(Math.max(1e-6,Math.sqrt(mn*mx)))-.35,0,LV.length-1.001),l0=lod|0,lf=lod-l0,T0=LV[l0],T1=LV[l0+1],n0=T0.n,n1=T1.n,s0=n0/tile.inches,s1=n1/tile.inches;
+    const lod=clamp(Math.log2(Math.max(1e-6,Math.sqrt(mn*mx)))-.35,0,LV.length-1.001),l0=lod|0,lf=lod-l0,T0=LV[l0],T1=LV[l0+1],sx0=T0.w/tile.iw,sy0=T0.h/tile.ih,sx1=T1.w/tile.iw,sy1=T1.h/tile.ih;
     const ye=Math.min(y1,by+BL),xe=Math.min(x1,bx+BL);
-    let q=0;const sunny=clamp((light.E-.38)/.3,.25,1);const samp=(U,V)=>{let r=0,g=0,b=0,H=0;const p=1-q;for(let t=0;t<2;t++){const T=t?T1:T0,n=t?n1:n0,sc=t?s1:s0,wt=t?lf:1-lf;if(wt<.02)continue;let tx=U*sc-.5,ty=V*sc-.5;const fx0=Math.floor(tx),fy0=Math.floor(ty);tx-=fx0;ty-=fy0;const xa=((fx0%n)+n)%n,xb=xa+1===n?0:xa+1,ya=((fy0%n)+n)%n*n,yb=ya+n===n*n?0:ya+n;
+    let q=0;const sunny=clamp((light.E-.38)/.3,.25,1);const samp=(U,V)=>{let r=0,g=0,b=0,H=0;const p=1-q;for(let t=0;t<2;t++){const T=t?T1:T0,n=T.w,nh=T.h,wt=t?lf:1-lf;if(wt<.02)continue;let tx=U*(t?sx1:sx0)-.5,ty=V*(t?sy1:sy0)-.5;const fx0=Math.floor(tx),fy0=Math.floor(ty);tx-=fx0;ty-=fy0;const xa=((fx0%n)+n)%n,xb=xa+1===n?0:xa+1,ya=((fy0%nh)+nh)%nh*n,yb=ya+n===n*nh?0:ya+n;
       const i0=(ya+xa)*4,i1=(ya+xb)*4,i2=(yb+xa)*4,i3=(yb+xb)*4,a0=(1-tx)*(1-ty)*wt,a1=tx*(1-ty)*wt,a2=(1-tx)*ty*wt,a3=tx*ty*wt,S=T.lit,A=T.amb;
       r+=(S[i0]*a0+S[i1]*a1+S[i2]*a2+S[i3]*a3)*q+(A[i0]*a0+A[i1]*a1+A[i2]*a2+A[i3]*a3)*p;
       g+=(S[i0+1]*a0+S[i1+1]*a1+S[i2+1]*a2+S[i3+1]*a3)*q+(A[i0+1]*a0+A[i1+1]*a1+A[i2+1]*a2+A[i3+1]*a3)*p;
@@ -356,7 +366,7 @@ function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,s
       // stone: two copies of the scan at different offsets, joined stone by stone so the pattern does not repeat
       let nx=u*NF+64,ny=v*NF+64;const nx0=nx|0,ny0=ny|0;nx-=nx0;ny-=ny0;nx=nx*nx*(3-2*nx);ny=ny*ny*(3-2*ny);const NA=NZ[(ny0&15)*16+(nx0&15)],NB=NZ[(ny0&15)*16+((nx0+1)&15)],NC=NZ[((ny0+1)&15)*16+(nx0&15)],ND=NZ[((ny0+1)&15)*16+((nx0+1)&15)],nz=(NA*(1-nx)+NB*nx)*(1-ny)+(NC*(1-nx)+ND*nx)*ny;
       let r=0,g=0,b=0;const p=1-q;
-      if(nz<.44)samp(u+shift[0],v+shift[1]);else if(nz>.56)samp(u+shift[0]+OX,v+shift[1]+OY);
+      if(nz<.44||!two)samp(u+shift[0],v+shift[1]);else if(nz>.56)samp(u+shift[0]+OX,v+shift[1]+OY);
       else{samp(u+shift[0],v+shift[1]);const r1=O[0],g1=O[1],b1=O[2],h1=O[3];samp(u+shift[0]+OX,v+shift[1]+OY);let w2=(nz-.44)/.12,t=.5+(O[3]+w2*.9-.45-h1)*5;t=t<0?0:t>1?1:t;O[0]=r1+(O[0]-r1)*t;O[1]=g1+(O[1]-g1)*t;O[2]=b1+(O[2]-b1)*t}
       r=O[0];g=O[1];b=O[2];
       let z=E;if(edge)z*=1-edge[e]/255;r*=Lr*z;g*=Lg*z;b*=Lb*z;
@@ -366,7 +376,7 @@ function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,s
   return done}
 
 /* ---------- cut out what stands in front ----------
-   A box round the object, then: colour models of object and wall, and the cheapest cut between them. */
+   A box round the object, then: color models of object and wall, and the cheapest cut between them. */
 function cutout(rgb,w,h,box,iters=4,wall=null){
   const N=w*h,[bx0,by0,bx1,by1]=box,al=new Uint8Array(N),hard=new Uint8Array(N);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,inb=x>=bx0&&x<bx1&&y>=by0&&y<by1;al[i]=inb?1:0;hard[i]=inb?0:1}
@@ -375,7 +385,7 @@ function cutout(rgb,w,h,box,iters=4,wall=null){
   let s=0,c=0;const D=[[1,0,1],[0,1,1],[1,1,Math.SQRT1_2],[-1,1,Math.SQRT1_2]],df=(i,j)=>(Z[i*3]-Z[j*3])**2+(Z[i*3+1]-Z[j*3+1])**2+(Z[i*3+2]-Z[j*3+2])**2;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(const[a,b]of D){const X=x+a,Y=y+b;if(X<0||X>=w||Y>=h)continue;s+=df(y*w+x,Y*w+X);c++}
   const beta=1/(2*Math.max(1e-3,s/c)),gam=wall?24:42;let G0=null,G1=null,W0=null;const like=new Uint8Array(N);
-  // colours of the bare wall elsewhere in the photo: those are never the object
+  // colors of the bare wall elsewhere in the photo: those are never the object
   if(wall&&wall.length>300){W0=gmm(Float32Array.from(wall),new Uint8Array(wall.length/3),0,5,null);if(W0){const near=W0.map(()=>[0,0]);let nc=0,nr=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const cen=x>bx0+(bx1-bx0)*.25&&x<bx1-(bx1-bx0)*.25&&y>by0+(by1-by0)*.2&&y<by1-(by1-by0)*.2,out=hard[y*w+x];if(!cen&&!out)continue;if(cen)nc++;else nr++;const i=y*w+x;let b=30,k=-1;W0.forEach((c,q)=>{const X=Z[i*3]-c.m[0],Y=Z[i*3+1]-c.m[1],V=Z[i*3+2]-c.m[2],I=c.I,d=X*(I[0]*X+I[1]*Y+I[2]*V)+Y*(I[3]*X+I[4]*Y+I[5]*V)+V*(I[6]*X+I[7]*Y+I[8]*V);if(d<b){b=d;k=q}});if(k>=0)near[k][cen?0:1]++}
     W0=W0.filter((c,k)=>near[k][0]/nc<near[k][1]/nr*2.5+.04);if(!W0.length)W0=null}
   if(W0){W0.forEach(c=>c.k=Math.min(c.k,c.k+Math.log(.5)));let on=0;const keep=al.slice();for(let i=0;i<N;i++)if(al[i]){const r=Z[i*3],g=Z[i*3+1],b=Z[i*3+2];for(const c of W0){const x=r-c.m[0],y=g-c.m[1],z=b-c.m[2],I=c.I;if(x*(I[0]*x+I[1]*y+I[2]*z)+y*(I[3]*x+I[4]*y+I[5]*z)+z*(I[6]*x+I[7]*y+I[8]*z)<9){al[i]=0;like[i]=1;break}}on+=al[i]}if(on<N*.02){al.set(keep);like.fill(0)}}}
@@ -418,7 +428,7 @@ function soften(gray,m,w,h,r=5,eps=.0006){const n=w*h,bx=a=>{const t=new Float32
   const near=bx2(m,w,h,Math.max(2,Math.round(r*.6)));for(let i=0;i<n;i++){if(near[i]===1)o[i]=1;else if(near[i]===0)o[i]=0}return o}
 /* 1 where the whole neighbourhood is inside, 0 where it is all outside */
 function bx2(m,w,h,r){const o=new Float32Array(w*h),I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=m[y*w+x]>.5?1:0;I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+s}}for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=Math.max(0,x-r),b=Math.min(w,x+r+1),c=Math.max(0,y-r),d=Math.min(h,y+r+1);o[y*w+x]=(I[d*(w+1)+b]-I[c*(w+1)+b]-I[d*(w+1)+a]+I[c*(w+1)+a])/((b-a)*(d-c))}return o}
-/* edge pixels of the object still hold some of the old wall: give them the colour from just inside */
+/* edge pixels of the object still hold some of the old wall: give them the color from just inside */
 function defringe(px,m,w,h,b,on=null){const[x0,y0,x1,y1]=b.map(Math.round),R=5,src=new Uint8ClampedArray(px);for(let y=Math.max(0,y0);y<Math.min(h,y1);y++)for(let x=Math.max(0,x0);x<Math.min(w,x1);x++){const e=y*w+x,v=m[e];if(!v||v>250||on&&!on(x,y))continue;let r=0,g=0,l=0,n=0;for(let q=-R;q<=R;q++)for(let p=-R;p<=R;p++){const X=x+p,Y=y+q;if(X<0||Y<0||X>=w||Y>=h)continue;const f=Y*w+X;if(m[f]<=250)continue;const k=1/(1+p*p+q*q);r+=src[f*4]*k;g+=src[f*4+1]*k;l+=src[f*4+2]*k;n+=k}if(n){px[e*4]=r/n;px[e*4+1]=g/n;px[e*4+2]=l/n}}}
 
 /* a dragged opening jumps to the edges that are really there */
@@ -447,7 +457,153 @@ function parseLen(s,bare='in'){s=String(s).trim().toLowerCase().replace(/[’′
   if(m=s.match(/^([\d.\s/-]+?)\s*(?:"|in|inches|inch)$/))return num(m[1]);
   const v=num(s);return bare==='ft'?v*12:v}
 const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c)&&isNaN(+c))c="'"+c;return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
-return{clamp,inv3,mul3,proj,rectTo,aspect,convex,solve,area,clipRect,clipHalf,inside,bbox,zone,netArea,pieces,labelAt,nest,layout,takeoff,quote,LIN,SR,lum,FIN,makeTile,readLight,findFront,coverage,render,cutout,Cut,soften,defringe,snapOpening,settle,lensFrom,ftIn,inch,money,parseLen,csv,fill}
+return{clamp,inv3,mul3,proj,rectTo,aspect,convex,solve,area,clipRect,clipHalf,inside,bbox,zone,netArea,pieces,labelAt,nest,layout,LIN,SR,lum,FIN,makeTile,makeFlat,readLight,findFront,coverage,render,cutout,Cut,soften,defringe,snapOpening,settle,lensFrom,ftIn,inch,money,parseLen,csv,fill}
+})();
+/* ---------- a wall's worth of stone from one product picture ----------
+   Lays patches of the picture edge to edge, picks each patch so its overlap agrees with what is already down, and joins
+   them along the line where the two agree best (usually a joint). The result wraps round, so it can repeat for ever.
+   src: {d: RGBA bytes, w, h, L,R,T,B usable box}. Returns RGBA bytes W x H. */
+const Synth=(()=>{
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+function half(d,w,h){const W=w>>1,H=h>>1,o=new Float32Array(W*H*3);for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let c=0;c<3;c++){const a=(y*2*w+x*2)*4+c;o[(y*W+x)*3+c]=(d[a]+d[a+4]+d[a+w*4]+d[a+w*4+4])/4}return{d:o,w:W,h:H}}
+/* cheapest top-to-bottom path through an error strip e (n across, m down) */
+function seam(e,n,m){const c=Float32Array.from(e),p=new Int32Array(m);for(let y=1;y<m;y++)for(let x=0;x<n;x++){let b=c[(y-1)*n+x];if(x&&c[(y-1)*n+x-1]<b)b=c[(y-1)*n+x-1];if(x<n-1&&c[(y-1)*n+x+1]<b)b=c[(y-1)*n+x+1];c[y*n+x]+=b}
+  let x=0;for(let i=1;i<n;i++)if(c[(m-1)*n+i]<c[(m-1)*n+x])x=i;p[m-1]=x;for(let y=m-2;y>=0;y--){let b=x;if(x&&c[y*n+x-1]<c[y*n+b])b=x-1;if(x<n-1&&c[y*n+x+1]<c[y*n+b])b=x+1;x=b;p[y]=x}return p}
+/* brick repeats: lat=[ax,ay,bx,by] are the two steps that carry the pattern onto itself, step=[x,y] is one patch.
+   Patches may then only come from places in the picture that keep every joint in line. */
+const latOff=(dx,dy,[ax,ay,bx,by])=>{const D=ax*by-bx*ay,s=(dx*by-bx*dy)/D,t=(ax*dy-dx*ay)/D,a=s-Math.round(s),b=t-Math.round(t);return Math.max(Math.abs(a*ax+b*bx),Math.abs(a*ay+b*by))};
+function phase(s,step,w,h,ov){let m=1e18,at=[0,0];const L=(x,y)=>{const e=(y*s.w+x)*4;return s.d[e]*.3+s.d[e+1]*.59+s.d[e+2]*.11};
+  for(let sy=0;sy+h<=s.h;sy+=2)for(let sx=0;sx+w<=s.w;sx+=2){let v=0,n=0;for(let y=0;y<h;y+=3)for(let x=0;x<ov;x+=2){const d=L(sx+x,sy+y)-L(Math.min(s.w-1,sx+x+step[0]),sy+y);v+=d*d;n++}for(let x=0;x<w;x+=3)for(let y=0;y<ov&&sy+y+step[1]<s.h;y+=2){const g=Math.abs(L(sx+x,sy+y)-L(sx+x,Math.min(s.h-1,sy+y+2)));v+=g*2;n++}v/=n;if(v<m){m=v;at=[sx,sy]}}return at}
+function*quiltSteps(srcs,W,H,{bw=80,bh=80,ov=20,seed=7,tol=.12,lat=null,step=null,slack=2}={}){
+  srcs=srcs.map(s=>({...s,q:half(s.d,s.w,s.h)}));const S0=srcs[0];bw=Math.min(bw,S0.w-8)&~1;bh=Math.min(bh,S0.h-8)&~1;
+  const nx=Math.max(1,Math.round(W/(step?step[0]:bw-ov))),ny=Math.max(1,Math.round(H/(step?step[1]:bh-ov))),ph=lat&&phase(S0,step,bw,bh,ov),rnd=rng(seed),out=new Uint8ClampedArray(W*H*4),on=new Uint8Array(W*H),hw=W>>1,hh=H>>1,oh=new Float32Array(hw*hh*3),onh=new Uint8Array(hw*hh),used=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=Math.round(i*W/nx)&~1,Y=Math.round(j*H/ny)&~1,X1=Math.round((i+1)*W/nx)&~1,Y1=Math.round((j+1)*H/ny)&~1,w=Math.min(bw,X1-X+ov)&~1,h=Math.min(bh,Y1-Y+ov)&~1,w2=w>>1,h2=h>>1,ax=X>>1,ay=Y>>1;
+    // which of this patch's pixels are already down (half size)
+    const P=[];for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const e=((y+ay)%hh)*hw+(x+ax)%hw;if(onh[e])P.push(y,x,e*3)}
+    let best=1e18;const C=[];
+    srcs.forEach((s,k)=>{const q=s.q,d=q.d;for(let sy=0;sy+h2<=q.h;sy++)for(let sx=0;sx+w2<=q.w;sx++){let v=0;if(lat){const o=latOff(sx*2-ph[0]-X,sy*2-ph[1]-Y,lat);if(o>slack)continue;v=o*o*P.length*4}const lim=best*(1+tol)+1;
+        for(let t=0;t<P.length;t+=3){const a=((P[t]+sy)*q.w+P[t+1]+sx)*3,b=P[t+2],r=d[a]-oh[b],g=d[a+1]-oh[b+1],l=d[a+2]-oh[b+2];v+=r*r+g*g+l*l;if(v>lim)break}
+        // do not lay the same bit of the picture next to itself
+        for(const u of used){if(u.k!==k)continue;const dx=Math.min(Math.abs(u.i-i),nx-Math.abs(u.i-i)),dy=Math.min(Math.abs(u.j-j),ny-Math.abs(u.j-j));if(dx+dy>(lat?1:3))continue;const near=Math.hypot(u.sx-sx,u.sy-sy);if(near<w2*.4)v+=(P.length/3||1)*900*(1-near/(w2*.4))/(dx+dy||1)}
+        if(v<=lim){if(v<best)best=v;C.push([v,sx,sy,k])}}});
+    const ok=C.filter(c=>c[0]<=best*(1+tol)+1),c=ok[Math.floor(rnd()*ok.length)]||C[0],s=srcs[c[3]],sx=c[1]*2,sy=c[2]*2;used.push({sx:c[1],sy:c[2],k:c[3],i,j});
+    // error between patch and what is down, then a cut on each side that overlaps
+    const E=new Float32Array(w*h).fill(1e6),D=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=((y+Y)%H)*W+(x+X)%W;if(!on[e])continue;D[y*w+x]=1;const a=((y+sy)*s.w+x+sx)*4,b=e*4,r=s.d[a]-out[b],g=s.d[a+1]-out[b+1],l=s.d[a+2]-out[b+2];E[y*w+x]=r*r+g*g+l*l+1}
+    const keep=new Uint8Array(w*h).fill(1);const midx=w>>1,midy=h>>1;const has=(x,y)=>D[y*w+x];
+    const side=(vert,from,len)=>{const n=ov,m=len,e=new Float32Array(n*m);for(let t=0;t<m;t++)for(let u=0;u<n;u++){const x=vert?from+u:t,y=vert?t:from+u;e[t*n+u]=E[y*w+x]}return seam(e,n,m)};
+    if(has(0,midy)){const p=side(1,0,h);for(let y=0;y<h;y++)for(let x=0;x<p[y];x++)keep[y*w+x]=0}
+    if(has(w-1,midy)&&w>ov*2){const p=side(1,w-ov,h);for(let y=0;y<h;y++)for(let x=w-ov+p[y]+1;x<w;x++)keep[y*w+x]=0}
+    if(has(midx,0)){const p=side(0,0,w);for(let x=0;x<w;x++)for(let y=0;y<p[x];y++)keep[y*w+x]=0}
+    if(has(midx,h-1)&&h>ov*2){const p=side(0,h-ov,w);for(let x=0;x<w;x++)for(let y=h-ov+p[x]+1;y<h;y++)keep[y*w+x]=0}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=((y+Y)%H)*W+(x+X)%W;if(on[e]&&!keep[y*w+x])continue;let k=0,n=0;// soften the join by a pixel
+        if(on[e]){for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const a=x+u,b=y+v;if(a<0||b<0||a>=w||b>=h)continue;n++;k+=keep[b*w+a]}k/=n}else k=1;
+        const a=((y+sy)*s.w+x+sx)*4,b=e*4;for(let q=0;q<3;q++)out[b+q]=out[b+q]*(1-k)+s.d[a+q]*k;out[b+3]=255}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)on[((y+Y)%H)*W+(x+X)%W]=1;
+    for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const X2=(x+ax)%hw,Y2=(y+ay)%hh,e=(Y2*hw+X2)*3,b=(Y2*2*W+X2*2)*4;onh[Y2*hw+X2]=1;for(let q=0;q<3;q++)oh[e+q]=(out[b+q]+out[b+4+q]+out[b+W*4+q]+out[b+W*4+4+q])/4}yield(j*nx+i+1)/(nx*ny)}
+  return out}
+function quilt(...a){const g=quiltSteps(...a);for(;;){const r=g.next();if(r.done)return r.value}}
+/* herringbone: real bricks lifted from the picture and laid on a true herringbone grid.
+   bricks: [x, y, 1 for \\ or -1 for /, length, height] of whole bricks found in the picture */
+function herring(s,bricks,{p=52,nx=20,ny=3,seed=7}={}){
+  const W=p*nx,H=p*3*ny,c=p/Math.SQRT2,q=Math.SQRT1_2,out=new Uint8ClampedArray(W*H*4),own={1:bricks.filter(b=>b[2]>0),'-1':bricks.filter(b=>b[2]<0)},m=4.5;
+  const pick={},hash=(a,b)=>{let x=(a*73856093^b*19349663^seed*83492791)>>>0;x=(x^x>>>13)*1274126177>>>0;return(x^x>>>16)>>>0};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=[0,0,0];for(let k=0;k<4;k++){const X=x+.25+(k&1)*.5,Y=y+.25+(k>>1)*.5,u=(X+Y)*q/c,v=(Y-X)*q/c,i=Math.floor(u),j=Math.floor(v),t=((i+j)%6+6)%6;let a,b,g,ci,cj;
+      if(t<3){ci=i-t;cj=j;a=(u-ci)/3;b=v-j;g=1}else{ci=i;cj=j-t+3;a=1-(v-cj)/3;b=u-i;g=-1}
+      // name the brick by where its middle lands inside the repeating tile
+      const mu=g>0?ci+1.5:ci+.5,mv=g>0?cj+.5:cj+1.5,mx=Math.round((((mu-mv)*c*q%W)+W)%W),my=Math.round((((mu+mv)*c*q%H)+H)%H),id=(mx%W)*8192+my%H;
+      let B=pick[id];if(!B){const h=hash(mx%W,my%H),o=own[g],L=o.length&&(o.length>1||!own[-g].length||h%3)?o:own[-g];B=pick[id]={b:L[h%L.length],f:.95+(h>>8)%100/1000};B.mir=B.b[2]!==g}
+      const[ox,oy,G,L,bh]=B.b,A=-m+(B.mir?1-a:a)*(L+2*m),Q=-m+b*(bh+2*m),sx=Math.max(0,Math.min(s.w-1.01,ox+(G>0?A-Q:A+Q)*q)),sy=Math.max(0,Math.min(s.h-1.01,oy+(G>0?A+Q:Q-A)*q)),fx=sx|0,fy=sy|0,dx=sx-fx,dy=sy-fy,e=(fy*s.w+fx)*4;
+      for(let n=0;n<3;n++)r[n]+=((s.d[e+n]*(1-dx)+s.d[e+4+n]*dx)*(1-dy)+(s.d[e+s.w*4+n]*(1-dx)+s.d[e+s.w*4+4+n]*dx)*dy)*B.f}
+    const e=(y*W+x)*4;out[e]=r[0]/4;out[e+1]=r[1]/4;out[e+2]=r[2]/4;out[e+3]=255}
+  return{d:out,W,H}}
+/* even out the soft light across a product picture so patches from its two ends match */
+function even(s,k=.8){const n=8,gw=n,gh=n,G=new Float32Array(gw*gh*3),N=new Float32Array(gw*gh);for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const g=(y*gh/s.h|0)*gw+(x*gw/s.w|0),e=(y*s.w+x)*4;N[g]++;for(let c=0;c<3;c++)G[g*3+c]+=s.d[e+c]}
+  // fit a plane per color: slow light only, never the stones
+  const o=new Uint8ClampedArray(s.d.length);const f=[0,1,2].map(c=>{let m=0,a=0,b=0,q=0;for(let i=0;i<gw*gh;i++)m+=G[i*3+c]/N[i];m/=gw*gh;for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const v=G[(j*gw+i)*3+c]/N[j*gw+i]-m,x=(i+.5)/gw-.5,y=(j+.5)/gh-.5;a+=v*x;b+=v*y;q+=x*x}return[m,a/q,b/q]});
+  for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const e=(y*s.w+x)*4,u=(x+.5)/s.w-.5,v=(y+.5)/s.h-.5;for(let c=0;c<3;c++){const[m,a,b]=f[c];o[e+c]=s.d[e+c]*(1-k+k*m/Math.max(8,m+a*u+b*v))}o[e+3]=255}return{...s,d:o}}
+return{quilt,quiltSteps,herring,even}})();
+/* ---------- the shop: what to buy, how to cut it, what is left ----------
+   Works on the catalogue in products.js. Nothing here touches the page. */
+const Shop=(()=>{const{bbox,zone,layout,pieces}=Core,r2=v=>Math.round(v*100)/100,sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),PX=17;
+const edge=v=>v===true?'out':v||'';
+/* Long parts. Runs are covered with whole lengths first; what is left of each run is cut from as few more lengths as possible. */
+function bars(runs,stock,kerf=.25){const B=[],rest=[];runs.forEach((r,i)=>{let L=r.len;if(!(L>.25))return;while(L>stock+.05){B.push({p:[{len:stock,run:i}],left:0});L-=stock}if(L>.05)rest.push({len:Math.min(L,stock),run:i})});
+  rest.sort((a,b)=>b.len-a.len);const open=[];for(const p of rest){let best=null;for(const b of open)if(b.left-kerf>=p.len-.02&&(!best||b.left<best.left))best=b;if(best){best.p.push(p);best.left=Math.max(0,best.left-p.len-kerf)}else{const b={p:[p],left:stock-p.len};open.push(b);B.push(b)}}
+  return{bars:B,qty:B.length,need:sum(runs,r=>r.len>.25?r.len:0),left:sum(B,b=>b.left),stock,runs}}
+/* height of stone along the left or right edge of a wall */
+const sideRun=(z,W,left)=>{const x=left?0:W,b=bbox(z.poly),near=z.poly.filter(p=>Math.abs(p[0]-x)<.6).map(p=>p[1]);return near.length>1?Math.max(...near)-Math.min(...near):b[3]-b[1]};
+/* walls: [{geo,ops,top,left,right,start}]. o: spare %, windowSills, size {w,h} of the laid panel */
+function job(walls,tex,cat,o={}){
+  const P={w:o.size?.w||tex.lw,h:o.size?.h||tex.lh},J={P,walls:[],sqft:0,panels:0,edge:0},run={out:[],in:[],sill:[]},many=walls.length>1;
+  walls.forEach((w,i)=>{const z=zone(w.geo,w.top),ops=w.ops||[],lay=layout(z.poly,ops,P,{shift:tex.shift??.5,start:w.start}),nm=many?`Wall ${i+1}`:'';J.walls.push({lay,zone:z,ops});if(z.poly.length<3)return;
+    const b=bbox(z.poly);J.sqft+=lay.area/144;J.panels+=lay.panels;
+    for(const s of['left','right']){const e=edge(w[s]);if(e)run[e].push({len:sideRun(z,w.geo.W,s==='left'),name:(nm?nm+', ':'')+s+' edge'})}
+    if(z.capped){let c=0;z.poly.forEach((a,k)=>{const d=z.poly[(k+1)%z.poly.length];if(Math.abs(a[1]-z.y)<.01&&Math.abs(d[1]-z.y)<.01)c+=Math.abs(a[0]-d[0])});
+      // the cap stops at an opening and starts again on the other side
+      const cut=ops.filter(p=>p.v<z.y&&p.v+p.h>z.y).map(p=>[Math.max(b[0],p.u),Math.min(b[2],p.u+p.w)]).filter(q=>q[1]>q[0]).sort((a,d)=>a[0]-d[0]);let x=b[0],end=b[0]+c,n=0;for(const q of[...cut,[end,end]]){if(q[0]-x>.25)run.sill.push({len:q[0]-x,name:(nm?nm+', ':'')+'top of the stone'+(cut.length?' '+(++n):'')});x=Math.max(x,q[1])}}
+    let k=0;if(o.windowSills)for(const p of ops)if(p.kind==='window'&&p.v+p.h<b[3]-1&&p.v+p.h>b[1])run.sill.push({len:Math.min(b[2],p.u+p.w)-Math.max(b[0],p.u),name:(nm?nm+', ':'')+'window '+(++k)});
+    let e=0;z.poly.forEach((a,q)=>{const d=z.poly[(q+1)%z.poly.length];e+=Math.hypot(a[0]-d[0],a[1]-d[1])});for(const p of ops)if(p.u<b[2]&&p.u+p.w>b[0]&&p.v<b[3]&&p.v+p.h>b[1])e+=2*p.h+p.w+(p.v+p.h<b[3]-1?p.w:0);J.edge+=e});
+  J.runs=run;for(const k of['out','in','sill']){const a=cat.acc[tex.acc[k]];J[k]=bars(run[k],a?a.len:1e9)}
+  J.spare=o.spare?Math.ceil(J.panels*o.spare/100):0;J.order=J.panels+J.spare;return J}
+
+/* the largest whole rectangle left in a cut panel, on a one inch grid. It sees notches and slopes, not just boxes */
+const inPoly=(q,x,y)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[a,b]=q[i],[d,e]=q[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+function offcut(P,ps,poly,ops=[],kerf=.25,minW=12,minH=8){const nx=Math.floor(P.w),ny=Math.floor(P.h),U=new Uint8Array(nx*ny),H=new Int16Array(nx);let best=null;
+  for(const p of ps){const dx=p.x-p.px,dy=p.y-p.py;for(let y=Math.max(0,Math.floor(p.py-kerf));y<Math.min(ny,Math.ceil(p.py+p.h+kerf));y++)for(let x=Math.max(0,Math.floor(p.px-kerf));x<Math.min(nx,Math.ceil(p.px+p.w+kerf));x++){let hit=0;
+    for(const[a,b]of[[.5,.5],[-kerf,-kerf],[1+kerf,-kerf],[-kerf,1+kerf],[1+kerf,1+kerf]]){const X=x+a+dx,Y=y+b+dy;if(X<p.x+.01||Y<p.y+.01||X>p.x+p.w-.01||Y>p.y+p.h-.01)continue;if(poly&&!inPoly(poly,X,Y))continue;if(ops.some(o=>X>o.u-.01&&X<o.u+o.w+.01&&Y>o.v-.01&&Y<o.v+o.h+.01))continue;hit=1;break}if(hit)U[y*nx+x]=1}}
+  for(let y=0;y<ny;y++){for(let x=0;x<nx;x++)H[x]=U[y*nx+x]?0:H[x]+1;
+    for(let x=0;x<nx;x++){let m=H[x];for(let k=x;k<nx&&m;k++){m=Math.min(m,H[k]);const w=k-x+1;if(w>=minW&&m>=minH&&(!best||w*m>best.w*best.h))best={x,y:y-m+1,w,h:m}}}}return best}
+/* where every bought panel goes. each: price of one panel */
+function waste(J,each=0){const sheets=[],one=J.P.w*J.P.h;let used=0,kept=0,cellA=0;
+  J.walls.forEach((w,i)=>{used+=w.lay.area;cellA+=sum(w.lay.pieces,p=>p.a);w.lay.sheets.forEach((s,k)=>{const full=!!s.full,free=full?null:offcut(J.P,s.p,w.zone.poly,w.ops);if(free)kept+=free.w*free.h;sheets.push({wall:i,n:k+1,p:s.p,full,free})})});
+  const bought=sheets.length*one,scrap=Math.max(0,bought-used-kept),share=v=>bought?v/bought:0;
+  return{sheets,bought,used,kept,scrap,pct:share(bought-used),scrapPct:share(scrap),cost:r2(share(bought-used)*sheets.length*(each||0)),scrapCost:r2(share(scrap)*sheets.length*(each||0)),
+    whole:sheets.filter(s=>s.full).length,rule:Math.ceil(used*1.1/one),check:used?Math.abs(cellA/used-1):0,cells:cellA,offcuts:sheets.filter(s=>s.free)}}
+
+/* one finish under one brand: name, item number, price, list price, sample number */
+const face=(fin,brand)=>{const r=brand?fin.f:fin.e;return r?{name:r[0],sku:r[1],price:r[2],list:r[3],sample:r[4]}:null};
+const made=(fin,brand)=>!!face(fin,brand)?.sku;
+const per=(o,q)=>Math.max(1,+q||1);
+/* the order. o: brand, over {sku or id: price}, perTube, perPanel, covers, samples, glue, screws, caulk (places in the supply lists), off {id:1} */
+function parts(J,cat,tex,fin,o={}){const L=[],br=o.brand||0,F=face(fin,br)||face(fin,0),off=o.off||{},over=o.over||{};
+  const add=(id,name,sku,qty,price,x={})=>{const key=sku||id,typed=over[key],each=typed!=null?typed:price??null;L.push({id,name,sku:sku||null,qty,each,list:x.list??null,sum:each==null?0:r2(qty*each),miss:each==null?'price':null,typed:typed!=null,key,...x})};
+  if(!J.order)return L;
+  add('panel',`${tex.name[br]} panel`,F.sku,J.order,F.price,{list:F.list,fin:F.name,size:`${J.order} × ${J.P.w} × ${J.P.h}`,note:J.spare?`${J.panels} for the wall, ${J.spare} spare`:''});
+  const piece=(id,k,qty,note)=>{if(!qty)return;const a=cat.acc[tex.acc[k]],q=a&&a.fin[br][F.name];if(!a)L.push({id,name:{out:'Outside corner',in:'Inside corner',sill:'Trim sill',cover:'Electric cover'}[k],sku:null,qty:0,each:null,sum:0,miss:'part',key:id,note:none(tex,k,br)});else if(!q)L.push({id,name:a.name,sku:null,qty,each:null,sum:0,miss:'part',key:id,acc:tex.acc[k],note:`Not made in ${F.name}. Pick the closest color by eye.`});else add(id,a.name,q[0],qty,q[1],{list:q[2],fin:F.name,acc:tex.acc[k],note})};
+  piece('out','out',J.runs.out.length?J.out.qty||1:0,`${ft(J.out.need)} of corner`);piece('in','in',J.runs.in.length?J.in.qty||1:0,`${ft(J.in.need)} of corner`);piece('sill','sill',J.runs.sill.length?J.sill.qty||1:0,`${ft(J.sill.need)} to cap`);piece('cover','cover',+o.covers||0,'one for each outlet or switch');
+  const g=cat.sup.glue[o.glue||0],s=cat.sup.screws[o.screws??1]||cat.sup.screws[0],c=cat.sup.caulk[o.caulk||0];
+  if(!off.glue)add('glue',g[1],g[0],Math.ceil(J.order/per(o,o.perTube||4)),g[2],{list:g[3],note:`about ${per(o,o.perTube||4)} panels a tube`});
+  if(!off.screws)add('screws',s[1],s[0],Math.ceil(J.order*per(o,o.perPanel||6)/s[3]),s[2],{note:`${J.order*per(o,o.perPanel||6)} screws at ${per(o,o.perPanel||6)} a panel`});
+  if(!off.caulk)add('caulk',c[1],c[0],Math.ceil(J.edge/12/per(o,o.perCaulk||40)),c[2],{note:`${ft(J.edge)} of edges`});
+  if(!off.varnish)add('varnish','Clear UV varnish',null,1,null,{note:'at install, then every 2 to 3 years'});
+  if(!off.touch)add('touch','Wood filler and touch-up paint',null,1,null,{note:'for the screw heads'});
+  if(+o.samples>0)add('sample','Sample, 9 × 8 in',F.sample,+o.samples,cat.sampleP[br],{fin:F.name});
+  return L}
+const none=(tex,k)=>k==='cover'?'No matching cover is made. Use a plain one.':k==='sill'?'No matching sill is made. Cap it with trim.':k==='in'?'No inside corner is made. Butt one wall into the other.':'No corner piece is made. Mitre the panel edges.';
+const ft=v=>Core.ftIn(Math.round(v));
+function total(lines,{labor=0,ship=0,tax=0}={},sqft=0){const goods=r2(sum(lines,l=>l.sum)),lab=r2(Math.round(sqft)*(+labor||0)),sh=+ship||0,tx=r2((goods+sh)*(+tax||0)/100);return{goods,labor:lab,ship:sh,tax:tx,total:r2(goods+lab+sh+tx),missing:lines.filter(l=>l.miss==='price'),list:r2(sum(lines,l=>l.list!=null&&l.list>l.each?l.qty*l.list:l.sum))}}
+
+/* color distance that follows the eye better than plain numbers do */
+function dE([L1,a1,b1],[L2,a2,b2]){const C1=Math.hypot(a1,b1),C2=Math.hypot(a2,b2),dL=L1-L2,dC=C1-C2,H=Math.max(0,(a1-a2)**2+(b1-b2)**2-dC*dC);return Math.sqrt((dL/1.35)**2+(dC/(1+.045*C1))**2+H/(1+.015*C1)**2)}
+function lab(r,g,b){const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,l=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};r=l(r);g=l(g);b=l(b);const X=f((.4124*r+.3576*g+.1805*b)/.9505),Y=f(.2126*r+.7152*g+.0722*b),Z=f((.0193*r+.1192*g+.9505*b)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]}
+const nearest=(cat,c,brand=0,n=8)=>{const o=[];for(const t of cat.tex)for(const f of t.fins)if(f.lab&&made(f,brand))o.push({tex:t,fin:f,d:dE(c,f.lab)});return o.sort((a,b)=>a.d-b.d).slice(0,n)};
+const closestIn=(tex,c,brand=0)=>{let b=null,m=1e9;for(const f of tex.fins)if(made(f,brand)){const d=c&&f.lab?dE(c,f.lab):50;if(d<m){m=d;b=f}}return{fin:b,d:m}};
+/* the same wall in another texture, in the finish nearest to this one */
+function rival(walls,cat,tex,fin,o={}){const c=closestIn(tex,fin.lab,o.brand);if(!c.fin)return null;const J=job(walls,tex,cat,{...o,size:null}),L=parts(J,cat,tex,c.fin,o),W=waste(J,L[0]?.each),q=total(L);return{tex,fin:c.fin,far:c.d>16,panels:J.panels,pct:W.pct,cost:W.cost,goods:q.goods,holes:L.filter(l=>l.miss==='part').map(l=>l.id)}}
+/* stopping on a whole number of rows wastes least */
+function stops(wall,tex,cat,o={}){const b=bbox(wall.geo.poly),H=b[3]-b[1],h=o.size?.h||tex.lh,R=[];for(let n=1;n*h<H-2&&n<=12;n++)R.push(n*h);R.push(0);return R.map((t,i)=>{const J=job([{...wall,top:t}],tex,cat,o),W=waste(J);return{rows:t?i+1:0,top:t,panels:J.panels,pct:W.pct}})}
+
+/* how a finish picture becomes a wall: which way to lay it, and how big the repeat is */
+function plan(tex,fin){if(tex.kind==='herring'&&fin.br?.length)return{m:'herring',W:1040,H:468,o:{},off:[52*7/PX,156/PX]};
+  if(tex.kind==='bond'&&fin.lat){const[px,py]=fin.lat,n=Math.max(2,Math.round(1024/px)),k=Math.max(1,Math.round(256/py)),ov=Math.min(18,fin.at[2]-px-2)&~1;return{m:'quilt',W:n*px,H:2*k*py,o:{lat:[px,0,px/2,py],step:[px,py],bw:px+ov,bh:py+ov,ov,slack:tex.loose?5:2.2,tol:.5},off:[Math.round(n*.41)*px/PX,2*Math.round(k*.6)*py/PX]}}
+  if(tex.kind==='panel')return{m:'quilt',W:Math.round(tex.lw*PX)&~1,H:Math.round(tex.lh*2*PX)&~1,o:{bw:120,bh:96,ov:30,tol:.35},off:null,joint:tex.joint};
+  return{m:'quilt',W:1024,H:512,o:{bw:84,bh:76,ov:22},off:[1024*.413/PX,512*.631/PX]}}
+/* joints of panels that butt together, and of the blocks moulded into one panel. Rows sit half a panel over each other. */
+function joints(d,W,H,j,lw){const row=H/2,mid=[0,0,0];let n=0;for(let i=0;i<W*H;i+=97){mid[0]+=d[i*4];mid[1]+=d[i*4+1];mid[2]+=d[i*4+2];n++}const wd=Math.max(1.4,j.w*PX),half=wd/2,gap=lw*PX/(j.blocks||1);
+  for(let y=0;y<H;y++){const r=y/row|0,vy=Math.min(y+.5-r*row,(r+1)*row-y-.5),top=y+.5-r*row<row/2;for(let x=0;x<W;x++){const off=r?0:W/2,q=(((x+.5-off)%gap)+gap)%gap,vx=Math.min(q,gap-q),left=q<gap/2,dd=Math.min(vx,vy),e=(y*W+x)*4;if(dd>half+2.5)continue;
+      if(dd<half){const k=j.mortar?.8:.42;for(let c=0;c<3;c++)d[e+c]=j.mortar?(mid[c]/n*.86+d[e+c]*.14)*(vy<half&&!top||vx<half&&left?.8:1):d[e+c]*k}
+      else{const k=(half+2.5-dd)/2.5,s=vy<vx?(top?1:-1):(left?.7:-.7);for(let c=0;c<3;c++)d[e+c]=d[e+c]*(1+.13*s*k)}}}return d}
+return{bars,job,offcut,waste,parts,total,face,made,none,nearest,closestIn,rival,stops,plan,joints,lab,dE,edge,PX,r2}
 })();
 </script>
 <script id="pdf">
@@ -513,9 +669,9 @@ return{make,width};
 })();
 /* the customer's quote and the installer's cut plan, as one PDF */
 const Quote=(()=>{const {ftIn,inch,money,bbox,clipRect,proj,labelAt}=Core,INK='#1b1f1e',MUT='#5f6764',LN='#cdd2cf',PK='#d6136a';
-function build({S,T,Q,G,gi,A,B,w,h,look,fin,parts,date,sample,tip}){
+function build({S,T,Q,L,W:WA,G,gi,A,B,F,w,h,look,fin,brand,asof,date,sample,tip}){
   const d=PDF.make({title:'Stone quote'}),M=40,W=612,H=792,CW=W-2*M;let pg=0;
-  const foot=()=>{pg++;d.line(M,H-36,W-M,H-36,{stroke:LN,width:.6});d.text(sample?'Sample prices. Check the wall with a tape before you order.':'Check the wall with a tape before you order.',M,H-23,{size:8.5,color:MUT});d.text('Page '+pg,W-M,H-23,{size:8.5,color:MUT,align:'right'})};
+  const foot=()=>{pg++;d.line(M,H-36,W-M,H-36,{stroke:LN,width:.6});d.text((sample?'Sample prices.':`Prices from ${asof}, confirmed at order.`)+' Check the wall with a tape before you order.',M,H-23,{size:8.5,color:MUT});d.text('Page '+pg,W-M,H-23,{size:8.5,color:MUT,align:'right'})};
   /* page 1 */
   d.page(W,H);d.text('Stone quote',M,62,{size:26,font:'bold',color:INK});d.text(date,W-M,62,{size:10,color:MUT,align:'right'});let y=82;const who=[S.job.who,S.job.name].filter(Boolean).join('  ·  ');if(who){d.text(who,M,y,{size:12,color:INK});y+=8}
   y+=8;
@@ -524,13 +680,13 @@ function build({S,T,Q,G,gi,A,B,w,h,look,fin,parts,date,sample,tip}){
   const ix=Math.min(0,Math.max(CW-iw,CW/2-cx*sc)),iy=Math.min(0,Math.max(hh-ih,hh/2-cy*sc));d.clip([[M,y],[M+CW,y],[M+CW,y+hh],[M,y+hh]]);d.image(A,w,h,M+ix,y+iy,iw,ih);d.restore();
   y+=hh;const by=y+12;let bw=146,bh=bw*h/w;if(bh>104){bh=104;bw=bh*w/h}
   d.image(B,w,h,M,by,bw,bh);d.text('Before',M,by+bh+13,{size:9.5,color:MUT});
-  const tx=M+bw+18;d.text(look+(fin==='Natural'?'':', '+fin.toLowerCase()+' finish'),tx,by+15,{size:15,font:'bold',color:INK});
+  const tx=M+bw+18;d.text(`${brand?brand+' ':''}${look}, ${fin}`,tx,by+15,{size:15,font:'bold',color:INK});
   let ty=by+34;const no=G.reduce((s,g)=>s+(g?g.ops.length:0),0);const one=T.walls.length===1;T.walls.forEach((q,j)=>{const g=G[gi[j]];const t=(one?'Wall':'Wall '+(j+1))+`: ${ftIn(g.W)} wide, ${ftIn(g.H)} tall at the corners${q.zone.capped?`, stone to ${ftIn(bbox(g.poly)[3]-q.zone.y)}`:''}`;ty=d.para(t,tx,ty,W-M-tx,{size:10.5,color:INK})});
   ty=d.para(`${Math.round(T.sqft)} sq ft of stone${no?`, with ${no} opening${no>1?'s':''} taken out`:''}. ${T.order} panels${T.spare?`, ${T.spare} of them spare`:''}.`,tx,ty,W-M-tx,{size:10.5,color:INK});
   y=Math.max(by+bh+36,ty+14);
   const cols=[M,W-M-190,W-M-100,W-M];const head=()=>{d.text('Item',cols[0],y,{size:9.5,color:MUT});d.text('Quantity',cols[1],y,{size:9.5,color:MUT,align:'right'});d.text('Each',cols[2],y,{size:9.5,color:MUT,align:'right'});d.text('Total',cols[3],y,{size:9.5,color:MUT,align:'right'});y+=6;d.line(M,y,W-M,y,{stroke:INK,width:.9});y+=15};
   const row=(a,b,c,e,bold)=>{if(y>H-60){foot();d.page(W,H);y=60;head()}const o={size:bold?13:10.5,font:bold?'bold':'regular',color:INK};d.text(a,cols[0],y,o);if(b!=null)d.text(b,cols[1],y,{...o,align:'right'});if(c)d.text(c,cols[2],y,{...o,align:'right'});d.text(e,cols[3],y,{...o,align:'right'});y+=6;if(!bold)d.line(M,y,W-M,y,{stroke:LN,width:.5});y+=14};
-  head();for(const l of Q.lines)row(parts[l.id][0],String(l.qty),money(l.each),money(l.sum));if(Q.labor)row('Labor',Math.round(T.sqft)+' sq ft',money(+S.price.labor),money(Q.labor));if(Q.ship)row('Delivery',null,'',money(Q.ship));if(Q.taxAmt)row(`Tax, ${S.price.tax}% on parts and delivery`,null,'',money(Q.taxAmt));y+=5;row('Total',null,'',money(Q.total),true);foot();
+  head();for(const l of L)if(l.qty&&!l.miss)row(l.name+(l.fin&&l.id!=='panel'?', '+l.fin:''),String(l.qty),money(l.each),money(l.sum));if(Q.labor)row('Labor',Math.round(T.sqft)+' sq ft',money(+S.price.labor),money(Q.labor));if(Q.ship)row('Delivery',null,'',money(Q.ship));if(Q.tax)row(`Tax, ${S.price.tax}% on goods and delivery`,null,'',money(Q.tax));y+=5;row('Total',null,'',money(Q.total),true);const lack=[...new Set(L.filter(l=>l.miss).map(l=>l.name[0].toLowerCase()+l.name.slice(1)))];if(lack.length){y=d.para(`Not in this total: ${lack.join(', ')}.`,M,y,CW,{size:10,color:MUT})}foot();
   /* cut plan, one page a wall */
   T.walls.forEach((q,j)=>{const g=G[gi[j]],b=bbox(g.poly),gw=b[2]-b[0],gh=b[3]-b[1],PW=792,PH=612;if(!q.lay.panels)return;d.page(PW,PH);d.text(one?'Cut plan':'Cut plan, wall '+(j+1),M,56,{size:20,font:'bold',color:INK});d.text(`${q.lay.panels} panels, ${q.lay.pieces.length} pieces, ${q.lay.cuts} of them cut`,PW-M,56,{size:11,color:MUT,align:'right'});
     const s=Math.min((PW-2*M-30)/gw,300/gh),ox=M+26+((PW-2*M-30)-gw*s)/2,oy=84,X=v=>ox+(v-b[0])*s,Y=v=>oy+(v-b[1])*s,XY=p=>p.map(([u,v])=>[X(u),Y(v)]);const share=q.lay.sheets.map(z=>z.p.length>1);
@@ -543,34 +699,82 @@ function build({S,T,Q,G,gi,A,B,w,h,look,fin,parts,date,sample,tip}){
     /* cut list in columns */
     const cut=q.lay.sheets.map((z,i)=>({i:i+1,p:z.p})).filter(z=>!z.p[0].full),n=5,cw=(PW-2*M)/n;let cx=0,top=yy+14,cy=top;const hd=t=>{d.text(t,M,yy+4,{size:11,font:'bold',color:INK})};if(cut.length){hd('Cuts by panel, inches wide by tall');for(const z of cut){const line=`${z.i}:  `+z.p.map(p=>`${inch(p.w)} × ${inch(p.h)}`).join(',  '),nl=PDF.width(line,9)>cw-12;const need=nl?25:13.5;if(cy+need>PH-44){cx++;cy=top;if(cx>=n){foot2();d.page(PW,PH);d.text('Cuts by panel, continued, inches wide by tall',M,56,{size:14,font:'bold',color:INK});cx=0;top=cy=78}}cy=d.para(line,M+cx*cw,cy+6,cw-12,{size:9,color:INK,lead:1.25})-3.5}}
     foot2();function foot2(){pg++;d.line(M,PH-34,PW-M,PH-34,{stroke:LN,width:.6});d.text('Widths and heights are the largest size of each piece. Measure in place before you cut.',M,PH-21,{size:8.5,color:MUT});d.text('Page '+pg,PW-M,PH-21,{size:8.5,color:MUT,align:'right'})}});
+  /* every cut panel, drawn: what is used, what to keep, what is scrap */
+  const cutS=WA.sheets.filter(z=>!z.full);if(cutS.length){const PW=792,PH=612,P=T.P,cols=P.w/P.h>4?2:4,gx=16,cw=(PW-2*M-gx*(cols-1))/cols,k=cw/P.w,ch=P.h*k,rh=ch+36;let c=0,y=0;
+    const top=first=>{d.page(PW,PH);d.text(first?'How to cut each panel':'How to cut each panel, continued',M,56,{size:first?20:14,font:'bold',color:INK});y=74;if(first){y=d.para(`${WA.whole?`${WA.whole} panels go up whole. `:''}${cutS.length} are cut. Of everything bought, ${Math.round(WA.used/WA.bought*100)}% is on the wall, ${Math.round(WA.kept/WA.bought*100)}% is offcuts big enough to keep and ${Math.round(WA.scrap/WA.bought*100)}% is scrap. Gray is scrap; dashed green is worth keeping. Inches, wide by tall.`,M,74,PW-2*M,{size:10.5,color:INK})+6}};
+    const end=()=>{pg++;d.line(M,PH-34,PW-M,PH-34,{stroke:LN,width:.6});d.text('Each piece keeps the edge that interlocks with its neighbour. Measure in place before you cut.',M,PH-21,{size:8.5,color:MUT});d.text('Page '+pg,PW-M,PH-21,{size:8.5,color:MUT,align:'right'})};
+    top(true);for(const z of cutS){if(c===cols){c=0;y+=rh}if(y+rh>PH-40){end();top(false);c=0}const X=M+c*(cw+gx),w0=T.walls[z.wall],g=G[gi[z.wall]];d.rect(X,y,cw,ch,{fill:'#d9ddda'});
+      for(const p of z.p){const m=q=>q.map(a=>[X+(a[0]+p.px-p.x)*k,y+(a[1]+p.py-p.y)*k]),o=m(clipRect(w0.zone.poly,p.x,p.y,p.x+p.w,p.y+p.h));if(o.length<3)continue;if(F){d.clip(o);d.image(F.b,F.w,F.h,X,y,cw,ch);d.restore()}else d.poly(o,{fill:'#ffffff'});
+        for(const q of g.ops){const a=Math.max(q.u,p.x),b=Math.max(q.v,p.y),e=Math.min(q.u+q.w,p.x+p.w),f=Math.min(q.v+q.h,p.y+p.h);if(e>a&&f>b)d.rect(X+(a+p.px-p.x)*k,y+(b+p.py-p.y)*k,(e-a)*k,(f-b)*k,{fill:'#d9ddda',stroke:INK,width:.6})}d.poly(o,{stroke:INK,width:.8})}
+      if(z.free){const q=z.free,t=`Keep ${q.w} × ${q.h}`,sz=Math.min(9,q.h*k*.5,q.w*k/PDF.width(t,1,'bold')*.9);d.rect(X+q.x*k+1,y+q.y*k+1,q.w*k-2,q.h*k-2,{fill:'#e4f3e7',stroke:'#3c8f58',width:.8});d.text(t,X+(q.x+q.w/2)*k,y+(q.y+q.h/2)*k+sz*.35,{size:sz,font:'bold',align:'center',color:'#1d5a34'})}
+      d.rect(X,y,cw,ch,{stroke:INK,width:.8});d.text(one?`Panel ${z.n}`:`Wall ${z.wall+1}, panel ${z.n}`,X,y+ch+12,{size:9,font:'bold',color:INK});d.para(z.p.map(p=>`${inch(p.w)} × ${inch(p.h)}`).join(',  '),X,y+ch+23,cw,{size:8.5,color:MUT,lead:1.2});c++}
+    y+=rh;for(const[a,n]of[['out','Outside corners'],['sill','Trim sills'],['in','Inside corners']]){const B=T[a];if(!B.qty||!L.some(l=>l.id===a&&l.qty))continue;const all=B.bars.filter(b=>b.p.length===1&&b.left<.6).length,cutB=B.bars.filter(b=>!(b.p.length===1&&b.left<.6)),need=26+cutB.length*20+(all?14:0);if(y+need>PH-44){end();top(false)}d.text(`${n}: ${B.qty} lengths, ${ftIn(Math.round(B.left))} left over`,M,y+12,{size:11,font:'bold',color:INK});y+=20;if(all){d.text(`${all} of ${ftIn(B.stock)} used whole.${cutB.length?' The rest:':''}`,M,y+7,{size:9.5,color:MUT});y+=14}const s2=(PW-2*M)/B.stock;
+      for(const b of cutB){let x=M;for(const p of b.p){d.rect(x,y,p.len*s2,15,{fill:'#ffffff',stroke:INK,width:.7});if(p.len*s2>34)d.text(ftIn(p.len),x+p.len*s2/2,y+11,{size:8.5,align:'center',color:INK});x+=p.len*s2}if(b.left>.5)d.rect(x,y,b.left*s2,15,{fill:'#d9ddda',stroke:INK,width:.7});y+=20}y+=8}
+    end()}
   return d.bytes()}
 return{build}})();
 </script>
 <script>
 {
+/* ---------- pictures of the parts, drawn from their real sizes and the finish itself ---------- */
+const Art=(()=>{let n=0;const EDGE='#eadfc0',DARK='#0003';
+const svg=(b,w=120,h=84)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`,P=a=>a.map(p=>p.join()).join(' ');
+/* the finish picture stretched over a parallelogram a (top left), b (top right), d (bottom left) */
+const face=(u,a,b,d,sx=0,sy=0,sw=1,sh=1,shade=0,clip)=>{const id='ar'+(++n),W=100/sw,H=100/sh,c=[b[0]+d[0]-a[0],b[1]+d[1]-a[1]],q=clip||[a,b,c,d];return`<clipPath id="${id}"><polygon points="${P(q)}"/></clipPath><g clip-path="url(#${id})">${u?`<image href="${u}" width="${W}" height="${H}" preserveAspectRatio="none" transform="matrix(${(b[0]-a[0])/100} ${(b[1]-a[1])/100} ${(d[0]-a[0])/100} ${(d[1]-a[1])/100} ${a[0]} ${a[1]}) translate(${-sx*W} ${-sy*H})"/>`:`<polygon points="${P(q)}" fill="#a9a9a4"/>`}${shade?`<polygon points="${P(q)}" fill="#000" opacity="${shade}"/>`:''}</g>`};
+const poly=(p,f,s='')=>`<polygon points="${P(p)}" fill="${f}" ${s}/>`;
+function panel(u,w=46,h=24){const s=Math.min(108/w,72/h),W=w*s,H=h*s,x=(120-W)/2+3,y=(84-H)/2+2,k=5,f=[];const st=5,q=[[x,y],[x+W,y-4]];for(let i=0;i<st;i++){const a=y-4+H*i/st,b=y-4+H*(i+1)/st,o=w>60?0:i%2?-6:0;q.push([x+W+o,a],[x+W+o,b])}q.push([x,y+H]);
+  return svg(poly([[x-k,y-3],[x,y],[x,y+H],[x-k,y+H-3]],EDGE)+poly([[x-k,y-3],[x+W-k,y-7],[x+W,y-4],[x,y]],EDGE,'opacity=".75"')+face(u,[x,y],[x+W,y-4],[x,y+H],0,0,1,1,0,q))}
+function corner(u,inside,a=3.25,b=3){const H=68,k=Math.min(4.2,22/Math.max(a,b)*1),A=Math.max(12,a*k*1.25),B=Math.max(10,b*k*1.1),x=60,y=10;return inside?svg(face(u,[x-A-4,y+7],[x,y],[x-A-4,y+7+H-6],0,0,.12,1,0)+face(u,[x,y],[x+B+4,y+7],[x,y+H-6],.2,0,.12,1,.22)+poly([[x-A-4,y+7],[x,y],[x+B+4,y+7],[x+B+1,y+9],[x,y+3.5],[x-A-1,y+9]],EDGE)):svg(poly([[x-A,y-5],[x,y],[x+B,y-6],[x+B-3,y-8],[x,y-3.6],[x-A+3,y-7.4]],EDGE)+face(u,[x-A,y-5],[x,y],[x-A,y-5+H],0,0,.12,1,0)+face(u,[x,y],[x+B,y-6],[x,y+H],.2,0,.12,1,.22))}
+const sill=u=>svg(face(u,[10,36],[104,24],[16,46],0,0,1,.12,0)+face(u,[16,46],[110,34],[16,60],0,.2,1,.14,.22)+poly([[104,24],[110,34],[110,48],[107,46],[107,37],[102,27]],EDGE));
+const cover=u=>svg(face(u,[38,12],[80,9],[38,72],0,0,.16,.32,0)+poly([[34,10],[38,12],[38,72],[34,69]],EDGE)+poly([[50,27],[68,25.7],[68,57],[50,58.3]],'var(--bg)','stroke="#0005"')+`<path d="M55 36v5M63 35.4v5M55 48v5M63 47.4v5" stroke="var(--mut)" stroke-width="2"/>`);
+const tube=(c='#c9342b',t='')=>svg(`<path d="M57 6h6l2 14h-10z" fill="#d8dbd8"/><rect x="46" y="20" width="28" height="56" rx="2" fill="#f2f3f1" stroke="#0003"/><rect x="46" y="30" width="28" height="30" fill="${c}"/><rect x="50" y="36" width="20" height="3" fill="#fff"/><rect x="50" y="43" width="14" height="2.4" fill="#fffc"/>`);
+const screws=()=>svg(`<path d="M20 34h52v36H20z" fill="#c98b3c"/><path d="M20 34l8-9h52l-8 9z" fill="#dca458"/><path d="M72 34l8-9v36l-8 9z" fill="#a9702b"/><rect x="28" y="44" width="36" height="12" fill="#fff"/><g fill="none" stroke="#8b9290" stroke-width="3" stroke-linecap="round"><path d="M88 30l14 30"/><path d="M84 32l8-4" stroke-width="4"/></g><path d="M91 36l5-2M93 41l5-2M95.500 46l5-2M98 51l4-2" stroke="#6b7270" stroke-width="1.400"/>`);
+const can=(c)=>svg(`<path d="M36 24v42c0 5 48 5 48 0V24z" fill="#dfe2df"/><path d="M36 34v22c0 5 48 5 48 0V34c0 5-48 5-48 0z" fill="${c}"/><ellipse cx="60" cy="24" rx="24" ry="6" fill="#f5f6f4" stroke="#0003"/><ellipse cx="60" cy="24" rx="18" ry="4" fill="#c9cdca"/>`);
+const sample=u=>svg(poly([[30,12],[35,14],[35,74],[30,71]],EDGE)+(u?`<image href="${u}" x="35" y="13" width="66" height="60" preserveAspectRatio="xMidYMid slice"/>`:`<rect x="35" y="13" width="66" height="60" fill="#a9a9a4"/>`));
+const of=(l,u,sw,P)=>l.id==='panel'?panel(u,P.w,P.h):l.id==='out'?corner(u,0,l.dim?.a,l.dim?.b):l.id==='in'?corner(u,1):l.id==='sill'?sill(u):l.id==='cover'?cover(u):l.id==='glue'?tube():l.id==='screws'?screws():l.id==='caulk'?tube('#3f6f8f'):l.id==='varnish'?can('#5b8a6b'):l.id==='touch'?can('#a56a3e'):sample(sw);
+return{panel,corner,sill,cover,sample,of}})();
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const {clamp,ftIn,money,parseLen,proj}=Core;let tT;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),3400)};
 const tick=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f));setTimeout(f,60)});
-const LOOKS={ledge:['Buff ledgestone',59],slate:['Slate stack',98.4],quarry:['Quarry blend',78.7],field:['Fieldstone',78.7],cut:['Cut sandstone',75.2,.78],river:['River cobble',70.9],brick:['Old red brick',118],white:['Whitewashed brick',78.7]};
-const FINS={natural:'Natural',buff:'Buff',gray:'Gray',charcoal:'Charcoal',chalk:'Chalk',rust:'Rust'};
-const PARTS={panel:['Stone panel','panels'],corner:['Outside corner','corners'],sill:['Cap sill','sills'],glue:['Adhesive tube','tubes'],screws:['Screws, box of 100','boxes']};
-const PRICE={panel:96,corner:48,sill:32,glue:8.5,screws:14,labor:9,ship:0,tax:0},PROD={w:43.5,h:23.5,cornerH:23.5,sillL:48,perTube:4,perPanel:6,shift:.5,windowSills:false};
+const CAT=window.CATALOG,TX=Object.fromEntries(CAT.tex.map(t=>[t.id,t])),MONEY={labor:0,ship:0,tax:0},OPT={perTube:4,perPanel:6,perCaulk:40,glue:0,screws:Math.min(1,CAT.sup.screws.length-1),caulk:0,covers:0,samples:0,windowSills:false,off:{}};
+const asof=new Date(CAT.asof+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 /* examples: where the wall, the openings and the things in front are, in photo pixels */
 const EG={
-garage:{t:'Garage front',look:'ledge',angle:65,cut:.27,walls:[{pts:[[336,489,1],[383,487],[912,112],[1500,475],[1541,478,1],[1545,945,1],[334,907,1]],known:{kind:'line',val:192,x1:527,y1:915,x2:1330,y2:930},ops:[['door',497,562,1368,936]],right:false}],front:[[344,648,486,924],[1386,638,1562,954],[404,580,444,657],[1422,578,1470,650]]},
-room:{t:'Living room',look:'quarry',angle:150,cut:.2,walls:[{pts:[[0,0,1],[1600,0,1],[1600,789,1],[0,789,1]],known:{kind:'w',val:132},ops:[]}],front:[[197,513,1442,889],[0,764,188,924]]},
-side:{t:'Corner of a house',look:'slate',angle:120,cut:.32,walls:[{pts:[[256,482,1],[796,412,1],[797,738,1],[241,760,1]],known:{kind:'w',val:276},ops:[['window',334,505,428,711],['window',574,476,682,697]],right:true}],front:[]}};
+garage:{t:'Garage front',angle:65,cut:.27,walls:[{pts:[[336,489,1],[383,487],[912,112],[1500,475],[1541,478,1],[1545,945,1],[334,907,1]],known:{kind:'line',val:192,x1:527,y1:915,x2:1330,y2:930},ops:[['door',497,562,1368,936]],left:'out',right:'out'}],front:[[344,648,486,924],[1386,638,1562,954],[404,580,444,657],[1422,578,1470,650]]},
+room:{t:'Living room',angle:150,cut:.2,walls:[{pts:[[0,0,1],[1600,0,1],[1600,789,1],[0,789,1]],known:{kind:'w',val:132},ops:[]}],front:[[197,513,1442,889],[0,764,188,924]]},
+side:{t:'Corner of a house',angle:120,cut:.32,walls:[{pts:[[256,482,1],[796,412,1],[797,738,1],[241,760,1]],known:{kind:'w',val:276},ops:[['window',334,505,428,711],['window',574,476,682,697]],right:true}],front:[]}};
 let id=1;const nid=()=>id++;
-const fresh=()=>({eg:'',name:'',f:null,walls:[],front:[],brush:[],look:'ledge',fin:'natural',angle:65,bright:100,rake:120,spare:0,price:{...PRICE},prod:{...PROD},job:{name:'',who:''},guess:false});
+const fresh=()=>({eg:'',name:'',f:null,walls:[],front:[],brush:[],tex:CAT.tex[0].id,fin:CAT.tex[0].fins[0].e[0],brand:0,angle:65,bright:100,rake:120,spare:0,price:{...MONEY},over:{},size:{},opt:{...OPT,off:{}},job:{name:'',who:''},guess:false});
 let T=null,Q=null,tip=null,S=fresh(),R={ready:false},tab='stone',mode='',cur=0,cut=.3,undo=[],run=0,showPlan=false,brushR=26,zoomed=false,pend=[];
 const phone=()=>innerWidth<900;
+const tx=()=>TX[S.tex]||CAT.tex[0],fn=()=>tx().fins.find(f=>f.e[0]===S.fin)||tx().fins[0],nameOf=(t=tx(),b=S.brand)=>t.name[b]||t.name[0],finOf=(f=fn(),b=S.brand)=>(Shop.face(f,b)||Shop.face(f,0)).name;
+const ops=()=>({...S.opt,brand:S.brand,over:S.over,size:S.size[S.tex],spare:S.spare});
 
 /* ---------- pictures ---------- */
 const loadImg=src=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=src});
 const pixels=(im,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h).data};
-const texC={};const tex=(k,n)=>{const q=k+n;if(texC[q])return texC[q];return texC[q]=Promise.all([ASSETS.tex[k][0],ASSETS.tex[k][1]].map(loadImg)).then(([a,b])=>({c:pixels(a,n,n),h:pixels(b,n,n)}))};
-const tileC=new Map;const tile=async(look,fin,n,small)=>{const q=[look,fin,n,S.angle,S.rake].join();if(tileC.has(q))return tileC.get(q);const t=await tex(look,n),T=Core.makeTile(t.c,t.h,n,LOOKS[look][1],{finish:fin,angle:S.angle,relief:S.rake/100,gain:LOOKS[look][2]||1});if(!small)for(const k of tileC.keys())if(k.includes(','+n+','))tileC.delete(k);tileC.set(q,T);if(tileC.size>40)tileC.delete(tileC.keys().next().value);return T};
-const big=()=>phone()&&R.w*R.h<2.6e6?1024:1024;
+const texC={};const scan=(k,n)=>{const q=k+n;return texC[q]||(texC[q]=Promise.all(ASSETS.tex[k].map(loadImg)).then(([a,b])=>({c:pixels(a,n,n),h:pixels(b,n,n)})))};
+const sheetC={},sheet=t=>sheetC[t.sheet]||(sheetC[t.sheet]=loadImg(CAT.sheets[t.sheet]));
+/* the finish picture on its own, for the lists and the parts */
+const swC=new Map,keep=(m,k,v,n)=>{m.set(k,v);if(m.size>n){const o=m.keys().next().value;const u=m.get(o);m.delete(o);if(u?.url)setTimeout(()=>URL.revokeObjectURL(u.url),4000)}return v};
+const blobURL=c=>new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.9));
+const swatch=(t,f)=>{const k=t.id+'|'+f.e[0];if(swC.has(k))return swC.get(k);const p=(async()=>{const c=document.createElement('canvas');if(f.at){const[x,y,w,h]=f.at;c.width=w;c.height=h;c.getContext('2d').drawImage(await sheet(t),x,y,w,h,0,0,w,h)}else if(t.scan){const s=await scan(t.scan,256),T=Core.makeTile(s.c,s.h,256,t.inches,{finish:f.tint||'natural',angle:70,relief:1.2,gain:t.gain||1}),L=T.levels[0];c.width=190;c.height=170;const x=c.getContext('2d'),d=x.createImageData(190,170);for(let j=0;j<170;j++)for(let i=0;i<190;i++){const e=(j*256+i)*4,o=(j*190+i)*4;for(let q=0;q<3;q++)d.data[o+q]=Core.SR[Math.min(4096,L.lit[e+q]*4096)|0];d.data[o+3]=255}x.putImageData(d,0,0)}else return null;return blobURL(c)})();swC.set(k,p);return p};
+const paint=root=>root.querySelectorAll('[data-sw]').forEach(async e=>{const[a,b]=e.dataset.sw.split('|');delete e.dataset.sw;const t=TX[a],f=t?.fins.find(q=>q.e[0]===b);if(!f)return;const u=await swatch(t,f);if(u)e.style.backgroundImage=`url("${u}")`;else{e.classList.add('nopic');e.textContent='No picture yet'}});
+const sw=(t,f,c='')=>`<i class="sw ${c}" data-sw="${esc(t.id+'|'+f.e[0])}"></i>`;
+/* a wall of stone from that one picture. Runs in short steps; returns null if something newer was asked for */
+const wallC=new Map;async function wallPic(t,f,dead){const k=t.id+'|'+f.e[0];if(wallC.has(k))return wallC.get(k);let g=f,gray=false;if(!f.at){g=t.fins.find(q=>q.at);gray=true;if(!g)return null}
+  const[x,y,w,h]=g.at,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(await sheet(t),x,y,w,h,0,0,w,h);const src=Synth.even({d:q.getImageData(0,0,w,h).data,w,h}),pl=Shop.plan(t,g);let o;
+  if(pl.m==='herring')o=Synth.herring(src,g.br).d;else{const it=Synth.quiltSteps([src],pl.W,pl.H,pl.o);let t0=performance.now();for(;;){const r=it.next();if(r.done){o=r.value;break}if(performance.now()-t0>28){busy(.35+.3*r.value);await tick();if(dead())return null;t0=performance.now()}}if(pl.joint)Shop.joints(o,pl.W,pl.H,pl.joint,t.lw)}
+  if(gray)for(let i=0;i<o.length;i+=4){const v=o[i]*.3+o[i+1]*.59+o[i+2]*.11;o[i]=o[i+1]=o[i+2]=v}
+  return keep(wallC,k,{d:o,pl},10)}
+const tileC=new Map;async function tile(t,f,dead=()=>false){const k=[t.id,f.e[0],S.angle,S.rake].join('|');if(tileC.has(k))return tileC.get(k);let T;
+  if(t.scan){const s=await scan(t.scan,1024);T=Core.makeTile(s.c,s.h,1024,t.inches,{finish:f.tint||'natural',angle:S.angle,relief:S.rake/100,gain:t.gain||1})}
+  else{const p=await wallPic(t,f,dead);if(!p||dead())return null;const{W,H,off}=p.pl;T=Core.makeFlat(p.d,W,H,{iw:W/Shop.PX,ih:H/Shop.PX,W:W>1300?2048:1024,H:512,depth:S.rake/100,off})}
+  T.key=k;T.panel=t.kind==='panel';T.url=await facePic(T,t);return keep(tileC,k,T,3)}
+/* one panel's worth of that wall, for the drawings */
+async function facePic(T,t){const L=T.levels[T.levels[0].w>1024?1:0],P=S.size[t.id]||{w:t.lw,h:t.lh},W=360,H=Math.round(360*P.h/P.w),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H),y0=T.panel?T.ih/2:0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=((i+.5)/W*P.w/T.iw*L.w|0)%L.w,b=((y0+(j+.5)/H*P.h)/T.ih*L.h|0)%L.h,e=(b*L.w+a)*4,o=(j*W+i)*4;for(let q=0;q<3;q++)d.data[o+q]=Core.SR[Math.min(4096,L.lit[e+q]*4096)|0];d.data[o+3]=255}x.putImageData(d,0,0);T.cv=c;return blobURL(c)}
+/* panels that butt have real joints: line the picture up with the cut plan */
+const lineUp=(i,T)=>{const w=T&&R.tk?.[i];if(!w||!T.panel||!w.zone.poly.length)return[0,0];const b=Core.bbox(w.zone.poly);return[-(b[0]-w.lay.start)+T.iw*8,-b[3]+T.ih*8]};
 async function setPhoto(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),w=Math.round((im.naturalWidth||im.width)*s),h=Math.round((im.naturalHeight||im.height)*s);
   T=Q=tip=null;R={w,h,base:pixels(im,w,h),cuts:{},walls:[],ready:true};const k=R.k=Math.min(.5,700/Math.max(w,h)),hw=R.hw=Math.round(w*k),hh=R.hh=Math.round(h*k);R.kx=hw/w;R.half=pixels(im,hw,hh);
   for(const c of['after','before']){$(c).width=w;$(c).height=h;$(c).getContext('2d').drawImage(im,0,0,w,h)}
@@ -601,25 +805,21 @@ async function draw(what='all'){if(!R.ready)return;const me=++run,stop=()=>me!==
   if(what==='all'||!R.G){R.G=solveAll();R.lights=[];R.covs=[];R.maskOK=false;R.fresh=false}
   count();overlay();
   if(!R.fresh){await tick();if(stop())return;if(!R.maskOK)buildMask();busy(.35);for(let i=0;i<R.G.length;i++){const g=R.G[i];if(!g)continue;await tick();if(stop())return;R.lights[i]=wallLight(g);R.covs[i]=Core.coverage(g,g.zone.poly,g.ops,R.mask,R.w,R.h)}R.clean=null;R.fresh=true}
-  busy(.6);await tick();if(stop())return;const T=await tile(S.look,S.fin,1024);if(stop())return;busy(.8);
-  const px=new Uint8ClampedArray(clean());for(let i=0;i<R.G.length;i++){const g=R.G[i];if(g&&R.lights[i]){Core.render(px,R.w,R.h,g,T,R.lights[i],R.covs[i],{bright:S.bright/100});await tick();if(stop())return}}
-  $('after').getContext('2d').putImageData(new ImageData(px,R.w,R.h),0,0);R.px=px;busy(0);R.drawn=(R.drawn||0)+1;thumbs(me)}
+  busy(.6);await tick();if(stop())return;const Ti=await tile(tx(),fn(),stop);if(!Ti||stop())return;R.tile=Ti;busy(.8);
+  const px=new Uint8ClampedArray(clean());for(let i=0;i<R.G.length;i++){const g=R.G[i];if(g&&R.lights[i]){Core.render(px,R.w,R.h,g,Ti,R.lights[i],R.covs[i],{bright:S.bright/100,shift:lineUp(i,Ti)});await tick();if(stop())return}}
+  $('after').getContext('2d').putImageData(new ImageData(px,R.w,R.h),0,0);R.px=px;busy(0);R.drawn=(R.drawn||0)+1;if(tab==='parts')partsUI();if(tab==='waste')wasteUI();if(tab==='stone')pickUI()}
 /* quick half-size picture while something is being dragged */
-let prevQ=0;function preview(){if(prevQ)return;prevQ=requestAnimationFrame(async()=>{prevQ=0;if(!R.ready)return;++run;const k=R.kx,w=R.hw,h=R.hh,px=new Uint8ClampedArray(R.half),T=await tile(S.look,S.fin,1024);R.G=solveAll();R.fresh=false;R.G.forEach((g,i)=>{if(!g)return;const L=R.lights?.[i]||{gw:2,gh:2,s:.01,x0:0,y0:0,E:.8,rgb:new Float32Array(12).fill(1)};const c=Core.coverage(g,g.zone.poly,g.ops,{a:R.mask,w:R.w,h:R.h},w,h,k);Core.render(px,w,h,g,T,L,c,{bright:S.bright/100,k})});
+let prevQ=0;function preview(){if(prevQ)return;prevQ=requestAnimationFrame(async()=>{prevQ=0;if(!R.ready)return;++run;const k=R.kx,w=R.hw,h=R.hh,px=new Uint8ClampedArray(R.half),Ti=R.tile;if(!Ti)return;R.G=solveAll();R.fresh=false;R.G.forEach((g,i)=>{if(!g)return;const L=R.lights?.[i]||{gw:2,gh:2,s:.01,x0:0,y0:0,E:.8,rgb:new Float32Array(12).fill(1)};const c=Core.coverage(g,g.zone.poly,g.ops,{a:R.mask,w:R.w,h:R.h},w,h,k);Core.render(px,w,h,g,Ti,L,c,{bright:S.bright/100,k,shift:lineUp(i,Ti)})});
   const o=R.hc||(R.hc=document.createElement('canvas'));o.width=w;o.height=h;o.getContext('2d').putImageData(new ImageData(px,w,h),0,0);$('after').getContext('2d').drawImage(o,0,0,R.w,R.h);overlay()})}
-/* the same wall in every stone */
-async function thumbs(me){const g=R.G?.find(Boolean);if(!g||!R.lights?.length)return;const i=R.G.indexOf(g),ib=Core.bbox(g.zone.poly.map(p=>proj(g.M,...p))),bw=ib[2]-ib[0],bh=ib[3]-ib[1],need=Math.max(bw,bh*1.5)*1.06,k=Math.min(1,330/need),w=Math.round(R.w*k),h=Math.round(R.h*k),sm=pixels($('before'),w,h);const cv=Core.coverage(g,g.zone.poly,g.ops,{a:R.mask,w:R.w,h:R.h},w,h,k);
-  const cx=(ib[0]+ib[2])/2*k,cy=(ib[1]+ib[3])/2*k,W=Math.min(330,w),H=Math.min(220,h),sx=clamp(cx-W/2,0,w-W),sy=clamp(cy-H/2,0,h-H);
-  for(const b of $('looks').children){const l=b.dataset.v;const T=await tile(l,'natural',256,1);if(me!==run)return;const px=new Uint8ClampedArray(sm);Core.render(px,w,h,g,T,R.lights[i],cv,{bright:S.bright/100,k});const c=b.firstChild,o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(new ImageData(px,w,h),0,0);c.width=330;c.height=220;const q=c.getContext('2d'),f=Math.max(330/W,220/H);q.drawImage(o,sx,sy,W,H,(330-W*f)/2,(220-H*f)/2,W*f,H*f);await tick();if(me!==run)return}
-  for(const b of $('fins').children){const T=await tile(S.look,b.dataset.v,256,1);if(me!==run)return;const L=T.levels[0],c=b.firstChild,q=c.getContext('2d'),W2=190,H2=60;c.width=W2;c.height=H2;const d=q.createImageData(W2,H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const e=((y+40)%L.n*L.n+x%L.n)*4,o=(y*W2+x)*4;for(let j=0;j<3;j++)d.data[o+j]=Core.SR[Math.min(4096,L.lit[e+j]*4096)|0];d.data[o+3]=255}q.putImageData(d,0,0)}}
-
 /* ---------- numbers ---------- */
-function count(){const W=R.G.map((g,i)=>g&&{geo:g,ops:g.ops,top:S.walls[i].top,left:S.walls[i].left,right:S.walls[i].right}).filter(Boolean);T=Core.takeoff(W,S.prod,S.spare);Q=Core.quote(T,S.price);Q.taxAmt=Math.round((Q.parts+Q.ship)*(+S.price.tax||0))/100;Q.total=Math.round((Q.total+Q.taxAmt)*100)/100;tip=null;R.gi=[];R.G.forEach((g,i)=>g&&R.gi.push(i));
-  T.walls.forEach((w,j)=>{const p=w.zone.poly;if(p.length<3)return;const b=Core.bbox(p),h=b[3]-b[1],rem=h%S.prod.h;if(h>S.prod.h&&rem>.3&&rem<4.5&&!tip){const g=W[j].geo,z=Core.zone(g,h-rem),l=Core.layout(z.poly,W[j].ops,{w:S.prod.w,h:S.prod.h},{shift:S.prod.shift}),save=w.lay.panels-l.panels;if(save>1)tip={i:R.gi[j],rem,save,h:h-rem,n:T.order-save}}});
-  head();if(tab==='quote')quoteUI();if(tab==='wall')sizes()}
+let L=[],W=null;
+const wallsNow=()=>R.G.map((g,i)=>g&&{geo:g,ops:g.ops,top:S.walls[i].top,left:S.walls[i].left,right:S.walls[i].right}).filter(Boolean);
+function count(){const w=wallsNow();T=Shop.job(w,tx(),CAT,ops());L=Shop.parts(T,CAT,tx(),fn(),ops());W=Shop.waste(T,L[0]?.each);Q=Shop.total(L,S.price,T.sqft);tip=null;R.gi=[];R.tk=[];R.G.forEach((g,i)=>{if(g){R.tk[i]=T.walls[R.gi.length];R.gi.push(i)}});
+  T.walls.forEach((q,j)=>{const p=q.zone.poly;if(p.length<3)return;const b=Core.bbox(p),h=b[3]-b[1],rem=h%T.P.h;if(h>T.P.h&&rem>.3&&rem<4.5&&!tip){const g=w[j].geo,z=Core.zone(g,h-rem),l=Core.layout(z.poly,w[j].ops,T.P,{shift:tx().shift??.5}),save=q.lay.panels-l.panels;if(save>1)tip={i:R.gi[j],rem,save,h:h-rem}}});
+  head();if(tab==='quote')quoteUI();if(tab==='parts')partsUI();if(tab==='waste')wasteUI();if(tab==='wall')sizes()}
+const pct=v=>Math.round(v*100)+'%',pl=(n,a,b=a+'s')=>`${n.toLocaleString('en-US')} ${n===1?a:b}`;
 function head(){if(!S.walls.length||!T?.panels){$('tot').textContent=S.walls.length?'No stone yet':'Mark the wall';$('totS').textContent=mode==='corners'?'Tap four corners of a flat rectangle on the photo':'Open the Wall tab to mark it';return}
-  $('tot').textContent=money(Math.round(Q.total));$('totS').textContent=`${T.order} panels for ${Math.round(T.sqft)} sq ft. ${same()?'Sample prices.':''}`}
-const same=()=>Object.keys(PRICE).every(k=>+S.price[k]===PRICE[k]);
+  $('tot').textContent=money(Math.round(Q.total));$('totS').textContent=`${pl(T.order,'panel')} for ${Math.round(T.sqft)} sq ft, ${pct(W.pct)} waste${Q.missing.length?`. ${pl(Q.missing.length,'part')} not priced`:''}`}
 
 /* ---------- view: fit, zoom, compare ---------- */
 let V={s:1,x:0,y:0};
@@ -628,8 +828,8 @@ function fitView(){if(!R.ready)return;const b=$('stage').getBoundingClientRect()
   V={s,x:(b.width-(x1-x0)*s)/2-x0*s,y:(b.height-(y1-y0)*s)/2-y0*s};const v=$('view').style;v.width=R.w*s+'px';v.height=R.h*s+'px';v.transform=`translate(${V.x}px,${V.y}px)`;const tb=Math.max(12,b.height-(V.y+R.h*s)+12)+'px';$('tB').style.bottom=$('tA').style.bottom=tb;setCut(cut);overlay()}
 function setCut(c){cut=clamp(c,0,1);$('before').style.clipPath=`inset(0 ${(1-cut)*100}% 0 0)`;$('cmp').style.left=cut*100+'%'}
 const editing=()=>tab==='wall'||mode;
-function chrome(){const e=editing();$('cmp').hidden=$('tB').hidden=$('tA').hidden=!!e||!S.walls.length;$('before').style.visibility=e?'hidden':'visible';if(mode==='corners')$('before').style.cssText='visibility:visible;clip-path:none';else setCut(cut);$('stage').classList.toggle('edit',!!e);$('undo').hidden=!undo.length;$('zoom').hidden=!S.walls.length||!!mode;$('zoom').textContent=zoomed?'Whole photo':'Zoom to wall';$('zoom').setAttribute('aria-pressed',zoomed);
-  const H={corners:'Tap the four corners of the wall. Pick a true rectangle; slopes come later.',open:'Drag a box over the window or door. It snaps to the trim.',front:'Drag a box round the bush, lamp or sofa. The outline is found for you.',line:'Drag along something you know the size of, like a door.',brushOff:'Paint over anything the stone should not cover.',brushOn:'Paint where stone is missing.'};$('hint').style.display=mode?'flex':'none';$('hintT').textContent=mode==='corners'&&pend.length?`${4-pend.length} more corner${pend.length===3?'':'s'}`:H[mode]||'';$('hintX').textContent=/brush/.test(mode)?'Done':'Cancel'}
+function chrome(){const e=editing();$('cmp').hidden=$('tB').hidden=$('tA').hidden=!!e||!S.walls.length;$('before').style.visibility=e?'hidden':'visible';if(mode==='corners'||mode==='match')$('before').style.cssText='visibility:visible;clip-path:none';else setCut(cut);$('stage').classList.toggle('edit',!!e);$('undo').hidden=!undo.length;$('zoom').hidden=!S.walls.length||!!mode;$('zoom').textContent=zoomed?'Whole photo':'Zoom to wall';$('zoom').setAttribute('aria-pressed',zoomed);
+  const H={corners:'Tap the four corners of the wall. Pick a true rectangle; slopes come later.',open:'Drag a box over the window or door. It snaps to the trim.',front:'Drag a box round the bush, lamp or sofa. The outline is found for you.',line:'Drag along something you know the size of, like a door.',brushOff:'Paint over anything the stone should not cover.',brushOn:'Paint where stone is missing.',match:'Tap the brick, roof or trim you want to match.'};$('hint').style.display=mode?'flex':'none';$('hintT').textContent=mode==='corners'&&pend.length?`${4-pend.length} more corner${pend.length===3?'':'s'}`:H[mode]||'';$('hintX').textContent=/brush/.test(mode)?'Done':'Cancel'}
 const pt=e=>{const r=$('view').getBoundingClientRect();return[clamp((e.clientX-r.left)/V.s,0,R.w),clamp((e.clientY-r.top)/V.s,0,R.h)]};
 
 /* ---------- marks on the photo ---------- */
@@ -654,17 +854,19 @@ let drag=null,stroke=null;const push=()=>{undo.push(JSON.stringify({walls:S.wall
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;Object.assign(S,JSON.parse(u));cur=clamp(cur,0,Math.max(0,S.walls.length-1));setMode('');wallUI();draw();store()};
 $('stage').addEventListener('pointerdown',e=>{if(!R.ready||e.target.closest('#tools,#hint'))return;if(e.button>0)return;const p=pt(e),h=e.target.closest?.('[data-h]')?.dataset.h;
   if(e.target.closest('#cmp')||(!editing()&&S.walls.length&&!phone())){drag={k:'cmp'};setCut(p[0]/R.w);$('stage').setPointerCapture(e.pointerId);return}
+  if(mode==='match'){drag={k:'match',p};$('stage').setPointerCapture(e.pointerId);loupe(...p,e);return}
   if(mode==='corners'){drag={k:'corner',p};$('stage').setPointerCapture(e.pointerId);loupe(...p,e);return}
   if(mode==='open'||mode==='front'||mode==='line'){drag={k:'box',a:p};box=[...p,...p];$('stage').setPointerCapture(e.pointerId);if(mode==='line')loupe(...p,e);return}
   if(/brush/.test(mode)){stroke={on:mode==='brushOn',r:brushR,pts:[p]};drag={k:'brush'};$('stage').setPointerCapture(e.pointerId);overlay();return}
   if(h){push();const w=S.walls[cur];let[t,a,b]=h.split(':');if(t==='add'){w.pts.splice(+a+1,0,{x:p[0],y:p[1]});t='pt';a=+a+1}foc=t+':'+a+(b!=null?':'+b:'');drag={k:t,a:+a,b:+b,off:null,moved:false};$('stage').setPointerCapture(e.pointerId);overlay();return}
   const wi=S.walls.findIndex((w,i)=>R.G?.[i]&&Core.inside(w.pts.map(q=>[q.x,q.y]),...p));if(tab==='wall'&&wi>=0&&wi!==cur){cur=wi;foc=null;wallUI();overlay()}else if(foc){foc=null;document.activeElement?.blur?.()}});
-$('stage').addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(drag.k==='cmp')return setCut(p[0]/R.w);if(drag.k==='corner'){drag.p=p;return loupe(...p,e)}if(drag.k==='box'){box=mode==='line'?[...drag.a,...p]:[Math.min(drag.a[0],p[0]),Math.min(drag.a[1],p[1]),Math.max(drag.a[0],p[0]),Math.max(drag.a[1],p[1])];if(mode==='line')loupe(...p,e);return overlay()}if(drag.k==='brush'){const l=stroke.pts[stroke.pts.length-1];if(Math.hypot(l[0]-p[0],l[1]-p[1])>2)stroke.pts.push(p);return overlay()}
+$('stage').addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);if(drag.k==='cmp')return setCut(p[0]/R.w);if(drag.k==='corner'||drag.k==='match'){drag.p=p;return loupe(...p,e)}if(drag.k==='box'){box=mode==='line'?[...drag.a,...p]:[Math.min(drag.a[0],p[0]),Math.min(drag.a[1],p[1]),Math.max(drag.a[0],p[0]),Math.max(drag.a[1],p[1])];if(mode==='line')loupe(...p,e);return overlay()}if(drag.k==='brush'){const l=stroke.pts[stroke.pts.length-1];if(Math.hypot(l[0]-p[0],l[1]-p[1])>2)stroke.pts.push(p);return overlay()}
   drag.moved=true;move(drag.k,drag.a,drag.b,p);loupe(...p,e);preview()});
 const move=(k,a,b,p)=>{const w=S.walls[cur];if(k==='pt'){w.pts[a].x=p[0];w.pts[a].y=p[1]}else if(k==='op'){const o=w.ops.find(o=>o.id===a);if(o){o.p[b*2]=p[0];o.p[b*2+1]=p[1]}}};
 $('stage').addEventListener('pointercancel',()=>{drag=box=stroke=null;loupe();overlay()});
 $('stage').addEventListener('pointerup',async e=>{const d=drag;drag=null;if(!d)return;loupe();const p=pt(e);
   if(d.k==='cmp')return;
+  if(d.k==='match'){let r=0,g=0,b=0,n=0;const q=Math.max(3,Math.round(5/V.s));for(let y=-q;y<=q;y++)for(let x=-q;x<=q;x++){const X=p[0]+x|0,Y=p[1]+y|0;if(X<0||Y<0||X>=R.w||Y>=R.h)continue;const e=(Y*R.w+X)*4;r+=R.base[e];g+=R.base[e+1];b+=R.base[e+2];n++}R.match={rgb:[r/n,g/n,b/n].map(Math.round)};setMode('');go('stone');stoneUI();$('near').scrollIntoView({block:'nearest'});return}
   if(d.k==='corner'){pend.push(p);if(pend.length===4)addWall(pend);else{chrome();overlay()}return}
   if(d.k==='brush'){push();S.brush.push(stroke);stroke=null;R.maskOK=false;await draw();maskPic();overlay();store();return}
   if(d.k==='box'){const b=box;box=null;const L=Math.hypot(b[2]-b[0],b[3]-b[1])*V.s;if(L<14){overlay();return toast('Press and drag to draw it.')}
@@ -687,17 +889,32 @@ $('hintX').onclick=()=>{setMode('');wallUI()};addEventListener('keydown',e=>{if(
 $('zoom').onclick=()=>{zoomed=!zoomed;fitView();chrome()};
 
 /* ---------- panels ---------- */
-function go(t){tab=t;for(const k of['stone','wall','quote']){$('p-'+k).classList.toggle('on',k===t);$('t-'+k).setAttribute('aria-selected',k===t);$('t-'+k).tabIndex=k===t?0:-1}if(t!=='quote')showPlan=false;if(mode)setMode('');chrome();if(t==='wall')wallUI();if(t==='quote')quoteUI();overlay()}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.id.slice(2))};$('tabs').onkeydown=e=>{const L=['stone','wall','quote'],d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=L[(L.indexOf(tab)+d+3)%3];go(n);$('t-'+n).focus()}};
-$('looks').innerHTML=Object.entries(LOOKS).map(([k,[n]])=>`<button role="radio" data-v="${k}"><canvas width="330" height="220"></canvas><span>${n}</span></button>`).join('');
-$('fins').innerHTML=Object.entries(FINS).map(([k,n])=>`<button role="radio" data-v="${k}"><canvas></canvas>${n}</button>`).join('');
-const pick=(el,key)=>{el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;stoneUI();draw('stone');store()};el.onkeydown=e=>{const L=[...el.children],i=L.indexOf(document.activeElement),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d&&i>=0){e.preventDefault();const b=L[(i+d+L.length)%L.length];b.focus();b.click()}}};pick($('looks'),'look');pick($('fins'),'fin');
+const TABS=['stone','wall','parts','waste','quote'];
+function go(t){tab=t;for(const k of TABS){$('p-'+k).classList.toggle('on',k===t);$('t-'+k).setAttribute('aria-selected',k===t);$('t-'+k).tabIndex=k===t?0:-1}if(t!=='waste')showPlan=false;if(mode)setMode('');chrome();if(t==='wall')wallUI();if(t==='quote')quoteUI();if(t==='parts')partsUI();if(t==='waste')wasteUI();if(t==='stone')stoneUI();overlay()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.id.slice(2))};$('tabs').onkeydown=e=>{const L=TABS,d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=L[(L.indexOf(tab)+d+L.length)%L.length];go(n);$('t-'+n).focus()}};
+const CARD={};
+function pickTex(id,fin){const t=TX[id],old=fn();S.tex=id;S.fin=fin||(t.fins.find(f=>f.e[0]===old.e[0]&&Shop.made(f,S.brand))||Shop.closestIn(t,old.lab,S.brand).fin||t.fins[0]).e[0];stoneUI();draw('stone');store()}
+const range=t=>{const p=t.fins.map(f=>Shop.face(f,S.brand)?.price).filter(v=>v!=null);return p.length?[Math.min(...p),Math.max(...p)]:null},perFt=(v,t)=>money(Math.round(v/((S.size[t.id]?.w||t.lw)*(S.size[t.id]?.h||t.lh)/144)*100)/100);
+function lists(){subUI();const c=fn();$('sub').children[0].textContent=`Finish (${tx().fins.length})`;$('sub').children[1].textContent=`Texture (${CAT.tex.length})`;if($('brand'))$('brand').innerHTML=CAT.brands.length>1?`<div class="seg" role="radiogroup" aria-label="Brand">${CAT.brands.map((b,i)=>`<button role="radio" data-b="${i}" aria-checked="${i===S.brand}" tabindex="${i===S.brand?0:-1}">${esc(b)}</button>`).join('')}</div>${CAT.brandNote?.[S.brand]?`<p class="sm mut" style="margin-top:8px">${esc(CAT.brandNote[S.brand])}</p>`:''}`:'';
+  const G=[...new Set(CAT.tex.map(t=>t.group))];$('looks').innerHTML=G.map(g=>`${G.length>1?`<h3>${esc(g)}</h3>`:''}<div class="cards">${CAT.tex.filter(t=>t.group===g).map(t=>{const f=t.id===S.tex?c:Shop.closestIn(t,c.lab,S.brand).fin||t.fins[0],r=range(t);return`<button role="radio" data-v="${t.id}" aria-checked="${t.id===S.tex}" tabindex="${t.id===S.tex?0:-1}">${sw(t,f)}<span>${esc(nameOf(t))}</span><small>${r?`${perFt(r[0],t)} a sq ft${r[1]>r[0]?' and up':''}`:'No price'}</small></button>`}).join('')}</div>`).join('');paint($('looks'));
+  const F=[...tx().fins].sort((a,b)=>(b.lab?.[0]??-1)-(a.lab?.[0]??-1)),miss=F.filter(f=>!Shop.made(f,S.brand)).length;$('fins').innerHTML=F.map(f=>{const on=f.e[0]===S.fin,ok=Shop.made(f,S.brand);return`<button role="radio" data-v="${esc(f.e[0])}" aria-checked="${on}" tabindex="${on?0:-1}" ${ok?'':'class="off" disabled'}>${sw(tx(),f)}<span>${esc(finOf(f))}</span></button>`}).join('');paint($('fins'));$('finN').textContent=miss?`${pl(miss,'finish','finishes')} not made in ${CAT.brands[S.brand]}.`:''}
+$('brand').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.brand=+b.dataset.b;if(!Shop.made(fn(),S.brand)){const c=Shop.closestIn(tx(),fn().lab,S.brand).fin;if(c){toast(`${fn().e[0]} is not made in ${CAT.brands[S.brand]}. Showing the closest, ${finOf(c)}.`);S.fin=c.e[0]}}stoneUI();draw('stone');store()};
+let sub='fin';const subUI=()=>{for(const b of $('sub').children){const on=b.dataset.v===sub;b.setAttribute('aria-pressed',on)}$('subT').hidden=sub!=='tex';$('subF').hidden=sub!=='fin'};$('sub').onclick=e=>{const b=e.target.closest('button');if(b){sub=b.dataset.v;subUI()}};
+const pick=(el,f)=>{el.onclick=e=>{const b=e.target.closest('button[data-v]');if(b&&!b.disabled){const v=b.dataset.v;f(v);el.querySelector(`[data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true})}};el.onkeydown=e=>{const L=[...el.querySelectorAll('button[data-v]:not([disabled])')],i=L.indexOf(document.activeElement),d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d&&i>=0){e.preventDefault();L[(i+d+L.length)%L.length].click()}}};
+pick($('looks'),v=>pickTex(v));pick($('fins'),v=>{S.fin=v;stoneUI();draw('stone');store()});
+function pickUI(){const t=tx(),f=fn(),F=Shop.face(f,S.brand)||Shop.face(f,0),n=[];if(!f.at&&!t.scan)n.push(`There is no picture of ${esc(F.name)} yet. The wall shows its shape in gray, not its color.`);if(t.warn)n.push(esc(t.warn));
+  $('now').innerHTML=`${sw(t,f,'big')}<div><b>${esc(nameOf(t))}</b><br>${esc(F.name)}<br><span class="mut sm">${F.price!=null?`${money(F.price)} a panel, ${perFt(F.price,t)} a sq ft`:'Price needed'}<br>${esc(F.sku||'')}</span></div>`;paint($('now'));
+  $('spec').innerHTML=`<p class="sm mut">Panel ${inS(t.w)} × ${inS(t.h)}, ${inS(t.d)} deep, ${+t.lb.toFixed(1)} lb. Covers ${t.cover} sq ft once the edges interlock. ${esc(t.lead)}.</p>${n.map(x=>`<div class="note w">${x}</div>`).join('')}`;
+  if(R.match){const c=Shop.lab(...R.match.rgb),N=Shop.nearest(CAT,c,S.brand,6);$('near').innerHTML=`<p class="sm" style="margin-top:10px">Closest to <i class="dot" style="background:rgb(${R.match.rgb})"></i> that spot, as the photo shows it:</p><div class="cards three">${N.map(q=>`<button data-n="${esc(q.tex.id+'|'+q.fin.e[0])}">${sw(q.tex,q.fin)}<span>${esc(finOf(q.fin))}</span><small>${esc(nameOf(q.tex))}</small></button>`).join('')}</div>`;paint($('near'))}else $('near').innerHTML=''}
+$('near').onclick=e=>{const b=e.target.closest('[data-n]');if(b)pickTex(...b.dataset.n.split('|'))};
+$('match').onclick=()=>setMode(mode==='match'?'':'match');
+const inS=v=>{const f=Math.floor(v+1e-6),r=v-f,d=[[1/8,'1/8'],[1/4,'1/4'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[3/4,'3/4'],[7/8,'7/8']].find(q=>Math.abs(q[0]-r)<.012);return(r<.012?f:d?(f||'')+(f?' ':'')+d[1]:+v.toFixed(2))+' in'};
 const dirs=a=>a<=20?'right':a<70?'upper right':a<=110?'above':a<160?'upper left':'left';
-function stoneUI(){for(const[i,k]of[['looks','look'],['fins','fin']])for(const b of $(i).children){const on=b.dataset.v===S[k];b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}
-  const w=S.walls[cur]||S.walls[0],g=w&&geo(w),part=!!(w&&w.top);for(const b of $('upto').children)b.setAttribute('aria-checked',(b.dataset.v==='part')===part);$('topR').hidden=!part;if(g){const b=Core.bbox(g.poly),H=Math.floor(b[3]-b[1]);$('top').max=H;if(part)$('top').value=w.top;$('topO').textContent=part?ftIn(w.top):''}
+function stoneUI(){lists();pickUI();lightUI()}
+function lightUI(){  const w=S.walls[cur]||S.walls[0],g=w&&geo(w),part=!!(w&&w.top);for(const b of $('upto').children)b.setAttribute('aria-checked',(b.dataset.v==='part')===part);$('topR').hidden=!part;if(g){const b=Core.bbox(g.poly),H=Math.floor(b[3]-b[1]);$('top').max=H;if(part)$('top').value=w.top;$('topO').textContent=part?ftIn(w.top):''}
   $('ang').value=180-S.angle;$('angO').textContent=dirs(S.angle);$('bri').value=S.bright;$('briO').textContent=S.bright+'%';$('rake').value=S.rake;$('rakeO').textContent=S.rake<80?'shallow':S.rake>150?'deep':'natural'}
-$('upto').onclick=e=>{const b=e.target.closest('button');if(!b||!S.walls.length)return;push();const w=S.walls[cur];const g=geo(w);if(b.dataset.v==='part'){const bb=Core.bbox(g.poly);w.top=w.top||Math.round(Math.min(S.prod.h*2,(bb[3]-bb[1])*.45))}else w.top=0;stoneUI();draw();store()};
-let sT;const slide=(id,f,what)=>{$(id).oninput=()=>{f(+$(id).value);stoneUI();if(what!=='tile')preview();clearTimeout(sT);sT=setTimeout(()=>{draw(what==='all'?'all':'stone');store()},what==='tile'?120:220)}};
+$('upto').onclick=e=>{const b=e.target.closest('button');if(!b||!S.walls.length)return;push();const w=S.walls[cur];const g=geo(w);if(b.dataset.v==='part'){const bb=Core.bbox(g.poly);w.top=w.top||Math.round(Math.min(T.P.h*2,(bb[3]-bb[1])*.45)*2)/2}else w.top=0;lightUI();draw();store()};
+let sT;const slide=(id,f,what)=>{$(id).oninput=()=>{f(+$(id).value);lightUI();if(what!=='tile')preview();clearTimeout(sT);sT=setTimeout(()=>{draw(what==='all'?'all':'stone');store()},what==='tile'?120:220)}};
 slide('top',v=>{if(S.walls[cur])S.walls[cur].top=v},'all');slide('ang',v=>S.angle=180-v,'tile');slide('bri',v=>S.bright=v,'bright');slide('rake',v=>S.rake=v,'tile');
 const sayTol=g=>g.how==='typed'?'':`The other size is read from the photo, to within about ${Math.min(20,Math.max(2,Math.round(g.spread*50)))}%.${g.spread>.08?' Type both if you have them.':''}`;
 function sizes(){const g=R.G?.[cur];const e=$('szT');if(!e)return;const w=S.walls[cur];if(!g){e.textContent='These corners do not make a rectangle seen in perspective. Drag them into place.';return}e.innerHTML=`<b>${ftIn(g.W)} wide, ${ftIn(g.H)} tall</b> at the corners. ${sayTol(g)}`;document.querySelectorAll('[data-osz]').forEach(s=>{const o=g.ops.find(o=>o.id===+s.dataset.osz);if(o)s.textContent=`${ftIn(o.w)} × ${ftIn(Math.min(o.h,Core.bbox(g.poly)[3]-o.v))}`})}
@@ -711,7 +928,7 @@ ${k.kind==='both'?`<label class="fl" style="margin-top:8px">Wall height<input cl
 <h2>Windows and doors</h2>${w.ops.length?`<ul class="it">${w.ops.map(o=>`<li><select aria-label="Kind" data-kind="${o.id}">${['window','door','other'].map(q=>`<option ${q===o.kind?'selected':''}>${q}</option>`).join('')}</select><span data-osz="${o.id}"></span><button class="x" data-delop="${o.id}" aria-label="Remove this opening">×</button></li>`).join('')}</ul>`:'<p class="mut sm">None marked. Stone will cover the whole wall.</p>'}<button class="btn" data-m="open">Add a window or door</button>
 <h2>In front of the wall</h2>${S.front.length?`<ul class="it">${S.front.map((f,i)=>`<li><span>Item ${i+1} kept in front</span><button class="x" data-delf="${f.id}" aria-label="Remove item ${i+1}">×</button></li>`).join('')}</ul>`:'<p class="mut sm">Plants, lamps and furniture stay in front once you box them.</p>'}<div class="row"><button class="btn" id="find">Find them for me</button><button class="btn" data-m="front">Box one</button></div>
 <h2>Touch up by hand</h2><div class="row"><button class="btn" data-m="brushOff">Take stone off</button><button class="btn" data-m="brushOn">Put stone back</button>${S.brush.length?'<button class="plain" id="clr">Clear touch-ups</button>':''}</div><div class="sl"><label for="br">Brush size</label><input type="range" id="br" min="4" max="90" value="${brushR}"><output>${brushR}</output></div>
-<h2>Outside corners</h2><label class="ck"><input type="checkbox" id="cl" ${w.left?'checked':''}> Stone turns the left corner</label><label class="ck"><input type="checkbox" id="cr" ${w.right?'checked':''}> Stone turns the right corner</label>
+<h2>Where the wall ends</h2><div class="two">${[['left','Left edge'],['right','Right edge']].map(([k,l])=>`<label class="fl">${l}<select class="f" data-edge="${k}"><option value="">Ends flat</option><option value="out">Outside corner</option><option value="in">Inside corner</option></select></label>`).join('')}</div>${S.walls.length>1?'<p class="mut sm" style="margin-top:6px">Two walls that share a corner: set it on one of them only.</p>':''}
 <div class="row" style="margin-top:20px"><button class="btn" data-m="corners">Add another wall</button><button class="plain" id="delw">Remove this wall</button></div>`;
   $('kk').value=k.kind;bindWall();sizes()}
 function bindWall(){const U=$('wallUI');U.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(mode===b.dataset.m?'':b.dataset.m));const w=S.walls[cur];if(!w)return;
@@ -723,59 +940,118 @@ function bindWall(){const U=$('wallUI');U.querySelectorAll('[data-m]').forEach(b
   U.querySelectorAll('[data-delf]').forEach(b=>b.onclick=()=>{push();S.front=S.front.filter(o=>o.id!==+b.dataset.delf);wallUI();draw();store()});
   $('find').onclick=async()=>{const g=R.G?.[cur];if(!g)return toast('Put the wall corners right first.');$('find').disabled=true;busy(.2);await tick();const hit=(a,b)=>{const x=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])),y=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));return x*y/Math.min((a[2]-a[0])*(a[3]-a[1]),(b[2]-b[0])*(b[3]-b[1]))};const L=Core.findFront(R.base,R.w,R.h,g,g.ops).filter(b=>!S.front.some(f=>hit(f.box,b)>.5));let n=0;push();const add=L.map(b=>({id:nid(),box:b}));S.front.push(...add);for(const f of add){await tick();const c=R.cuts[f.id]=cutFront(f);if(c.on<(f.box[2]-f.box[0])*(f.box[3]-f.box[1])*.08)S.front=S.front.filter(q=>q!==f);else n++}if(!n)undo.pop();busy(0);toast(n?`Found ${n} thing${n>1?'s':''} in front of the wall.`:'Nothing else stands out from the wall. Box it by hand if something is missing.');wallUI();if(n){draw();store()}};
   $('br').oninput=()=>{brushR=+$('br').value;$('br').nextElementSibling.textContent=brushR};if($('clr'))$('clr').onclick=()=>{push();S.brush=[];wallUI();draw();store()};
-  $('cl').onchange=()=>{w.left=$('cl').checked;count();store()};$('cr').onchange=()=>{w.right=$('cr').checked;count();store()};
+  U.querySelectorAll('[data-edge]').forEach(s=>{s.value=Shop.edge(w[s.dataset.edge]);s.onchange=()=>{push();w[s.dataset.edge]=s.value;count();store()}});
   $('delw').onclick=()=>{push();S.walls.splice(cur,1);cur=0;R.G=null;wallUI();draw();chrome();store()}}
 
-/* ---------- quote ---------- */
-function planSVG(w,g,n){const P=w.zone.poly,b=Core.bbox(g.poly),W=b[2]-b[0],H=b[3]-b[1],u=W/360,o=[],xy=q=>q.map(p=>p.map(v=>v.toFixed(2)).join()).join(' ');const share={};w.lay.sheets.forEach((s,i)=>share[i+1]=s.p.length>1);
+/* ---------- parts ---------- */
+const low=s=>s[0].toLowerCase()+s.slice(1);
+const need1='<p>Mark a wall first, on the Wall tab. The rest fills itself in.</p>';
+const holdFocus=(U,f)=>{const a=document.activeElement,k=a&&U.contains(a)?a.id?'#'+a.id:Object.keys(a.dataset)[0]?`[data-${Object.keys(a.dataset)[0].replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(Object.values(a.dataset)[0])}"]`:'':'';f();if(k)U.querySelector(k)?.focus({preventScroll:true})};
+const pick1=(k,list,l)=>`<select class="f" data-sup="${k}" aria-label="${l}">${list.map((g,i)=>`<option value="${i}" ${i===(S.opt[k]||0)?'selected':''}>${esc(g[1])}</option>`).join('')}</select>`;
+const step=(k,v,l)=>`<span class="step"><button data-st="${k}:-1" aria-label="One less ${l}" ${v?'':'disabled'}>−</button><b>${v}</b><button data-st="${k}:1" aria-label="One more ${l}">+</button></span>`;
+async function partsUI(){const U=$('partsUI');if(!T?.panels){U.innerHTML=need1;return}const sm=await swatch(tx(),fn()),u=R.tile?.url||sm;if(tab!=='parts')return;
+  const row=l=>{const d=l.acc&&CAT.acc[l.acc],sup={glue:['glue',CAT.sup.glue,'Adhesive'],screws:['screws',CAT.sup.screws,'Screws'],caulk:['caulk',CAT.sup.caulk,'Caulk']}[l.id];
+    return`<li class="part${l.miss==='part'?' gone':''}">${Art.of({...l,dim:d},u,sm,T.P)}<div class="pt"><b>${esc(l.name)}</b>${l.fin?`<span>${esc(l.fin)}</span>`:''}${l.sku?`<span class="sku">${esc(l.sku)}</span>`:''}${l.note?`<span class="mut">${esc(l.note)}</span>`:''}${sup?pick1(...sup):''}</div>
+<div class="pq">${l.miss==='part'?`<b>${l.qty||''}</b><span class="mut">${l.qty?'no item':'none made'}</span>`:`<label>${l.qty} × $<input class="f" inputmode="decimal" data-pr="${esc(l.key)}" aria-label="Price each, ${esc(l.name)}" value="${l.each==null?'':l.each.toFixed(2)}" placeholder="price"></label><b>${l.miss?'<span class="needp">Price needed</span>':money(l.sum)}</b>${l.list>l.each?`<span class="mut">list ${money(l.list)}</span>`:''}`}</div></li>`};
+  const main=L.filter(l=>['panel','out','in','sill','cover'].includes(l.id)),other=L.filter(l=>['glue','screws','caulk'].includes(l.id)),loose=L.filter(l=>['varnish','touch','sample'].includes(l.id)),none=[];
+  for(const k of['out','in','sill','cover'])if(!L.some(l=>l.id===k)&&!tx().acc[k])none.push(Shop.none(tx(),k));
+  const win=S.walls.some(w=>w.ops.some(o=>o.kind==='window')),cl=(k,l)=>`<label class="ck"><input type="checkbox" data-off="${k}" ${S.opt.off[k]?'':'checked'}> ${l}</label>`;
+  holdFocus(U,()=>{U.innerHTML=`<h2>${esc(nameOf())} and what goes with it</h2><ul class="parts">${main.map(row).join('')}</ul>
+<div class="opt"><span>Outlets and switches in the stone</span>${step('covers',+S.opt.covers||0,'outlet')}</div>
+${win?`<label class="ck"><input type="checkbox" id="ws" ${S.opt.windowSills?'checked':''}> Sill under each window</label>`:''}
+${none.length?`<div class="note">${none.map(esc).join('<br>')}</div>`:''}
+<p class="sm mut">Corners come from the Wall tab, under "Where the wall ends".</p>
+<h2>To put it up</h2><ul class="parts">${other.map(row).join('')}</ul>
+<h2>To finish it</h2><ul class="parts">${loose.map(row).join('')}</ul><div class="opt"><span>Samples to send first</span>${step('samples',+S.opt.samples||0,'sample')}</div>
+<details${R.offOpen?' open':''} id="offD"><summary>Leave something out, or change the amounts</summary>${cl('glue','Adhesive')}${cl('screws','Screws')}${cl('caulk','Caulk')}${cl('varnish','UV varnish')}${cl('touch','Filler and touch-up paint')}
+<div class="two"><label class="fl">Panels a tube<input class="f" inputmode="decimal" data-op="perTube" value="${S.opt.perTube}"></label><label class="fl">Screws a panel<input class="f" inputmode="decimal" data-op="perPanel" value="${S.opt.perPanel}"></label><label class="fl">Feet of caulk a tube<input class="f" inputmode="decimal" data-op="perCaulk" value="${S.opt.perCaulk}"></label></div><p class="sm mut" style="margin-top:8px">About 4 panels a tube is the published rule. Screws a panel, screw length and caulk coverage are not published, so those are working numbers. Confirm them.</p></details>
+<div class="sumr"><span>Goods</span><b>${money(Q.goods)}</b></div>${Q.missing.length?`<p class="sm warnt">Not in that total: ${Q.missing.map(l=>esc(low(l.name))).join(', ')}. Type a price to add ${Q.missing.length>1?'them':'it'}.</p>`:''}
+<p class="sm mut">Prices are from ${asof}. Confirm before you quote.</p>`});
+  U.querySelectorAll('[data-pr]').forEach(i=>{i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onchange=()=>{const t=i.value.replace(/[$,\s]/g,''),k=i.dataset.pr;if(!t){delete S.over[k]}else{const v=parseFloat(t);if(!(v>=0&&v<1e6)){toast('Type a price, like 96 or 8.50.');return partsUI()}S.over[k]=v}setTimeout(count);store()}});
+  U.querySelectorAll('[data-sup]').forEach(s=>s.onchange=()=>{S.opt[s.dataset.sup]=+s.value;count();store()});
+  U.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.st.split(':');S.opt[k]=clamp((+S.opt[k]||0)+ +d,0,99);count();store()});
+  U.querySelectorAll('[data-off]').forEach(b=>b.onchange=()=>{S.opt.off[b.dataset.off]=b.checked?0:1;count();store()});
+  U.querySelectorAll('[data-op]').forEach(i=>i.onchange=()=>{const v=parseFloat(i.value);if(!(v>=1&&v<=500)){toast('Type a number of 1 or more.');return partsUI()}S.opt[i.dataset.op]=v;setTimeout(count);store()});
+  if($('ws'))$('ws').onchange=()=>{S.opt.windowSills=$('ws').checked;count();store()};$('offD').ontoggle=()=>R.offOpen=$('offD').open}
+
+/* ---------- cutting and waste ---------- */
+function planSVG(w,g,n){const P=w.zone.poly,b=Core.bbox(g.poly),wd=b[2]-b[0],ht=b[3]-b[1],u=wd/360,o=[],xy=q=>q.map(p=>p.map(v=>v.toFixed(2)).join()).join(' ');const share={};w.lay.sheets.forEach((s,i)=>share[i+1]=s.p.length>1);
   o.push(`<polygon points="${xy(g.poly)}" fill="var(--soft)" stroke="var(--line)" stroke-width="${u}"/>`);
   for(const p of w.lay.pieces){const c=Core.clipRect(P,p.x,p.y,p.x+p.w,p.y+p.h);if(c.length<3)continue;o.push(`<polygon points="${xy(c)}" fill="${p.full?'var(--pan)':share[p.sheet]?'#ff2e7e33':'var(--soft)'}" stroke="var(--ink)" stroke-width="${.8*u}"/>`)}
   for(const q of g.ops)o.push(`<polygon points="${xy(Core.clipRect(g.poly,q.u,q.v,q.u+q.w,q.v+q.h))}" fill="var(--bg)" stroke="var(--ink)" stroke-width="${1.2*u}"/>`);
   for(const p of w.lay.pieces){const l=Core.labelAt(p,P,g.ops),z=Math.min(13*u,l.r*1.5);if(z<7.5*u)continue;o.push(`<text x="${l.at[0]}" y="${l.at[1]+z*.35}" font-size="${z}" text-anchor="middle" fill="var(--ink)" font-weight="600">${p.sheet}</text>`)}
-  return`<svg viewBox="${b[0]-2*u} ${b[1]-2*u} ${W+4*u} ${H+4*u}" role="img" aria-label="Cut plan for wall ${n}: ${w.lay.panels} panels">${o.join('')}</svg>`}
-function quoteUI(){if(!T||!T.panels){$('quoteUI').innerHTML='<p>Mark a wall first and the quote fills itself in.</p>';return}const a=document.activeElement?.dataset?.pr;const L=Object.fromEntries(Q.lines.map(l=>[l.id,l])),inp=(k,l)=>`<input class="f" inputmode="decimal" data-pr="${k}" aria-label="${l}" value="${S.price[k]}">`;
-  const rule=T.walls.reduce((s,w)=>s+w.lay.rule,0),cuts=T.walls.reduce((s,w)=>s+w.lay.reused,0);
-  $('quoteUI').innerHTML=`<div class="two"><label class="fl">Customer<input class="f" id="who" value="${esc(S.job.who)}" autocomplete="off"></label><label class="fl">Job<input class="f" id="jn" value="${esc(S.job.name)}" autocomplete="off"></label></div>
-<h2>Parts and price</h2><table><thead><tr><th>Item</th><th>Qty</th><th>Each</th><th>Total</th></tr></thead><tbody>${Q.lines.map(l=>`<tr><td>${PARTS[l.id][0]}</td><td><b>${l.qty}</b></td><td>${inp(l.id,PARTS[l.id][0]+' price')}</td><td>${money(l.sum)}</td></tr>`).join('')}
-<tr><td>Labor per sq ft</td><td>${Math.round(T.sqft)}</td><td>${inp('labor','Labor per square foot')}</td><td>${money(Q.labor)}</td></tr><tr><td>Delivery</td><td></td><td>${inp('ship','Delivery')}</td><td>${money(Q.ship)}</td></tr><tr><td>Tax % on parts</td><td></td><td>${inp('tax','Tax percent')}</td><td>${money(Q.taxAmt)}</td></tr><tr class="t"><td>Total</td><td></td><td></td><td>${money(Q.total)}</td></tr></tbody></table>
-${same()?'<p class="sm mut" style="margin-top:6px">These are sample prices. Type your own over them; they are kept on this device.</p>':''}
-<div class="row" style="margin-top:14px"><button class="btn go" id="pdf">Quote PDF</button><button class="btn" id="pic">Picture</button><button class="btn" id="csv">Cart CSV</button><button class="btn" id="job">Save job</button></div>
-<h2>Cut plan</h2><p>${rule<T.panels?`The usual "area plus 10%" says ${rule} panels. Cutting this wall really takes <b>${T.panels}</b>.`:rule>T.panels?`The usual "area plus 10%" says ${rule} panels. This plan needs <b>${T.panels}</b>.`:`<b>${T.panels}</b> panels, the same as "area plus 10%".`}${cuts?` ${cuts} piece${cuts>1?'s come':' comes'} from offcuts, shown in pink.`:''}</p>
-${tip?`<div class="note w">The top row is only ${ftIn(tip.rem)} tall and uses ${tip.save} panels. Stop the stone at ${ftIn(tip.h)} and cover the gap with trim, and you need ${tip.save} fewer.<br><button class="btn" id="tip">Stop it there</button></div>`:''}
-<div id="plan">${T.walls.map((w,j)=>(T.walls.length>1?`<b class="sm">Wall ${j+1}</b>`:'')+planSVG(w,R.G[R.gi[j]],j+1)).join('')}</div><p class="sm mut">The number is the panel each piece is cut from.</p>
+  return`<svg viewBox="${b[0]-2*u} ${b[1]-2*u} ${wd+4*u} ${ht+4*u}" role="img" aria-label="Cut plan for wall ${n}: ${w.lay.panels} panels">${o.join('')}</svg>`}
+const qin=v=>{const t=Math.round(v*2)/2;return`${Math.floor(t)||(t?'':'0')}${t%1?'½':''}`};
+/* one bought panel: the pieces cut from it, what is worth keeping, and the scrap */
+function sheetSVG(s,url){const P=T.P,w=T.walls[s.wall],g=R.G[R.gi[s.wall]],id='s'+s.wall+'_'+s.n,o=[],xy=q=>q.map(p=>p.map(v=>v.toFixed(2)).join()).join(' '),f=P.w/150;
+  o.push(`<rect width="${P.w}" height="${P.h}" fill="url(#hatch)"/>`);
+  s.p.forEach((p,i)=>{const dx=p.px-p.x,dy=p.py-p.y,mv=q=>q.map(a=>[a[0]+dx,a[1]+dy]),c=mv(Core.clipRect(w.zone.poly,p.x,p.y,p.x+p.w,p.y+p.h));if(c.length<3)return;o.push(`<clipPath id="${id}_${i}"><polygon points="${xy(c)}"/></clipPath><g clip-path="url(#${id}_${i})">${url?`<image href="${url}" width="${P.w}" height="${P.h}" preserveAspectRatio="none"/>`:'<rect width="100%" height="100%" fill="#a9a9a4"/>'}`);
+    for(const q of g.ops){const a=Math.max(q.u,p.x),b=Math.max(q.v,p.y),e=Math.min(q.u+q.w,p.x+p.w),d=Math.min(q.v+q.h,p.y+p.h);if(e>a&&d>b)o.push(`<rect x="${a+dx}" y="${b+dy}" width="${e-a}" height="${d-b}" fill="var(--pan)"/><rect x="${a+dx}" y="${b+dy}" width="${e-a}" height="${d-b}" fill="url(#hatch)" stroke="var(--ink)" stroke-width="${f*.8}"/>`)}
+    o.push(`</g><polygon points="${xy(c)}" fill="none" stroke="var(--ink)" stroke-width="${f}"/>`)});
+  if(s.free){const k=s.free,z=Math.min(7.5*f,k.h*.4,k.w/5.4);o.push(`<rect x="${k.x+f}" y="${k.y+f}" width="${k.w-2*f}" height="${k.h-2*f}" fill="var(--keep)" stroke="var(--keepL)" stroke-width="${f}" stroke-dasharray="${3*f} ${2*f}"/><text x="${k.x+k.w/2}" y="${k.y+k.h/2+z*.35}" font-size="${z}" text-anchor="middle" fill="var(--keepT)" font-weight="700">Keep ${k.w} × ${k.h}</text>`)}
+  return`<svg viewBox="${-f} ${-f} ${P.w+2*f} ${P.h+2*f}" role="img" aria-label="Panel ${s.n}: ${s.p.map(p=>`${qin(p.w)} by ${qin(p.h)} inches`).join(' and ')}${s.free?`, ${s.free.w} by ${s.free.h} left over`:''}">${o.join('')}<rect width="${P.w}" height="${P.h}" fill="none" stroke="var(--ink)" stroke-width="${f}"/></svg>`}
+const barSVG=(B,name)=>{const all=B.bars.filter(b=>b.p.length===1&&b.left<.6).length,cutB=B.bars.filter(b=>!(b.p.length===1&&b.left<.6));return`<h3>${name}: ${pl(B.qty,'length')}, ${ftIn(Math.round(B.left))} left over</h3>${all?`<p class="sm mut">${pl(all,'length')} of ${ftIn(B.stock)} used whole.${cutB.length?' The rest:':''}</p>`:''}<div class="bars">${cutB.map((b,i)=>`<div class="bar" role="img" aria-label="Cut length ${i+1}: ${b.p.map(p=>ftIn(p.len)).join(', ')}, ${ftIn(b.left)} left">${b.p.map(p=>`<span style="flex:${p.len}" title="${esc(B.runs[p.run].name)}">${ftIn(p.len)}</span>`).join('')}${b.left>.5?`<span class="h" style="flex:${b.left}">${b.left>9?ftIn(b.left):''}</span>`:''}</div>`).join('')}</div>`};
+let cmpKey='',cmpRows=null;const cmpNow=()=>JSON.stringify([S.walls,S.fin,S.tex,S.brand,S.opt,S.over,S.f]);
+function wasteUI(){const U=$('wasteUI');if(!T?.panels){U.innerHTML=need1;return}const url=R.tile?.url,one=L[0].each||0,many=T.walls.length>1,cutS=W.sheets.filter(s=>!s.full),bar=(v,c)=>`<i class="${c}" style="flex:${Math.max(.001,v)}"></i>`,sq=v=>(v/144).toFixed(v<1440?1:0);
+  const cmp=cmpKey===cmpNow()?cmpRows:null,w0=R.gi[Math.max(0,R.gi.indexOf(cur))]??0,st=S.walls[w0]?Shop.stops({geo:R.G[w0],ops:R.G[w0].ops,left:'',right:''},tx(),CAT,ops()):[];
+  holdFocus(U,()=>{U.innerHTML=`<h2>${pct(W.pct)} of what you buy is not on the wall</h2><p>That is ${money(W.cost)} of panels.${W.offcuts.length?` ${pl(W.offcuts.length,'offcut')} ${W.offcuts.length>1?'are':'is'} big enough to keep, so true scrap is ${pct(W.scrapPct)}, or ${money(W.scrapCost)}.`:''}</p>
+<div class="split" role="img" aria-label="${sq(W.used)} square feet on the wall, ${sq(W.kept)} worth keeping, ${sq(W.scrap)} scrap">${bar(W.used,'a')}${W.kept?bar(W.kept,'b'):''}${bar(W.scrap,'c')}</div>
+<ul class="key"><li><i class="a"></i>On the wall<b>${sq(W.used)} sq ft</b></li><li><i class="b"></i>Offcuts to keep<b>${sq(W.kept)} sq ft</b></li><li><i class="c"></i>Scrap<b>${sq(W.scrap)} sq ft</b></li></ul>
+<p>${W.rule<T.panels?`The usual "area plus 10%" says ${W.rule} panels and would leave you ${T.panels-W.rule} short. Cutting this wall takes <b>${T.panels}</b>.`:W.rule>T.panels?`The usual "area plus 10%" says ${W.rule} panels. This cut plan needs <b>${T.panels}</b>, which saves ${money((W.rule-T.panels)*one)}.`:`<b>${T.panels}</b> panels, the same as "area plus 10%".`}</p>
+${tip?`<div class="note w">The top row is only ${ftIn(tip.rem)} tall and uses ${pl(tip.save,'panel')}. Stop the stone at ${ftIn(tip.h)}, cover the gap with trim, and save ${money(tip.save*one)}.<br><button class="btn" id="tip">Stop it there</button></div>`:''}
+<h2>Where each piece goes</h2><div id="plan">${T.walls.map((w,j)=>(many?`<b class="sm">Wall ${j+1}</b>`:'')+planSVG(w,R.G[R.gi[j]],j+1)).join('')}</div><p class="sm mut">The number is the panel each piece is cut from. Pink pieces share a panel. Rows start at the bottom.</p>
 <label class="ck"><input type="checkbox" id="sp" ${showPlan?'checked':''}> Draw the panels on the photo</label>
+<h2>How to cut each panel</h2><p class="sm mut">${W.whole?`${pl(W.whole,'panel goes','panels go')} up whole. `:''}${pl(cutS.length,'panel is','panels are')} cut. Inches, width × height. Striped is scrap.</p>
+<div class="sheets">${cutS.map(s=>`<figure>${sheetSVG(s,url)}<figcaption><b>${many?`Wall ${s.wall+1}, panel ${s.n}`:`Panel ${s.n}`}</b> ${s.p.map(p=>`${qin(p.w)} × ${qin(p.h)}`).join(', ')}</figcaption></figure>`).join('')}</div>
+${[['out','Outside corners'],['sill','Trim sills'],['in','Inside corners']].filter(([k])=>T[k].qty&&tx().acc[k]).map(([k,n])=>barSVG(T[k],n)).join('')}
 <h2>Spare panels</h2><div class="seg" id="spare">${[0,5,10].map(v=>`<button data-v="${v}" aria-pressed="${S.spare===v}">${v?`${v}% (${Math.ceil(T.panels*v/100)})`:'None'}</button>`).join('')}</div>
-<details${R.szOpen?' open':''} id="szD"><summary>Panel and part sizes</summary><div class="two">${[['w','Panel covers, wide'],['h','Panel covers, tall'],['cornerH','Corner piece, tall'],['sillL','Cap sill, long']].map(([k,l])=>`<label class="fl">${l}<input class="f" data-pd="${k}" value="${esc(S.prod[k]+' in')}"></label>`).join('')}<label class="fl">Panels per tube<input class="f" data-pd="perTube" value="${S.prod.perTube}"></label><label class="fl">Screws per panel<input class="f" data-pd="perPanel" value="${S.prod.perPanel}"></label></div><label class="ck"><input type="checkbox" id="ws" ${S.prod.windowSills?'checked':''}> Add a sill under each window</label></details>`;
-  const U=$('quoteUI');if(a)U.querySelector(`[data-pr="${a}"]`)?.focus();
-  $('who').onchange=()=>{S.job.who=$('who').value;store()};$('jn').onchange=()=>{S.job.name=$('jn').value;store()};
-  U.querySelectorAll('[data-pr]').forEach(i=>{i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onchange=()=>{const v=parseFloat(i.value.replace(/[$,%\s]/g,''));if(!(v>=0&&v<1e6)){i.value=S.price[i.dataset.pr];return toast('Type a price, like 96 or 8.50.')}S.price[i.dataset.pr]=v;setTimeout(count);store()}});
-  U.querySelectorAll('[data-pd]').forEach(i=>i.onchange=()=>{const k=i.dataset.pd,v=k.startsWith('per')?parseFloat(i.value):parseLen(i.value);if(!(v>=(k.startsWith('per')?1:4)&&v<=200)){i.value=S.prod[k];return toast('That size does not work here.')}S.prod[k]=v;count();store()});
-  $('ws').onchange=()=>{S.prod.windowSills=$('ws').checked;count();store()};$('szD').ontoggle=()=>R.szOpen=$('szD').open;
-  $('spare').onclick=e=>{const b=e.target.closest('button');if(b){S.spare=+b.dataset.v;count();store()}};$('sp').onchange=()=>{showPlan=$('sp').checked;overlay()};
+${st.length>2?`<h2>Heights that waste least</h2><table class="hts"><thead><tr><th>Stone up to</th><th>Panels</th><th>Waste</th><th></th></tr></thead><tbody>${st.map(q=>`<tr><td>${q.top?`${ftIn(q.top)}, ${pl(q.rows,'row')}`:'Top of the wall'}</td><td>${q.panels}</td><td>${pct(q.pct)}</td><td><button class="plain" data-top="${q.top}">Use</button></td></tr>`).join('')}</tbody></table>`:''}
+<h2>The same wall in every texture</h2>${cmp?`<div class="cmp">${cmp.map(r=>`<button data-n="${esc(r.tex.id+'|'+r.fin.e[0])}" ${r.tex.id===S.tex?'aria-current="true"':''}>${sw(r.tex,r.fin)}<span><b>${esc(nameOf(r.tex))}</b><small>${esc(finOf(r.fin))}${r.far?', nearest color':''}</small></span><span class="n">${pl(r.panels,'panel')}<small>${pct(r.pct)} waste</small></span><b class="n">${money(Math.round(r.goods))}</b></button>`).join('')}</div><p class="sm mut">Goods only, cheapest first, each in the finish closest to ${esc(finOf())}.</p>`:`<p class="sm mut">Panels, waste and price for all ${CAT.tex.length}, in the closest color.</p><button class="btn" id="cmpb">Compare all ${CAT.tex.length}</button>`}
+<details${R.szOpen?' open':''} id="szD"><summary>Size a panel covers</summary><div class="two">${[['w','Width'],['h','Height']].map(([k,l])=>`<label class="fl">${l}<input class="f" data-pd="${k}" value="${T.P[k]} in"></label>`).join('')}</div><p class="sm mut" style="margin-top:8px">${tx().scan?'Sample size.':tx().fit==='finger'?`Worked out from the published ${tx().cover} sq ft a panel. The panel itself is ${inS(tx().w)} × ${inS(tx().h)}; the rest is interlock. Confirm on a real panel.`:'Listed panel size, tight joints.'}${S.size[S.tex]?' <button class="plain" id="szR">Put it back</button>':''}</p></details>
+<p class="sm mut">Checked two ways: the pieces add up to ${(W.cells/144).toFixed(1)} sq ft, the wall less its openings is ${T.sqft.toFixed(1)}.</p>`});
+  paint(U);U.onclick=e=>{const n=e.target.closest('[data-n]'),t=e.target.closest('[data-top]');if(n){pickTex(...n.dataset.n.split('|'));cmpKey='';wasteUI()}else if(t){push();S.walls[w0].top=+t.dataset.top;lightUI();draw();store()}};
+  $('spare').onclick=e=>{const b=e.target.closest('button');if(b){S.spare=+b.dataset.v;count();store()}};$('sp').onchange=()=>{showPlan=$('sp').checked;overlay()};$('szD').ontoggle=()=>R.szOpen=$('szD').open;
   if($('tip'))$('tip').onclick=()=>{push();S.walls[tip.i].top=Math.round(tip.h*4)/4;draw();store()};
-  $('pdf').onclick=()=>lock($('pdf'),makePDF);$('pic').onclick=()=>lock($('pic'),async()=>save(fname('.jpg'),await jpg($('after'),.93)));$('csv').onclick=()=>save(fname('-cart.csv'),new Blob([Core.csv([['Item','Quantity','Price each','Line total'],...Q.lines.map(l=>[PARTS[l.id][0]+(l.id==='panel'?`, ${LOOKS[S.look][0]}, ${FINS[S.fin]}`:''),l.qty,l.each,l.sum])])],{type:'text/csv'}));$('job').onclick=()=>lock($('job'),async()=>save(fname('.stonejob.json'),new Blob([JSON.stringify({v:1,S,photo:$('before').toDataURL('image/jpeg',.92)})],{type:'application/json'})))}
+  if($('cmpb'))$('cmpb').onclick=()=>lock($('cmpb'),async()=>{const k=cmpNow(),w=wallsNow(),r=[];for(const t of CAT.tex){busy((r.length+1)/CAT.tex.length);await tick();const q=Shop.rival(w,CAT,t,t.id===S.tex?{...fn(),lab:fn().lab}:fn(),{...ops(),size:null});if(q){if(t.id===S.tex){q.fin=fn();q.panels=T.panels;q.pct=W.pct;q.goods=Q.goods;q.far=false}r.push(q)}}busy(0);cmpRows=r.sort((a,b)=>a.goods-b.goods);cmpKey=k;if(tab==='waste')wasteUI()});
+  U.querySelectorAll('[data-pd]').forEach(i=>i.onchange=()=>{const v=parseLen(i.value);if(!(v>=4&&v<=200)){toast('That size does not work here.');return wasteUI()}S.size[S.tex]={...T.P,[i.dataset.pd]:v};setTimeout(count);store()});if($('szR'))$('szR').onclick=()=>{delete S.size[S.tex];count();store()}}
+
+/* ---------- quote ---------- */
+function quoteUI(){const U=$('quoteUI');if(!T?.panels){U.innerHTML=need1;return}const inp=(k,l)=>`<input class="f" inputmode="decimal" data-mo="${k}" aria-label="${l}" value="${S.price[k]||''}" placeholder="0">`,buy=L.filter(l=>l.qty&&!l.miss);
+  holdFocus(U,()=>{U.innerHTML=`<div class="two"><label class="fl">Customer<input class="f" id="who" value="${esc(S.job.who)}" autocomplete="off"></label><label class="fl">Job<input class="f" id="jn" value="${esc(S.job.name)}" autocomplete="off"></label></div>
+<h2>The quote</h2><table><tbody>${buy.map(l=>`<tr><td>${esc(l.name)}${l.fin?`<small>${esc(l.fin)}</small>`:''}</td><td>${l.qty}</td><td>${money(l.sum)}</td></tr>`).join('')}
+<tr><td>Labor a sq ft</td><td>${inp('labor','Labor per square foot')}</td><td>${money(Q.labor)}</td></tr><tr><td>Delivery</td><td>${inp('ship','Delivery')}</td><td>${money(Q.ship)}</td></tr><tr><td>Tax % on goods and delivery</td><td>${inp('tax','Tax percent')}</td><td>${money(Q.tax)}</td></tr><tr class="t"><td>Total</td><td></td><td>${money(Q.total)}</td></tr></tbody></table>
+${Q.missing.length?`<div class="note w">Not in the total: ${Q.missing.map(l=>esc(low(l.name))).join(', ')}. Add a price on the Parts tab or leave ${Q.missing.length>1?'them':'it'} off.</div>`:''}${L.some(l=>l.miss==='part')?`<div class="note w">${L.filter(l=>l.miss==='part').map(l=>`${esc(l.name)}: ${esc(l.note)}`).join('<br>')}</div>`:''}
+<div class="row" style="margin-top:14px"><button class="btn go" id="pdf">Quote PDF</button><button class="btn" id="csv">Cart CSV</button><button class="btn" id="pic">Picture</button><button class="btn" id="job">Save job</button></div>
+<p class="sm mut" style="margin-top:12px">The PDF has the before and after, the parts, the cut plan and a drawing of every cut panel. It leaves item numbers out; the cart CSV has them. Prices are from ${asof}, so confirm before you send it.</p>`});
+  $('who').onchange=()=>{S.job.who=$('who').value;store()};$('jn').onchange=()=>{S.job.name=$('jn').value;store()};
+  U.querySelectorAll('[data-mo]').forEach(i=>{i.onfocus=()=>i.select();i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onchange=()=>{const v=i.value.trim()?parseFloat(i.value.replace(/[$,%\s]/g,'')):0;if(!(v>=0&&v<1e6)){toast('Type a number, like 9 or 8.50.');return quoteUI()}S.price[i.dataset.mo]=v;setTimeout(count);store()}});
+  $('pdf').onclick=()=>lock($('pdf'),makePDF);$('pic').onclick=()=>lock($('pic'),async()=>save(fname('.jpg'),await jpg($('after'),.93)));
+  $('csv').onclick=()=>save(fname('-cart.csv'),new Blob([Core.csv([['SKU','Quantity','Item','Finish','Price each','Line total','Note'],...L.filter(l=>l.qty).map(l=>[l.sku||'',l.qty,l.name,l.fin||'',l.each??'',l.each==null?'':l.sum,l.miss==='price'?'Price needed':l.miss==='part'?l.note:`Price from ${asof}`])])],{type:'text/csv'}));
+  $('job').onclick=()=>lock($('job'),async()=>save(fname('.stonejob.json'),new Blob([JSON.stringify({v:2,S,photo:$('before').toDataURL('image/jpeg',.92)})],{type:'application/json'})))}
 const lock=async(b,f)=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('That did not work. Try again.')}b.disabled=false};
 const fname=x=>((S.job.who||S.job.name||'stone-quote').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'stone-quote')+x;
 const jpg=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));const dlP=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
 async function save(name,blob){if(window.claude){const dl=await dlP;if(!dl)return toast('Saving is not available here.');try{await dl.save({filename:name,data:blob});toast('Saved '+name)}catch(e){if(e?.code!=='declined')toast('Saving is not available here.')}return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved '+name)}
-async function makePDF(){const bytes=await(async b=>new Uint8Array(await(await b).arrayBuffer()));const A=await bytes(jpg($('after'),.9)),B=await bytes(jpg($('before'),.86));const pdf=Quote.build({S,T,Q,G:R.G,gi:R.gi,tip,A,B,w:R.w,h:R.h,look:LOOKS[S.look][0],fin:FINS[S.fin],parts:PARTS,date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),sample:same()});await save(fname('.pdf'),new Blob([pdf],{type:'application/pdf'}))}
+async function makePDF(){const bytes=await(async b=>new Uint8Array(await(await b).arrayBuffer()));const A=await bytes(jpg($('after'),.9)),B=await bytes(jpg($('before'),.86));const F=R.tile?.cv?{b:await bytes(jpg(R.tile.cv,.88)),w:R.tile.cv.width,h:R.tile.cv.height}:null;const pdf=Quote.build({S,T,Q,L,W,G:R.G,gi:R.gi,tip,A,B,F,w:R.w,h:R.h,look:nameOf(),fin:finOf(),brand:CAT.brands[S.brand],asof,date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),sample:CAT.sample});await save(fname('.pdf'),new Blob([pdf],{type:'application/pdf'}))}
 
 /* ---------- opening things ---------- */
-const store=()=>{try{localStorage.setItem('stoneq',JSON.stringify({price:S.price,prod:S.prod,spare:S.spare}))}catch(e){}};
-const recall=()=>{try{const d=JSON.parse(localStorage.getItem('stoneq')||'null');if(d){S.price={...PRICE,...d.price};S.prod={...PROD,...d.prod};S.spare=d.spare||0}}catch(e){}};
+const KEEP=['price','over','size','spare','brand','opt'];
+const store=()=>{try{localStorage.setItem('stoneq2',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch(e){}};
+const carry=o=>{for(const k of KEEP)if(o&&o[k]!=null)S[k]=k==='price'?{...MONEY,...o[k]}:k==='opt'?{...OPT,...o[k],off:{...o[k].off}}:o[k];if(!(S.brand<CAT.brands.length))S.brand=0;for(const[k,l]of[['glue',CAT.sup.glue],['screws',CAT.sup.screws],['caulk',CAT.sup.caulk]])if(!l[S.opt[k]])S.opt[k]=0};
+const recall=()=>{try{carry(JSON.parse(localStorage.getItem('stoneq2')||'null'))}catch(e){}};
 $('eg').innerHTML=Object.entries(EG).map(([k,v])=>`<button data-v="${k}">${v.t}</button>`).join('');$('eg').onclick=e=>{const b=e.target.closest('button');if(b)example(b.dataset.v)};
 const marks=()=>{for(const b of $('eg').children)b.setAttribute('aria-pressed',b.dataset.v===S.eg)};
-async function example(k){const e=EG[k];++run;busy(.05);const im=await loadImg(ASSETS.photo[k]);const keep=S;S=fresh();Object.assign(S,{price:keep.price,prod:keep.prod,spare:keep.spare,eg:k,look:e.look,angle:e.angle});S.walls=e.walls.map(w=>({id:nid(),top:0,left:!!w.left,right:!!w.right,known:{...w.known},pts:w.pts.map(p=>({x:p[0],y:p[1],c:p[2]?1:0})),ops:w.ops.map(o=>({id:nid(),kind:o[0],p:o.slice(1)}))}));S.front=e.front.map(b=>({id:nid(),box:b}));undo=[];cur=0;mode='';foc=null;cut=e.cut;await setPhoto(im,1600);marks();stoneUI();go(tab);await draw();fitView()}
+async function example(k){const e=EG[k];++run;busy(.05);const im=await loadImg(ASSETS.photo[k]);const keep=S;S=fresh();carry(keep);Object.assign(S,{eg:k,tex:TX[CAT.examples?.[k]?.[0]]?CAT.examples[k][0]:CAT.tex[0].id,angle:e.angle});S.opt.covers=e.covers||0;S.fin=(tx().fins.find(q=>q.e[0]===CAT.examples?.[k]?.[1]&&Shop.made(q,S.brand))||tx().fins.find(q=>Shop.made(q,S.brand))||tx().fins[0]).e[0];R.match=null;S.walls=e.walls.map(w=>({id:nid(),top:0,left:Shop.edge(w.left),right:Shop.edge(w.right),known:{...w.known},pts:w.pts.map(p=>({x:p[0],y:p[1],c:p[2]?1:0})),ops:w.ops.map(o=>({id:nid(),kind:o[0],p:o.slice(1)}))}));S.front=e.front.map(b=>({id:nid(),box:b}));undo=[];cur=0;mode='';foc=null;cut=e.cut;await setPhoto(im,1600);marks();stoneUI();go(tab);await draw();fitView()}
 async function ownPhoto(file){try{if(/json$/.test(file.name)||file.type==='application/json')return openJob(JSON.parse(await file.text()));const buf=await file.arrayBuffer(),f=Core.lensFrom(buf),url=URL.createObjectURL(file);let im;try{im=await loadImg(url)}catch(e){return toast('This browser cannot open that photo. Save it as a JPG and try again.')}
-    ++run;const keep=S;S=fresh();Object.assign(S,{price:keep.price,prod:keep.prod,spare:keep.spare,look:keep.look,fin:keep.fin,f,name:file.name});undo=[];cur=0;T=null;await setPhoto(im,phone()?1500:2000);URL.revokeObjectURL(url);marks();stoneUI();busy(0);go('wall');setMode('corners')}catch(e){console.error(e);toast('That file did not open.')}}
-async function openJob(d){if(!d?.S?.walls||!/^data:image\//.test(d.photo||''))return toast('That is not a saved stone job.');++run;const im=await loadImg(d.photo);S={...fresh(),...d.S,price:{...PRICE,...d.S.price},prod:{...PROD,...d.S.prod}};const ids=[...S.walls,...S.front,...S.walls.flatMap(w=>w.ops)].map(o=>o.id||0);id=Math.max(id,...ids)+1;if(!LOOKS[S.look])S.look='ledge';undo=[];cur=0;mode='';await setPhoto(im,2000);marks();stoneUI();go(tab);await draw();fitView()}
+    ++run;const keep=S;S=fresh();carry(keep);Object.assign(S,{tex:keep.tex,fin:keep.fin,f,name:file.name});S.opt.covers=S.opt.samples=0;undo=[];cur=0;T=null;await setPhoto(im,phone()?1500:2000);URL.revokeObjectURL(url);marks();stoneUI();busy(0);go('wall');setMode('corners')}catch(e){console.error(e);toast('That file did not open.')}}
+async function openJob(d){if(!d?.S?.walls||!/^data:image\//.test(d.photo||''))return toast('That is not a saved stone job.');++run;const im=await loadImg(d.photo);S={...fresh(),...d.S};carry({price:{},over:{},size:{},opt:{},...d.S});const ids=[...S.walls,...S.front,...S.walls.flatMap(w=>w.ops)].map(o=>o.id||0);id=Math.max(id,...ids)+1;if(!TX[S.tex]){S.tex=CAT.tex[0].id;S.fin=CAT.tex[0].fins[0].e[0]}undo=[];cur=0;mode='';await setPhoto(im,2000);marks();stoneUI();go(tab);await draw();fitView()}
 $('open').onclick=()=>$('file').click();$('file').onchange=()=>{const f=$('file').files[0];if(f)ownPhoto(f);$('file').value=''};
 let dc=0;addEventListener('dragenter',e=>{if([...e.dataTransfer?.types||[]].includes('Files')){dc++;$('drop').style.display='grid'}});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('drop').style.display='none'}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').style.display='none';const f=e.dataTransfer?.files?.[0];if(f)ownPhoto(f)});
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].find(f=>/^image/.test(f.type));if(f){e.preventDefault();ownPhoto(f)}});
 new ResizeObserver(()=>fitView()).observe($('stage'));
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,tab,cut,photo:S.eg?null:R.ready?$('before').toDataURL('image/jpeg',.9):null}));
 async function boot(d){recall();go(d?.tab||'stone');if(d?.S&&d.photo)await openJob({S:d.S,photo:d.photo});else if(d?.S?.eg){await example(d.S.eg);Object.assign(S,d.S);stoneUI();draw()}else await example('garage')}
-window.__stone={get S(){return S},get R(){return R},get T(){return T},get Q(){return Q},get tip(){return tip}};
+window.__stone={get S(){return S},get R(){return R},get T(){return T},get Q(){return Q},get L(){return L},get W(){return W},get tip(){return tip}};
 hot?.ready?hot.ready(boot):boot(hot?.data)
 }
 </script>

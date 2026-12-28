@@ -11,7 +11,7 @@ Nothing you load or type leaves your computer. All sample data is made up.
 | `wasted-words/` | Finds the words in a search terms report that cost money and never sell, and drafts the negatives. |
 | `wall-planner/` | Lays out wall moulding around outlets, windows and furniture, then gives a cut list, marks and a job quote. |
 | `offer-check/` | Works out what a mineral or royalty offer is worth, when it pays back, and where it stops making sense. |
-| `stone-quote/` | Take a photo of a wall, tap its corners, and see it in stone at true scale, in the photo's own light. It counts panels from a real cut plan and makes the quote. |
+| `stone-quote/` | Take a photo of a wall, tap its corners, and see it in stone at true scale, in the photo's own light. Lists and draws every part, plans every cut, shows what goes to waste and what it costs, compares textures on the same wall, and makes the quote PDF and a cart file. Products come from `products.js` (made-up samples here; swap in your own). |
 
 ## Credits
 
