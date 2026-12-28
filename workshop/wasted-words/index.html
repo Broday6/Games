@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wasted words</title>
+<meta name="claude:search" content="Finds the words that waste ad money. Drop in a Google Ads or Microsoft Ads search terms report and it adds up spend by word, draws a map where each word is sized by what it cost, and marks the ones that never sold. Build a negative keyword list that shows what it would have saved and blocks no orders, and find searches worth their own keyword. An n-gram analysis tool with a treemap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#0e1a2b,#eaf0f7);--mute:light-dark(#566476,#9fb0c3);--line:light-dark(#d3dbe4,#2a3542);--soft:light-dark(#eef3f8,#18202a);--waste:#d1055f;--dear:#ffab3d;--good:#164a86;--early:light-dark(#ccd6e1,#394656);--earlyink:light-dark(#0e1a2b,#eaf0f7);--link:light-dark(#0a56b8,#8dc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.04;font-weight:800;font-stretch:80%}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.01em;text-wrap:balance}h2{font-size:30px}h3{font-size:20px;font-stretch:88%}
+p{margin:0}.m{color:var(--mute)}
+.w{max-width:1320px;margin:0 auto;padding:0 max(2.4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 15px;border:1px solid var(--ink);background:none;font-weight:650;border-radius:2px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{border:1px solid var(--mute);background:var(--bg);min-height:44px;padding:8px 10px;border-radius:2px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--waste);flex:none;margin:0}
+:focus-visible{outline:3px solid #2f87ff;outline-offset:2px}
+header .top{padding:26px 0 16px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px 40px;align-items:end}
+#sub{font-size:18px;max-width:62ch;margin-top:10px}
+.drop{border:2px dashed var(--mute);padding:12px 14px;cursor:pointer;display:block;font-size:15px}
+.drop.over{border-color:var(--waste)}.drop b{display:block;font-size:17px;overflow-wrap:anywhere}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid #2f87ff}
+.bar{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.seg{display:flex}.seg button{border-right-width:0;border-radius:0}.seg button:last-child{border-right-width:1px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar select{width:auto;max-width:260px}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:15px;margin-left:auto}.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:stretch}
+#map{position:relative;height:clamp(420px,62vh,640px);background:var(--soft)}
+#map button{position:absolute;border:0;border-radius:0;padding:0;min-height:0;overflow:hidden;line-height:.95;white-space:normal;font-weight:800;font-stretch:78%;text-align:center;box-shadow:inset 0 0 0 1px var(--bg)}
+#map button span{display:block;font-weight:500;font-stretch:100%;font-size:14px;line-height:1.3;margin-top:4px}
+#map .waste{background:var(--waste);color:#fff}#map .dear{background:var(--dear);color:#201300}#map .good{background:var(--good);color:#fff}#map .early{background:var(--early);color:var(--earlyink)}
+#map button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--ink),inset 0 0 0 6px var(--bg)}
+#map .in::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 7px,#0005 7px 9px)}
+#side{background:var(--soft);padding:18px;display:flex;flex-direction:column;gap:12px;height:clamp(420px,62vh,640px)}
+#side h2{overflow-wrap:anywhere}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.four b{display:block;font-size:22px;font-weight:750;font-stretch:85%;font-variant-numeric:tabular-nums}.four span{font-size:14px;color:var(--mute)}
+.list{overflow:auto;flex:1;border-top:1px solid var(--line);min-height:90px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--mute);text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.r{text-align:right;white-space:nowrap}
+section{padding:36px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 48px}
+.save{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 12px}.save b{font-size:56px;line-height:.9;font-weight:850;font-stretch:76%;color:light-dark(#b9004f,#ff6ea6);font-variant-numeric:tabular-nums}
+.neg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.neg b{overflow-wrap:anywhere}.neg small{display:block;font-size:14px;color:var(--mute);font-weight:400}
+.neg button{padding:0 10px;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.set{background:var(--soft);margin-top:40px;padding:26px 0 40px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 32px;margin-top:14px}.grid label{font-size:15px;display:block}.grid small{display:block;color:var(--mute);font-size:14px;margin-top:3px}label.c{display:flex!important;gap:10px;align-items:center;min-height:44px}
+#checks{margin:12px 0 0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;z-index:5;max-width:90vw}
+dialog{border:0;padding:20px;width:min(680px,92vw);background:var(--bg);color:var(--ink)}dialog textarea{height:44vh;margin:10px 0;font:14px/1.4 ui-monospace,Consolas,monospace}dialog::backdrop{background:#000a}
+@media(max-width:980px){.stage,.top,.two{grid-template-columns:minmax(0,1fr)}#side{height:auto}.list{max-height:320px}.key{margin-left:0}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}#map{height:440px}.h{display:none}.seg button{padding:0 11px}}
+</style>
+</head>
+<body>
+<header class="w"><div class="top"><div><h1 id="head">Adding up the words…</h1><p id="sub"></p></div>
+<div><label class="drop" id="drop"><b id="fn">Drop a search terms report</b><span id="fi" class="m"></span><input type="file" id="file" accept=".csv,.tsv,.txt"></label></div></div></header>
+<main class="w">
+  <div class="bar"><div class="seg" id="ng" role="group" aria-label="Words per phrase"><button data-n="1">1 word</button><button data-n="2">2 words</button><button data-n="3">3 words</button></div>
+    <select id="camp" aria-label="Campaign"></select>
+    <div class="key"><span><i style="background:var(--waste)"></i>Never sold</span><span><i style="background:var(--dear)"></i>Sells, costs too much</span><span><i style="background:var(--good)"></i>Sells well</span><span><i style="background:var(--early)"></i>Too early to say</span></div></div>
+  <div class="stage"><div id="map" aria-label="Words sized by spend"></div><aside id="side"></aside></div>
+  <p class="m" style="font-size:15px;margin-top:8px">Bigger means more spent on searches with that word. One search counts for each of its words, so tiles overlap.</p>
+  <section class="two">
+    <div><h2>Your negative list</h2><div id="basket"></div></div>
+    <div><h2>Searches worth their own keyword</h2><div id="harv"></div></div>
+  </section>
+</main>
+<div class="set"><div class="w"><h2>Settings and checks</h2><ul id="checks"></ul>
+<div class="grid">
+  <label>Never block these words<input type="text" id="prot"><small>Your brands and anything you always want. Split by commas.</small></label>
+  <label>Negatives you already have<textarea id="have" rows="2"></textarea><small>One per line. I won’t suggest these again.</small></label>
+  <label>Spend cap, as % of sales<input type="number" id="cap" step="0.5" min="0.5"><small>Above this a word that sells turns orange.</small></label>
+  <label>How sure before calling it waste (%)<input type="number" id="sure" min="50" max="99.9" step="1"><small>90 means there’s at most a 1 in 10 chance it was only bad luck.</small></label>
+  <label>Ignore words under this spend ($)<input type="number" id="min" min="0" step="5"></label>
+  <label class="c"><input type="checkbox" id="stem"> Count singular and plural together</label>
+  <label class="c"><input type="checkbox" id="single"> Suggest one-word negatives too. They block a lot, so I leave them to you.</label>
+</div></div></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h3 id="dt"></h3><textarea id="dx" readonly></textarea><button id="dc" class="main">Copy</button> <button id="dz">Close</button></dialog>
+
+<script id="core">
+const Core=(()=>{
+  function rows(text){
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    const lines=text.split(/\r?\n/,30),hd=lines.find(l=>/search (term|query)/i.test(l)&&/(cost|spend|clicks)/i.test(l))||lines[0]||'';
+    const d=['\t',',',';'].sort((a,b)=>hd.split(b).length-hd.split(a).length)[0];
+    const out=[];let row=[],cur='',q=false;
+    for(let i=0;i<text.length;i++){const c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c;continue}
+      if(c==='"'&&cur===''){q=true;continue}
+      if(c===d){row.push(cur);cur='';continue}
+      if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);out.push(row);row=[];cur='';continue}
+      cur+=c}
+    if(cur!==''||row.length){row.push(cur);out.push(row)}
+    return out}
+  const n=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(x)?x:0};
+  const COL={term:/^search (term|query)$/i,match:/^(search term )?match type$/i,status:/^added\s*\/\s*excluded$/i,camp:/^campaign( name)?$/i,group:/^ad group( name)?$/i,clicks:/^clicks$/i,impr:/^impr(\.|essions)?$/i,cost:/^(cost|spend)( \(.*\))?$/i,conv:/^(conversions|conv\.|purchases|orders)$/i,value:/^(conv(\.|ersion)? value|total conv(\.|ersion)? value|revenue|sales)( \(.*\))?$/i};
+  function read(text){
+    const R=rows(text),h=R.findIndex(r=>r.some(c=>COL.term.test(c.trim()))&&r.some(c=>COL.cost.test(c.trim())));
+    if(h<0)return{error:'I need a “Search term” column and a “Cost” column. This file doesn’t have both.'};
+    const head=R[h].map(c=>c.trim()),ix={};for(const k in COL)ix[k]=head.findIndex(c=>COL[k].test(c));
+    const g=(r,k)=>ix[k]<0?'':(r[ix[k]]??'').trim(),out=[];
+    for(const r of R.slice(h+1)){const t=g(r,'term');if(!t||/^total\b/i.test(t)||/^total\b/i.test((r[0]||'').trim())||t==='--')continue;
+      out.push({term:t.toLowerCase(),camp:g(r,'camp')||'All campaigns',group:g(r,'group'),status:g(r,'status'),clicks:n(g(r,'clicks')),impr:n(g(r,'impr')),cost:n(g(r,'cost')),conv:n(g(r,'conv')),value:n(g(r,'value'))})}
+    return{rows:out,has:{value:ix.value>=0,conv:ix.conv>=0,clicks:ix.clicks>=0,status:ix.status>=0},period:R.slice(0,h).map(r=>r.join(',').trim()).find(x=>/\d{4}/.test(x))||''}}
+  const toks=s=>s.toLowerCase().replace(/[\[\]"“”+]/g,' ').replace(/[^\p{L}\p{N}'’./&\-\s]/gu,' ').split(/\s+/).map(w=>w.replace(/^[.\-\/&'’]+|[.\-\/&'’]+$/g,'')).filter(Boolean);
+  const STOP=new Set('a an the of for to in on and or with at by from is are my your me i it do does can what'.split(' '));
+  const stem=w=>/^(shel|hal|lea|loa|wol|cal)ves$/.test(w)?w.slice(0,-3)+'f':w.length>3&&/s$/.test(w)&&!/(ss|us|is)$/.test(w)?(/(ch|sh|x|ss|z)es$/.test(w)?w.slice(0,-2):/ies$/.test(w)&&w.length>4?w.slice(0,-3)+'y':w.slice(0,-1)):w;
+  const has=(T,P)=>{if(!P.length)return false;for(let i=0;i+P.length<=T.length;i++){let k=0;while(k<P.length&&T[i+k]===P[k])k++;if(k===P.length)return true}return false};
+  const list=s=>String(s||'').split(/[\n,]/).map(x=>x.trim()).filter(Boolean);
+  const neg=s=>{const e=/^\[.*\]$/.test(s.trim());return{exact:e,t:toks(s)}};
+  const hits=(T,x)=>x.exact?T.length===x.t.length&&has(T,x.t):has(T,x.t);
+
+  function analyse(data,o){
+    const out={odd:[],excluded:0,excludedCost:0,blocked:0},have=String(o.have||'').split('\n').map(s=>s.trim()).filter(Boolean).map(neg),prot=list(o.prot).map(toks);
+    const use=[];
+    for(const r of data){if(o.camp&&r.camp!==o.camp)continue;
+      if(r.conv>r.clicks&&r.conv>=2){out.odd.push(r);continue}
+      if(/exclud/i.test(r.status)){out.excluded++;out.excludedCost+=r.cost;if(!/added/i.test(r.status))continue}
+      const T=toks(r.term);if(have.some(x=>hits(T,x))){out.blocked++;continue}
+      use.push({...r,T})}
+    const tot={clicks:0,cost:0,conv:0,value:0};for(const r of use)for(const k in tot)tot[k]+=r[k];
+    const cvr=tot.clicks?Math.min(.99,tot.conv/tot.clicks):0;
+    const share=(c,v)=>v>0?c/v*100:c>0?Infinity:0;
+    const G=new Map();
+    use.forEach((r,ri)=>{const seen=new Set();for(let i=0;i+o.n<=r.T.length;i++){const s=r.T.slice(i,i+o.n);
+      if(o.n===1?STOP.has(s[0]):STOP.has(s[0])&&STOP.has(s[o.n-1])||s.every(w=>STOP.has(w)))continue;
+      const raw=s.join(' '),k=o.stem?s.map(stem).join(' '):raw;
+      let g=G.get(k);if(!g)G.set(k,g={key:k,forms:new Map(),clicks:0,cost:0,conv:0,value:0,rows:[]});
+      g.forms.set(raw,(g.forms.get(raw)||0)+r.cost+.001);
+      if(seen.has(k))continue;seen.add(k);g.clicks+=r.clicks;g.cost+=r.cost;g.conv+=r.conv;g.value+=r.value;g.rows.push(ri)}});
+    const need=1-Math.min(99.9,Math.max(50,o.sure))/100,grams=[];
+    for(const g of G.values()){if(g.cost<o.min||g.cost<=0)continue;
+      g.forms=[...g.forms].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);g.name=g.forms[0];g.expect=cvr*g.clicks;g.luck=Math.pow(1-cvr,g.clicks);
+      g.share=share(g.cost,g.value);g.prot=prot.some(p=>g.forms.some(f=>has(toks(f),p)||has(p,toks(f))));
+      const cpaBad=!(tot.value>0)&&tot.conv>0&&g.conv>0&&g.cost/g.conv>2*tot.cost/tot.conv;
+      g.kind=g.conv<=0?(cvr>0&&g.luck<=need?'waste':'early'):(tot.value>0?g.share>o.cap:cpaBad)?'dear':'good';
+      grams.push(g)}
+    grams.sort((a,b)=>b.cost-a.cost);
+    const never=use.filter(r=>r.conv<=0).reduce((s,r)=>s+r.cost,0);
+    return Object.assign(out,{use,tot,cvr,grams,share:share(tot.cost,tot.value),never,prot})}
+
+  // what a negative list would have done to this report
+  function effect(use,negs){
+    const P=negs.map(neg),each=P.map(()=>({cost:0,clicks:0,conv:0,terms:0,camps:new Map()}));let cost=0,conv=0,terms=0;
+    for(const r of use){let any=false;P.forEach((x,i)=>{if(hits(r.T,x)){any=true;const e=each[i];e.cost+=r.cost;e.clicks+=r.clicks;e.conv+=r.conv;e.terms++;e.camps.set(r.camp,(e.camps.get(r.camp)||0)+r.cost)}});if(any){cost+=r.cost;conv+=r.conv;terms++}}
+    return{cost,conv,terms,each}}
+  // smallest useful list: biggest uncovered waste first, never touching a search that sold
+  function suggest(data,o,max=12){
+    const all=[];for(const k of o.single?[1,2,3]:[2,3])all.push(...analyse(data,{...o,n:k}).grams.filter(g=>g.kind==='waste'&&!g.prot).map(g=>({...g,n:k})));
+    const base=analyse(data,{...o,n:1}),left=new Set(base.use.map((_,i)=>i)),picks=[];
+    const cost=g=>g.rows.reduce((s,i)=>s+(left.has(i)?base.use[i].cost:0),0);
+    while(picks.length<max){let best=null,bc=0;for(const g of all){const c=cost(g)*(g.n===2?1.1:1);if(c>bc){bc=c;best=g}}
+      if(!best||cost(best)<Math.max(o.min,base.tot.cost*.002))break;
+      picks.push(...best.forms.filter(f=>!picks.includes(f)));best.rows.forEach(i=>left.delete(i))}
+    // belt and braces: drop anything that would have blocked an order
+    const e=effect(base.use,picks);return picks.filter((_,i)=>e.each[i].conv<=0)}
+  function harvest(use,o,tot){
+    const m=new Map();for(const r of use){if(/added/i.test(r.status))continue;const k=r.term;const x=m.get(k)||{term:k,clicks:0,cost:0,conv:0,value:0,where:r.camp};x.clicks+=r.clicks;x.cost+=r.cost;x.conv+=r.conv;x.value+=r.value;m.set(k,x)}
+    return[...m.values()].filter(x=>x.conv>=2&&(!(tot.value>0)||x.cost/x.value*100<=o.cap)).sort((a,b)=>b.conv-a.conv||b.value-a.value)}
+  return{read,toks,stem,has,analyse,effect,suggest,harvest,neg,hits}
+})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $$=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<100?2:0,minimumFractionDigits:Math.abs(v)<100&&v%1?2:0}),nf=(v,d=0)=>v.toLocaleString('en-US',{maximumFractionDigits:d}),pl=(n,a,b)=>nf(n,1)+' '+(n===1?a:b||a+'s'),pc=v=>v===Infinity?'no sales':nf(v,1)+'%';
+const D={prot:'',have:'',cap:7.5,sure:90,min:20,stem:true,single:false},S={n:1,camp:'',sel:null,neg:[],data:null,has:{value:true},file:'',period:'',sample:true,...D};
+let A=null,dl=null;
+const KEEP=['prot','have','cap','sure','min','stem','single'];
+function load(){try{Object.assign(S,JSON.parse(localStorage.getItem('wasted-words')||'{}'))}catch{}}
+const keep=()=>{if(S.sample)return;try{localStorage.setItem('wasted-words',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch{}};
+
+// ---- sample: a made-up garden shop ----
+function sample(){
+  let s=20261;const R=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+  const base=[['raised garden bed',1.45,.034],['planter box',1.2,.03],['elevated planter',1.32,.036],['garden bed kit',1.6,.042],['patio planter',1.05,.027],['trough planter',1.1,.03]],
+  good=[['cedar',1.4],['metal',1.2],['4x8',1.5],['large',1.1],['tall',1.2],['with legs',1.5],['outdoor',.9],['modular',1.2],['white',1],['12 inch deep',1.4],['',1],['for vegetables',1.1],['buy',1.9],['greenhollow',3.2]],
+  bad=[['diy',0],['plans',0],['how to build',0],['free',0],['used',0],['ideas',.03],['cheap',.28],['near me',.12],['pdf',0],['liner',.1],['rental',0],['pallet',0]],out=[];
+  const camps=['Search | Raised beds','Search | Planters','Shopping | Garden'];
+  const mk=(b,m,i,j)=>{const t=/^(with|for|plans|ideas|near|pdf|liner|rental)/.test(m[0])?b[0]+' '+m[0]:(m[0]+' '+b[0]).trim();const camp=j%3===2?camps[2]:/bed/.test(b[0])?camps[0]:camps[1];
+    const clicks=Math.round((8+R()*70)*(m[0]===''?3.2:m[1]===0?.9:1)),cost=clicks*b[1]*(.75+R()*.5);let conv=0;const p=b[2]*m[1];for(let k=0;k<clicks;k++)if(R()<p)conv++;
+    out.push({term:t,camp,group:b[0],status:m[0]===''?'Added':m[0]==='rental'&&i===0?'Excluded':'None',clicks,impr:Math.round(clicks*(14+R()*20)),cost:+cost.toFixed(2),conv,value:+(conv*(430+R()*260)).toFixed(2)})};
+  base.forEach((b,i)=>{good.forEach((m,j)=>mk(b,m,i,j));bad.forEach((m,j)=>mk(b,m,i,j+1));const ps=b[0].replace(/x$/,'xe')+'s';mk([ps,b[1],b[2]],['',1],i,1);mk([ps,b[1],0],['diy',0],i,0)});
+  [['best soil for raised garden bed',61],['what to plant in a raised garden bed',48],['raised garden bed soil calculator',37]].forEach(([t,c])=>out.push({term:t,camp:camps[0],group:'raised garden bed',status:'None',clicks:c,impr:c*22,cost:+(c*1.18).toFixed(2),conv:0,value:0}));
+  out.push({term:'greenhollow phone number',camp:camps[0],group:'brand',status:'None',clicks:3,impr:20,cost:2.1,conv:41,value:0});
+  return out}
+function useSample(){for(const k of KEEP)S[k]=D[k];Object.assign(S,{data:sample(),has:{value:true,conv:true,clicks:true,status:true},file:'',period:'',sample:true,camp:'',sel:null,prot:'greenhollow',neg:[],n:1});S.neg=Core.suggest(S.data,S,5);fields();draw()}
+
+const wasteSum=()=>{const g=A.grams.filter(x=>x.kind==='waste'),s=new Set;g.forEach(x=>x.rows.forEach(i=>s.add(i)));return[...s].reduce((t,i)=>t+A.use[i].cost,0)};
+function draw(){
+  A=Core.analyse(S.data,S);if(!A.grams.some(g=>g.key===S.sel))S.sel=(A.grams.find(g=>g.kind==='waste'&&!g.prot)||A.grams[0]||{}).key??null;
+  const w=wasteSum(),big=A.grams.find(g=>g.kind==='waste');
+  $('head').textContent=!A.use.length?'No searches to add up':w>0?`${$$(w)} went to words that never sold`:'No word is clearly wasting money';
+  $('sub').textContent=!A.use.length?'Pick another campaign or drop in a report with spend.':(w>0?`That’s ${nf(w/A.tot.cost*100)}% of ${$$(A.tot.cost)}. “${big.name}” alone cost ${$$(big.cost)} over ${pl(big.clicks,'click')} with no orders. `:`I looked at ${pl(A.use.length,'search','searches')} and ${$$(A.tot.cost)} of spend. `)+(S.has.value&&A.tot.value>0?`Overall, ads cost ${pc(A.share)} of the sales they brought in.`:'');
+  $('fn').textContent=S.sample?'Drop a search terms report':S.file;
+  $('fi').innerHTML=S.sample?'Google or Microsoft Ads, as CSV. This is a made-up garden shop until you do. Your file stays in this browser.':`${pl(S.data.length,'search','searches')}${S.period?', '+esc(S.period):''}. Drop another to replace it.`;
+  const cs=[...new Set(S.data.map(r=>r.camp))].sort();$('camp').innerHTML=`<option value="">All campaigns</option>`+cs.map(c=>`<option${c===S.camp?' selected':''}>${esc(c)}</option>`).join('');
+  document.querySelectorAll('#ng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));
+  map();side();basket();harv();checks()}
+
+// squarified treemap
+function squares(v,x,y,w,h){const out=[],T=v.reduce((a,b)=>a+b,0);if(!T)return out;let i=0,k=w*h/T;
+  while(i<v.length){const s=Math.min(w,h);let row=[],sum=0,worst=Infinity;while(i+row.length<v.length){const a=v[i+row.length]*k,ns=sum+a,mx=Math.max(...row,a),mn=Math.min(...row,a),q=Math.max(s*s*mx/(ns*ns),ns*ns/(s*s*mn));if(q>worst)break;row.push(a);sum=ns;worst=q}
+    const t=sum/s;let p=0;for(const a of row){const l=a/t;out.push(w>=h?[x,y+p,t,l]:[x+p,y,l,t]);p+=l}if(w>=h){x+=t;w-=t}else{y+=t;h-=t}i+=row.length}return out}
+function fit(name,w,h){const ws=name.split(' '),L=Math.max(...ws.map(x=>x.length));for(let f=72;f>=12;f-=2){if(L*f*.48>w-10)continue;let lines=1,c=0;for(const x of ws){if(c&&(c+1+x.length)*f*.48>w-10){lines++;c=x.length}else c+=(c?1:0)+x.length}if(lines*f*.95<=h-(h>58?26:6))return f}return 0}
+function map(){
+  const el=$('map'),W=el.clientWidth,H=el.clientHeight,g=A.grams.slice(0,W<500?22:44),r=squares(g.map(x=>x.cost),0,0,W,H),N=S.neg.map(Core.neg);
+  el.innerHTML=g.map((x,i)=>{const[a,b,w,h]=r[i],f=fit(x.name,w,h),inn=x.forms.every(q=>N.some(n=>Core.hits(Core.toks(q),n)));
+    return`<button class="${x.kind}${inn?' in':''}" data-k="${esc(x.key)}" aria-pressed="${x.key===S.sel}" title="${esc(x.name)}: ${$$(x.cost)}, ${pl(x.conv,'order')}" style="left:${a}px;top:${b}px;width:${w}px;height:${h}px;font-size:${f||12}px">${f?esc(x.name)+(h>f*1.6+24&&w>62?`<span>${$$(x.cost)}</span>`:''):w>40&&h>18?esc(x.name.slice(0,Math.floor((w-12)/6.2)))+'…':`<span style="position:absolute;clip-path:inset(50%);width:1px;height:1px">${esc(x.name)}</span>`}</button>`}).join('')||'<p style="padding:20px">Nothing over your minimum spend here.</p>'}
+function side(){
+  const g=A.grams.find(x=>x.key===S.sel);if(!g){$('side').innerHTML='<p>Pick a word on the map.</p>';return}
+  const inn=g.forms.filter(f=>S.neg.includes(f)).length===g.forms.length,say={waste:`At your average rate, ${pl(g.clicks,'click')} should have brought about ${pl(+g.expect.toFixed(1),'order')}. It brought none.`,early:`No orders yet, but only ${pl(g.clicks,'click')}. That could still be luck, so give it time.`,dear:S.has.value&&A.tot.value>0?`It sells, but ads take ${pc(g.share)} of those sales against your ${nf(S.cap,1)}% cap. Look at the page and the bid. Blocking it would lose orders.`:'It sells, but each order costs over twice your average. Look at the page and the bid.',good:'It sells within your cap. Leave it alone.'}[g.kind];
+  const rows=g.rows.map(i=>A.use[i]).sort((a,b)=>b.cost-a.cost);
+  $('side').innerHTML=`<div><h2>${esc(g.name)}</h2>${g.forms.length>1?`<p class="m" style="font-size:15px">Also ${g.forms.slice(1,4).map(esc).join(', ')}</p>`:''}</div>
+  <div class="four"><div><b>${$$(g.cost)}</b><span>spent</span></div><div><b>${nf(g.clicks)}</b><span>clicks</span></div><div><b>${nf(g.conv,1)}</b><span>orders</span></div><div><b>${g.conv?(A.tot.value>0?pc(g.share):$$(g.cost/g.conv)):'–'}</b><span>${A.tot.value>0?'of sales':'per order'}</span></div></div>
+  <p>${say}</p>
+  ${g.prot?'<p><b>On your never-block list.</b></p>':g.kind==='waste'||g.kind==='early'?`<div><button class="main" id="add" ${inn?'disabled':''}>${inn?'On your list':'Add to negatives'}</button>${S.n===1&&!inn?`<p class="m" style="font-size:15px;margin-top:6px">One word blocks a lot. Read the ${pl(rows.length,'search','searches')} below first.</p>`:''}</div>`:''}
+  <div class="list"><table><thead><tr><th>Search</th><th class="r">Spent</th><th class="r">Orders</th></tr></thead><tbody>${rows.slice(0,200).map(r=>`<tr><td>${esc(r.term)}</td><td class="r">${$$(r.cost)}</td><td class="r">${nf(r.conv,1)}</td></tr>`).join('')}</tbody></table></div>`}
+function basket(){
+  const e=Core.effect(A.use,S.neg);
+  $('basket').innerHTML=`<div class="save"><b>${$$(e.cost)}</b><p>would have been saved in this report,<br>and ${e.conv>0?`<strong>${pl(e.conv,'order')} blocked</strong>. Take those out.`:'no orders blocked.'}</p></div>`
+  +(S.neg.length?S.neg.map((x,i)=>`<div class="neg"><b>${esc(Core.neg(x).exact?x:'“'+x+'”')}<small>${pl(e.each[i].terms,'search','searches')}${e.each[i].camps.size?' in '+esc([...e.each[i].camps.keys()].slice(0,2).join(', '))+(e.each[i].camps.size>2?' and more':''):''}${e.each[i].conv>0?`. Blocks ${pl(e.each[i].conv,'order')}`:''}</small></b><span>${$$(e.each[i].cost)}</span><button data-rm="${i}" aria-label="Remove ${esc(x)}">Remove</button></div>`).join(''):'<p class="m">Empty. Click a pink word, or let me suggest a list.</p>')
+  +`<div class="acts"><button id="sug">Suggest a list</button><button id="cp" class="main" ${S.neg.length?'':'disabled'}>Copy list</button><button id="sv" ${S.neg.length?'':'disabled'}>Save review file</button>${S.neg.length?'<button id="clr">Clear</button>':''}</div><p class="m" style="font-size:15px">Copies as phrase match, one per line, ready to paste into a campaign’s negative keywords. Negatives don’t cover plurals, so both forms are listed.</p>`}
+function harv(){
+  const h=Core.harvest(A.use,S,A.tot),v=A.tot.value>0;
+  $('harv').innerHTML=h.length?`<p style="margin:10px 0 12px">${pl(h.length,'search','searches')} sold at least twice${v?' inside your cap':''} and ${S.has.status?'aren’t keywords yet':'may not be keywords yet'}. Add them as exact match.</p><table><thead><tr><th>Search</th><th class="r">Orders</th><th class="r">Spent</th><th class="r h">${v?'% of sales':'Per order'}</th></tr></thead><tbody>${h.slice(0,12).map(x=>`<tr><td>${esc(x.term)}</td><td class="r">${nf(x.conv,1)}</td><td class="r">${$$(x.cost)}</td><td class="r h">${v?pc(x.cost/x.value*100):$$(x.cost/x.conv)}</td></tr>`).join('')}</tbody></table><div class="acts"><button id="hc">Copy ${h.length>12?'all '+h.length:'list'}</button></div>`:'<p class="m" style="margin-top:10px">Nothing sold twice without already being a keyword.</p>'}
+function checks(){
+  const c=[];if(A.odd.length)c.push(`Left out ${pl(A.odd.length,'row')} with more orders than clicks, such as “${A.odd[0].term}” (${nf(A.odd[0].conv)} orders, ${pl(A.odd[0].clicks,'click')}). That usually means the tracking is counting something else.`);
+  if(A.excluded)c.push(`${pl(A.excluded,'search is','searches are')} already excluded, worth ${$$(A.excludedCost)}. Not counted as waste.`);
+  if(A.blocked)c.push(`${pl(A.blocked,'search is','searches are')} covered by the negatives you pasted.`);
+  if(!S.has.value)c.push('No sales value column, so I compare cost per order instead of spend as a share of sales.');if(!S.has.conv)c.push('No conversions column, so I can’t tell what sold. Export the report again with conversions.');
+  if(A.tot.conv>0&&A.tot.conv<20)c.push(`Only ${pl(A.tot.conv,'order')} in this view. Use a longer date range before acting.`);
+  if(!c.length)c.push('The file looks sound. No odd rows.');$('checks').innerHTML=c.map(x=>`<li>${esc(x)}</li>`).join('')}
+function fields(){$('prot').value=S.prot;$('have').value=S.have;$('cap').value=S.cap;$('sure').value=S.sure;$('min').value=S.min;$('stem').checked=S.stem;$('single').checked=S.single}
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function show(t,x){$('dt').textContent=t;$('dx').value=x;$('dlg').showModal();$('dx').select()}
+async function copy(t,n){try{await navigator.clipboard.writeText(t);toast('Copied '+n)}catch{show('Copy this',t)}}
+async function save(name,text){if(dl){try{await dl.save({filename:name,data:text});toast('Saved '+name)}catch(e){if(e?.code!=='declined')show(name,text)}return}if(window.claude)return show(name+' (copy into a file)',text);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();toast('Saved '+name)}
+window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},phrase=x=>Core.neg(x).exact?x:`"${x}"`;
+
+async function take(f){if(!f)return;if(/\.xlsx?$/i.test(f.name))return toast('Save that workbook as CSV first.');
+  const b=await f.arrayBuffer(),u=new Uint8Array(b);let t;if(u[0]===255&&u[1]===254)t=new TextDecoder('utf-16le').decode(b);else try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1252').decode(b)}
+  const r=Core.read(t);if(r.error)return toast(r.error);if(!r.rows.length)return toast('That report has no searches in it.');
+  for(const k of KEEP)S[k]=D[k];load();Object.assign(S,{data:r.rows,has:r.has,file:f.name,period:r.period,sample:false,camp:'',sel:null,neg:[],n:1});fields();draw()}
+$('file').addEventListener('change',e=>{take(e.target.files[0]);e.target.value=''});
+const dr=$('drop');for(const v of['dragenter','dragover'])addEventListener(v,e=>{e.preventDefault();dr.classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)dr.classList.remove('over')});addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('over');take(e.dataTransfer.files[0])});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.k!==undefined){S.sel=d.k;document.querySelectorAll('#map button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.sel));side();if(innerWidth<980)$('side').scrollIntoView({block:'nearest',behavior:'smooth'})}
+  else if(d.n){S.n=+d.n;S.sel=null;draw()}
+  else if(d.rm){S.neg.splice(+d.rm,1);map();side();basket()}
+  else if(b.id==='add'){const g=A.grams.find(x=>x.key===S.sel);S.neg.push(...g.forms.filter(f=>!S.neg.includes(f)));map();side();basket()}
+  else if(b.id==='sug'){const s=Core.suggest(S.data,S);S.neg=[...new Set([...S.neg,...s])];map();side();basket();toast(s.length?`${pl(s.length,'negative')} that would have blocked no orders`:'Nothing I’m sure enough about yet')}
+  else if(b.id==='clr'){S.neg=[];map();side();basket()}
+  else if(b.id==='cp')copy(S.neg.map(phrase).join('\n'),pl(S.neg.length,'negative'));
+  else if(b.id==='hc'){const h=Core.harvest(A.use,S,A.tot);copy(h.map(x=>`[${x.term}]`).join('\n'),pl(h.length,'keyword'))}
+  else if(b.id==='sv'){const x=Core.effect(A.use,S.neg);save('negatives-to-review.csv',['Campaign,Negative keyword,Match type,Spend it would have saved,Orders blocked',...S.neg.flatMap((k,i)=>[...x.each[i].camps].sort((a,c)=>c[1]-a[1]).map(([c,v])=>[c,k.replace(/^\[|\]$/g,''),Core.neg(k).exact?'Exact':'Phrase',v.toFixed(2),x.each[i].conv].map(q).join(',')))].join('\r\n')+'\r\n')}});
+$('camp').addEventListener('change',e=>{S.camp=e.target.value;S.sel=null;draw()});
+for(const k of['prot','have'])$(k).addEventListener('change',e=>{S[k]=e.target.value;keep();draw()});
+for(const[k,lo,hi]of[['cap',.1,1000],['sure',50,99.9],['min',0,1e9]])$(k).addEventListener('change',e=>{const v=parseFloat(e.target.value);S[k]=v>=lo&&v<=hi?v:D[k];e.target.value=S[k];keep();draw()});
+for(const k of['stem','single'])$(k).addEventListener('change',e=>{S[k]=e.target.checked;keep();draw()});
+$('dc').addEventListener('click',async()=>{$('dx').select();try{await navigator.clipboard.writeText($('dx').value);toast('Copied')}catch{toast('Selected. Press Ctrl+C or Cmd+C')}});$('dz').addEventListener('click',()=>$('dlg').close());
+let lw=0;const ro=new ResizeObserver(()=>{if(A&&$('map').clientWidth!==lw){lw=$('map').clientWidth;map()}});ro.observe($('map'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(S.sample)return{neg:S.neg,sample:true};const x=JSON.stringify(S.data);return x.length<2e6?{...S}:{sample:true}});
+const boot=d=>{if(d&&d.data&&!d.sample){Object.assign(S,d);fields();draw()}else useSample()};hot?.ready?hot.ready(boot):boot(hot?.data);
+document.fonts?.ready.then(()=>A&&map());
+}
+</script>
+</body>
+</html>

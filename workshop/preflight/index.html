@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Import preflight</title>
+<meta name="claude:search" content="A pre-import checker for product spreadsheets. Drop the live CSV export and the CSV you are about to import; it compares them cell by cell and gives a stop, look or clear verdict. It catches price changes, wiped cells, lost leading zeros, bad barcodes, fractions turned into dates and mixed size formats, fixes most with one click, and writes a changes-only file, an undo file and a log. Like a CSV diff with guard rails.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171a);--ink:light-dark(#15181b,#eceff1);--mute:light-dark(#59626a,#a3adb5);--line:light-dark(#d5dade,#323940);--soft:light-dark(#f2f4f5,#1d2226);--stop:#c3271b;--warn:#f3b90b;--go:#0b6a57;--note:#3e4750;--link:light-dark(#0b57b0,#8cc0ff);--old:light-dark(#fbe3e0,#43201d);--new:light-dark(#d9f0ea,#143a32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.02;margin:0;font-weight:700}
+h2{font-size:32px;margin-bottom:6px}h3{font-size:22px}
+p{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer;border-radius:3px}
+button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.link{border:0;padding:0 4px;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+input[type=text],input[type=number],input[type=search],select{min-height:44px;border:1px solid var(--mute);background:var(--bg);padding:0 10px;border-radius:3px;width:100%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--go);margin:0;flex:none}
+
+/* verdict band: its colour is the answer */
+#top{color:#fff;background:var(--note);padding:22px 0 26px;transition:background .25s}
+#top[data-v=stop]{background:var(--stop)}#top[data-v=go]{background:var(--go)}#top[data-v=warn]{background:var(--warn);color:#15181b}
+#top .grid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 40px;align-items:end}
+#top .name{font-weight:700;margin-bottom:14px}
+#top h1{font-size:clamp(40px,6.6vw,76px);line-height:.95;text-wrap:balance}
+#say{font-size:18px;margin-top:12px;max-width:54ch}
+.slots{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;background:var(--bg);color:var(--ink);padding:12px 14px;border-radius:3px;border:2px dashed transparent;cursor:pointer}
+.slot.over{border-color:var(--link)}
+.slot b{display:block;font-size:17px;overflow-wrap:anywhere}.slot span{color:var(--mute);font-size:15px}
+.slot em{font-style:normal;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.slot input{position:absolute;opacity:0;width:1px;height:1px}
+.slot:focus-within{outline:3px solid #2f7de1;outline-offset:2px}
+#sample{font-size:15px;margin-top:8px}
+#sample button{border:0;padding:0 2px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.nums div{padding:16px 14px 16px 0}
+.nums b{display:block;font:700 36px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.nums span{color:var(--mute);font-size:15px;line-height:1.25;display:block}
+section{padding:32px 0 6px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}.hd .lead{margin:0}
+.lead{color:var(--mute);max-width:70ch;margin-bottom:12px}
+
+.f{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.tag{font:700 17px/26px "Barlow Condensed",sans-serif;text-align:center;color:#fff;background:var(--note);border-radius:2px}
+.tag.stop{background:var(--stop)}.tag.warn{background:var(--warn);color:#15181b}.tag.done{background:var(--go)}
+.f h3 span{color:var(--mute);font-weight:600}
+.f p{max-width:72ch}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.f .more{grid-column:2/-1;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.o,.n{padding:1px 6px;border-radius:2px;white-space:pre-wrap;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.o{background:var(--old)}.n{background:var(--new)}.blank{color:var(--mute);font-style:italic}
+.scroll{overflow-x:auto}
+
+.two{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px 32px;align-items:start}
+.cols button{display:block;width:100%;border:0;border-radius:0;text-align:left;padding:6px 8px;font-weight:500;min-height:44px}
+.cols button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.cols i{display:block;height:7px;background:var(--ink);margin-top:4px;min-width:2px}
+.cols i.p{background:var(--stop)}
+.cols u{text-decoration:none;float:right;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.bar input{flex:1 1 200px;width:auto}
+.pg{display:flex;gap:10px;align-items:center;padding:12px 0;flex-wrap:wrap}
+
+#out{background:var(--soft);margin-top:36px;padding:32px 0 40px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin-top:12px}
+label.c{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.files{display:grid;gap:10px}
+.files div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.files span{color:var(--mute);font-size:15px;display:block}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'+';font-size:24px;line-height:1;width:20px;text-align:center}details[open]>summary::before{content:'–'}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;padding-bottom:12px}.set label{display:block;font-size:15px}.set small{color:var(--mute);display:block;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:3px;max-width:90vw;z-index:5}
+dialog{border:0;padding:20px;width:min(720px,92vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog textarea{width:100%;height:46vh;font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--soft);color:var(--ink);border:1px solid var(--line);margin:10px 0}
+@media(max-width:820px){#top .grid,.two,.opts,.set{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.f{grid-template-columns:60px minmax(0,1fr)}.acts{grid-column:2;justify-content:flex-start}.cols{display:flex;overflow-x:auto;gap:4px}.cols button{flex:none;width:150px}}
+@media(max-width:600px){#chg thead{display:none}#chg tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 10px;border-bottom:1px solid var(--line);padding:9px 0}#chg td{border:0;padding:0}#chg td:nth-child(-n+2){font-weight:700}#chg td[colspan]{grid-column:1/-1;font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><div class="w grid">
+  <div><p class="name">Import preflight</p><h1 id="verdict">Reading your files…</h1><p id="say"></p></div>
+  <div>
+    <div class="slots">
+      <label class="slot" id="slotA"><span><b id="nameA">Live now</b><span id="infoA">The export of what’s on the site today</span></span><em>Choose</em><input type="file" id="fileA" accept=".csv,.tsv,.txt"></label>
+      <label class="slot" id="slotB"><span><b id="nameB">About to import</b><span id="infoB">The file you’re planning to upload</span></span><em>Choose</em><input type="file" id="fileB" accept=".csv,.tsv,.txt"></label>
+    </div>
+    <p id="sample"></p>
+  </div>
+</div></header>
+<div class="w"><div class="nums" id="nums"></div></div>
+<main class="w">
+  <section><div class="hd"><div><h2 id="fh">What to fix</h2><p class="lead" id="fl"></p></div><button class="main" id="all" hidden></button></div><div id="finds"></div></section>
+  <section id="chg"><h2>Before and after</h2><p class="lead" id="cl"></p>
+    <div class="two"><div class="cols" id="cols"></div>
+      <div><div class="bar"><input type="search" id="q" placeholder="Find an item or value" aria-label="Find an item or value"></div>
+        <table><thead><tr><th>Item</th><th>Column</th><th>Live now</th><th>After import</th></tr></thead><tbody id="rows"></tbody></table>
+        <div class="pg" id="pg"></div></div></div>
+  </section>
+</main>
+<div id="out"><div class="w"><h2>Take the clean file</h2><p class="lead" id="ol"></p>
+  <div class="opts"><div>
+    <label class="c"><input type="checkbox" id="onlyRows" checked> Only the rows that change</label>
+    <label class="c"><input type="checkbox" id="onlyCols" checked> Only the ID and the columns that change</label>
+    <details id="setbox"><summary>Settings</summary><div class="set">
+      <label>Match rows by<select id="key"></select></label>
+      <label>Never change these columns<input type="text" id="prot"><small>Words to look for in the header, split by commas</small></label>
+      <label>Quick queue limit (rows)<input type="number" id="lim1" min="1"></label>
+      <label>Largest single file (rows)<input type="number" id="lim2" min="1"></label>
+      <label>Flag a number that moves by this many times<input type="number" id="jump" min="1.1" step="0.1"></label>
+      <label class="c"><input type="checkbox" id="fmt"> Treat 1.50 and 1.5 as the same</label>
+    </div></details></div>
+    <div class="files" id="files"></div></div>
+</div></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h3 id="dt"></h3><textarea id="dx" readonly></textarea><button id="dc" class="main">Copy</button> <button id="dz">Close</button></dialog>
+
+<script id="core">
+const Core=(()=>{
+  // ---------- CSV ----------
+  function sniff(t){const l=t.slice(0,t.search(/\r|\n/)<0?undefined:t.search(/\r|\n/));let best=',',n=-1;for(const d of[',','\t',';','|']){let q=0,c=0;for(const ch of l){if(ch==='"')q^=1;else if(ch===d&&!q)c++}if(c>n){n=c;best=d}}return best}
+  function parse(text){
+    if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+    const d=sniff(text),rows=[];let row=[],cur='',q=false,i=0;const L=text.length;
+    while(i<L){const c=text[i];
+      if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i+=2;continue}q=false;i++;continue}
+        let j=text.indexOf('"',i);if(j<0)j=L;cur+=text.slice(i,j);i=j;continue}
+      if(c==='"'&&cur===''){q=true;i++;continue}
+      if(c===d){row.push(cur);cur='';i++;continue}
+      if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur='';i++;continue}
+      cur+=c;i++}
+    if(cur!==''||row.length){row.push(cur);rows.push(row)}
+    const body=rows.filter(r=>r.length>1||r[0].trim()!=='');
+    const head=(body.shift()||[]).map(h=>h.trim());
+    return{head,rows:body,openQuote:q}
+  }
+  const needQ=/[",\r\n]|^\s|\s$/;
+  const cell=v=>{v=v==null?'':String(v);return needQ.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const toCSV=(head,rows)=>[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
+  // ---------- small tests ----------
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const num=s=>{const t=s.trim().replace(/^\$/,'').replace(/,(?=\d{3}(\D|$))/g,'');return /^-?(\d+(\.\d*)?|\.\d+)$/.test(t)?parseFloat(t):NaN};
+  const lead0=s=>/^0\d/.test(s.trim());
+  const isSci=s=>/^\d(\.\d+)?E\+\d+$/i.test(s.trim());
+  const MON='jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+  const isDateish=s=>new RegExp(`^(\\d{1,2}-(${MON})|(${MON})-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{4})$`,'i').test(s.trim());
+  const isFrac=s=>/^\d{1,2}[\/-]\d{1,2}$/.test(s.trim());
+  const isErr=s=>/^#(REF!|N\/A|VALUE!|NAME\?|DIV\/0!|NUM!|NULL!|SPILL!)$/i.test(s.trim());
+  const isPlace=s=>/^(tbd|tba|n\/?a|null|undefined|nan|xxx+|test|lorem ipsum.*|placeholder)$/i.test(s.trim());
+  function gtinOk(s){const t=s.trim();if(!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(t))return false;let sum=0;const a=[...t].map(Number),c=a.pop();a.reverse().forEach((x,i)=>sum+=x*(i%2?1:3));return(10-sum%10)%10===c}
+  // text that was UTF-8 but got read as Windows-1252
+  const W={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+  const moji=s=>/[ÃÂ][\u0080-\u00BF\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2013-\u203A\u20AC\u2122]|â[\u20AC\u201A\u2020-\u2022\u02C6]|\uFFFD/.test(s);
+  function unmoji(s){return s.replace(/[\u0080-\uFFFF]+/g,run=>{const b=[];for(const ch of run){const c=ch.codePointAt(0);const x=c<256?c:W[c];if(x===undefined)return run;b.push(x)}try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(b))}catch{return run}})}
+  const tidy=s=>s.replace(/\u00A0/g,' ').replace(/[ \t]{2,}/g,' ').trim();
+  const shape=s=>s.replace(/\d+(?:,\d{3})*(?:\.\d+)?(?:[\s-]\d+\/\d+)|\d+\/\d+|\d+(?:,\d{3})*(?:\.\d+)?|\.\d+/g,'#');
+  const loose=s=>s.toLowerCase().replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/(?<!\d)[\s\-_]+|[\s\-_]+(?!\d)/g,'');
+  const isCode=h=>/upc|gtin|\bean\b|barcode/i.test(h);
+
+  const DEF={key:null,prot:'price,cost,msrp,map,margin',lim1:5000,lim2:24000,jump:5,fmt:true};
+  function protTest(list){const w=list.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);return h=>{const t=' '+h.toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ';return w.some(x=>t.includes(' '+x+' ')||t.includes(' '+x+'s '))}}
+
+  function guessKey(A,B){
+    const T=B||A;let best=null,bs=-1;
+    T.head.forEach((h,i)=>{
+      const other=A&&B?A.head.findIndex(x=>norm(x)===norm(h)):i;if(other<0)return;
+      const vals=T.rows.map(r=>(r[i]||'').trim());const full=vals.filter(Boolean);if(!full.length)return;
+      const uniq=new Set(full).size/vals.length;
+      let hit=1;if(A&&B){const s=new Set(A.rows.map(r=>(r[other]||'').trim()));hit=full.filter(v=>s.has(v)).length/full.length}
+      const nm=/^internal ?id$/i.test(h)?.5:/^external ?id$/i.test(h)?.45:/^(sku|item|item ?(name|number|#|no\.?|code)|product ?(code|id)|id|part ?(number|#|no\.?))$/i.test(h)?.35:0;
+      const sc=uniq*2+hit*1.5+nm-(isCode(h)?.3:0)-i*.001;
+      if(sc>bs){bs=sc;best=h}});
+    return best===null&&A&&B?guessKey(null,B):best}
+
+  // ---------- the whole check ----------
+  function check(A,Braw,set,fixes){
+    const S={...DEF,...set},fx=new Set(fixes||[]),F=[],done=[];
+    const isProt=protTest(S.prot);
+    const B={head:Braw.head.slice(),rows:Braw.rows.map(r=>r.slice())};
+    const add=(id,level,title,why,items,fix)=>{if(items.length)F.push({id,level,title,why,items,count:items.length,fix})};
+    const ran=(id,label,n)=>{if(fx.has(id)&&n)done.push({id,label,count:n})};
+    const W=B.head.length;
+    // header and shape of the file
+    const seen={},badHead=[];B.head.forEach((h,i)=>{const n=norm(h);if(!n)badHead.push({key:'Header',col:'Column '+(i+1),after:'(no name)'});else if(seen[n]!==undefined)badHead.push({key:'Header',col:h,after:'appears twice'});seen[n]=i});
+    add('head','stop','Column names are missing or repeated','The importer can’t tell which column to use.',badHead);
+    if(Braw.openQuote)add('quote','stop','A quote mark is never closed','Everything after it was read as one cell. Look for a stray " near the end of the file.',[{key:'File',col:'',after:'unclosed "'}]);
+    const key=S.key&&B.head.includes(S.key)?S.key:guessKey(A,B);
+    const kb=B.head.indexOf(key),ka=A?A.head.findIndex(h=>norm(h)===norm(key||'')):-1;
+    const rag=[];B.rows.forEach((r,i)=>{const extra=r.length>W&&r.slice(W).some(v=>v.trim());if(r.length<W||extra)rag.push({row:i+2,key:(r[kb]||'').trim()||'Row '+(i+2),col:'Row '+(i+2),after:r.length+' cells, expected '+W});while(r.length<W)r.push('')});
+    add('ragged','stop','Some rows have the wrong number of cells','Values may be sitting under the wrong heading. Usually a comma inside a cell that isn’t quoted.',rag);
+    const K=r=>(r[kb]||'').trim();
+    const live=new Map();if(A&&ka>=0)A.rows.forEach(r=>{const k=(r[ka]||'').trim();if(k&&!live.has(k))live.set(k,r)});
+    const mapA=B.head.map(h=>A?A.head.findIndex(x=>norm(x)===norm(h)):-1);
+    const was=(k,c)=>{const r=live.get(k);return r&&mapA[c]>=0?(r[mapA[c]]??''):null};
+    const each=f=>B.rows.forEach((r,i)=>{const k=K(r);for(let c=0;c<W;c++)f(r,c,k,i)});
+
+    // fixes that clean text, in order
+    let n=0;const sp=[];
+    each((r,c,k,i)=>{const v=r[c],t=tidy(v);if(v!==t&&was(k,c)!==v){n++;sp.push({row:i+2,key:k,col:B.head[c],before:was(k,c),after:v});if(fx.has('trim'))r[c]=t}});
+    if(fx.has('trim'))ran('trim','Extra spaces removed',n);
+    else add('trim','note','Extra spaces','Spaces at the start or end, or doubled up. They make two matching values look different to a filter.',sp,'Remove them');
+    n=0;const mj=[];
+    each((r,c,k,i)=>{if(moji(r[c])){const t=unmoji(r[c]);if(fx.has('moji')&&t!==r[c]&&!moji(t)){r[c]=t;n++}else mj.push({row:i+2,key:k,col:B.head[c],before:was(k,c),after:r[c],note:t!==r[c]?'should read: '+t:''})}});
+    ran('moji','Scrambled characters repaired',n);
+    add('moji','stop','Scrambled characters','Things like â€ or Ã© mean the file was saved with the wrong encoding. Shoppers would see them.',mj,'Repair them');
+    // duplicates
+    const by=new Map();B.rows.forEach((r,i)=>{const k=K(r);if(k)(by.get(k)||by.set(k,[]).get(k)).push(i)});
+    const same=[],clash=[],drop=new Set();
+    for(const[k,ix]of by)if(ix.length>1){const a=JSON.stringify(B.rows[ix[0]]);const eq=ix.every(i=>JSON.stringify(B.rows[i])===a);
+      if(eq){ix.slice(1).forEach(i=>{drop.add(i);same.push({row:i+2,key:k,col:key,after:'Same as row '+(ix[0]+2)})})}
+      else{const diff=B.head.filter((h,c)=>new Set(ix.map(i=>B.rows[i][c])).size>1);clash.push({row:ix[0]+2,key:k,col:diff.join(', '),after:'Rows '+ix.map(i=>i+2).join(', ')+' disagree'})}}
+    if(fx.has('dupes'))ran('dupes','Repeated rows removed',same.length);else add('dupes','warn','The same row is in the file twice','Harmless but untidy, and it throws off the row count.',same,'Remove repeats');
+    add('clash','stop','The same item appears twice with different values','Whichever row runs last wins, and you can’t tell which that will be.',clash);
+    const noKey=[];B.rows.forEach((r,i)=>{if(!K(r))noKey.push({row:i+2,key:'Row '+(i+2),col:key||'ID',after:''})});
+    if(fx.has('nokey')){noKey.forEach(x=>drop.add(x.row-2));ran('nokey','Rows with no ID removed',noKey.length)}
+    else add('nokey','stop','Rows with no ID','Without '+(key||'an ID')+' the importer can’t match the row, so it fails or makes a new item.',noKey,'Leave them out');
+    const fresh=[];if(live.size)B.rows.forEach((r,i)=>{const k=K(r);if(k&&!live.has(k))fresh.push({row:i+2,key:k,col:key,after:'Not in the live file'})});
+    if(fx.has('fresh')){fresh.forEach(x=>drop.add(x.row-2));ran('fresh','Unknown items left out',fresh.length)}
+    else add('fresh','warn','Items that aren’t in the live file','These would be created as new items, or fail. Fine if you meant to add them.',fresh,'Leave them out');
+    B.rows=B.rows.filter((r,i)=>!(drop.has(i)&&((fx.has('dupes')&&same.some(s=>s.row===i+2))||(fx.has('nokey')&&!K(r))||(fx.has('fresh')&&live.size&&K(r)&&!live.has(K(r))))));
+
+    // damage compared with the live value
+    const L={sci:[],dates:[],zeros:[],wipe:[],prot:[],jump:[],err:[],place:[],gt:[],dateGuess:[]},cnt={};
+    const back=(id,r,c,o,item)=>{if(fx.has(id)&&o!==null&&o.trim()!==''){r[c]=o;cnt[id]=(cnt[id]||0)+1}else L[id].push(item)};
+    each((r,c,k,i)=>{if(c===kb)return;const v=r[c],o=was(k,c),h=B.head[c],it={row:i+2,key:k,col:h,before:o,after:v};
+      if(isSci(v))return back('sci',r,c,o,it);
+      if(o!==null&&isFrac(o)&&isDateish(v))return back('dates',r,c,o,it);
+      if(o!==null&&lead0(o)&&!lead0(v)&&v.trim()!==''&&o.trim().replace(/^0+/,'')===v.trim())return back('zeros',r,c,o,it);
+      if(isErr(v))return void L.err.push(it);
+      if(o!==null&&v.trim()===''&&o.trim()!=='')return back('wipe',r,c,o,it);
+      if(isPlace(v)&&!(o!==null&&o.trim()===v.trim()))return void L.place.push(it);
+      if(o!==null&&isProt(h)&&!eq(o,v,h)){const a=num(o),b=num(v);if(a&&!isNaN(b))it.note=(b>a?'+':'−')+Math.abs((b-a)/a*100).toFixed(1)+'%';return back('prot',r,c,o,it)}
+      if(isCode(h)&&v.trim()!==''&&!gtinOk(v)){const t=v.trim();it.note=/^\d{11}$/.test(t)&&gtinOk('0'+t)?'missing a leading 0':/^\d+$/.test(t)?(/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(t)?'check digit is wrong':t.length+' digits'):'not a number';if(!(o!==null&&o.trim()===t))L.gt.push(it);return}
+      if(o!==null&&!isCode(h)){const a=num(o),b=num(v);if(a>0&&b>0&&a!==b){const x=Math.max(a/b,b/a);if(x>=S.jump){it.note='×'+(b>a?(b/a):(a/b)).toFixed(x<10?1:0)+(b>a?' bigger':' smaller');L.jump.push(it)}}}
+      if(o===null&&/^\d{1,2}-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/i.test(v.trim()))L.dateGuess.push(it)});
+    function eq(a,b,h){if(a===b)return true;if(!S.fmt)return false;if(a.trim()===b.trim())return true;if(isCode(h)||lead0(a)||lead0(b))return false;const x=num(a),y=num(b);return !isNaN(x)&&x===y}
+    ran('sci','Long numbers restored',cnt.sci);ran('dates','Fractions restored',cnt.dates);ran('zeros','Leading zeros restored',cnt.zeros);ran('wipe','Blank cells kept as they are live',cnt.wipe);ran('prot','Protected columns left alone',cnt.prot);
+    add('prot','stop','Protected columns would change','Prices and costs shouldn’t move by accident. If you meant this, take the word out of the protected list in Settings.',L.prot,'Keep the live values');
+    add('sci','stop','Excel shortened a long number','8.19E+11 has lost digits for good. The live file still has the real number.',L.sci,'Restore from live');
+    add('zeros','stop','A leading zero went missing','Excel drops zeros at the front, so a barcode or code no longer matches.',L.zeros,'Restore from live');
+    add('dates','stop','Excel turned a fraction into a date','3/4 became 4-Mar. The live value is right.',L.dates,'Restore from live');
+    add('dateGuess','warn','A cell looks like a date by accident','Values like 4-Mar are usually a size that Excel converted.',L.dateGuess);
+    add('err','stop','Spreadsheet errors in the cells','A formula broke and its error would be saved as the value.',L.err);
+    add('wipe','stop','Live values would be wiped','The new file is blank where the site has something today.',L.wipe,'Keep the live values');
+    add('gt','warn','Barcodes that don’t check out','A barcode is 8, 12, 13 or 14 digits and its last digit is a checksum. These fail.',L.gt);
+    add('jump','warn','Numbers that jumped','Often a decimal point in the wrong place.',L.jump);
+    add('place','warn','Placeholder text','Words like TBD or N/A would show up on the page.',L.place);
+
+    // same thing written two ways
+    const vr=[],vfix=[];
+    B.head.forEach((h,c)=>{if(c===kb||isCode(h)||isProt(h))return;const m=new Map();B.rows.forEach(r=>{const v=r[c].trim();if(v&&v.length<=60)m.set(v,(m.get(v)||0)+1)});if(m.size<2||m.size>300||m.size>B.rows.length*.6)return;
+      const g=new Map();for(const v of m.keys()){const l=loose(v);(g.get(l)||g.set(l,[]).get(l)).push(v)}
+      for(const vs of g.values())if(vs.length>1){vs.sort((a,b)=>m.get(b)-m.get(a));const w=vs[0];B.rows.forEach((r,i)=>{const v=r[c].trim();if(v!==w&&vs.includes(v))vfix.push([r,c,w,{row:i+2,key:K(r),col:h,before:null,after:v,note:'most rows say '+w}])})}});
+    if(fx.has('vary')){vfix.forEach(([r,c,w])=>r[c]=w);ran('vary','Spellings matched to the most common one',vfix.length)}
+    else{vfix.forEach(x=>vr.push(x[3]));add('vary','warn','One value spelled two ways','Matte Black and matte black become two choices in a filter or drop-down.',vr,'Use the common spelling')}
+    // size written in a different format
+    const sh=[];
+    B.head.forEach((h,c)=>{if(c===kb||isCode(h)||isProt(h))return;const v=B.rows.map((r,i)=>[r[c].trim(),i]).filter(x=>x[0]);if(v.length<8)return;
+      if(v.filter(x=>/\d/.test(x[0])).length<v.length*.6||v.some(x=>x[0].length>48))return;
+      const m=new Map();v.forEach(([x])=>{const s=shape(x);m.set(s,(m.get(s)||0)+1)});if(m.size<2||m.size>12)return;
+      const[top,tn]=[...m].sort((a,b)=>b[1]-a[1])[0];if(tn<v.length*.7)return;const ex=v.find(x=>shape(x[0])===top)[0];
+      v.forEach(([x,i])=>{if(shape(x)!==top&&!isErr(x)&&!isPlace(x)&&!isSci(x)&&!isDateish(x))sh.push({row:i+2,key:K(B.rows[i]),col:h,before:null,after:x,note:'most look like '+ex})})});
+    add('shape','warn','Sizes written in a different format','Most of the column follows one pattern and these don’t.',sh);
+
+    // the diff
+    const changes=[],rowsChanged=new Set(),colCount={};let skipped=0;
+    B.rows.forEach((r,i)=>{const k=K(r);if(!k)return;const isNew=!live.has(k);let any=false;
+      for(let c=0;c<W;c++){if(c===kb)continue;const o=was(k,c),v=r[c];
+        if(A&&!isNew&&o===null)continue;
+        if(isNew?v.trim()!=='':!eq(o,v,B.head[c])){any=true;changes.push({row:i,key:k,col:B.head[c],c,before:isNew?null:o,after:v,isNew});colCount[B.head[c]]=(colCount[B.head[c]]||0)+1}}
+      if(any||isNew)rowsChanged.add(i);else skipped++});
+    const newCols=A?B.head.filter((h,c)=>c!==kb&&mapA[c]<0&&h):[];
+    if(A&&ka<0&&key)add('nokeycol','stop','The two files don’t share an ID column','Pick a column that is in both files under Settings, or load a live export that includes it.',[{key:'File',col:key,after:'not in the live file'}]);
+    if(newCols.length&&A)add('newcols','note','Columns the live file doesn’t have','I can’t compare these, so check them by eye.',newCols.map(h=>({key:'Column',col:h,after:'no live column to compare'})));
+    const ord={stop:0,warn:1,note:2};F.sort((a,b)=>ord[a.level]-ord[b.level]||(b.id==='prot')-(a.id==='prot')||b.count-a.count);
+    const verdict=!B.rows.length?'empty':F.some(f=>f.level==='stop')?'stop':F.some(f=>f.level==='warn')?'warn':A&&!changes.length?'same':'go';
+    return{B,key,kb,changes,rowsChanged,colCount,skipped,findings:F,done,verdict,newCols,isProt,live,mapA,total:B.rows.length,hasLive:!!A,wiped:changes.filter(c=>c.after.trim()===''&&c.before&&c.before.trim()).length,created:[...rowsChanged].filter(i=>!live.has(K(B.rows[i]))).length}
+  }
+  function build(res,opt){
+    const{B,kb,changes,rowsChanged,live,mapA,newCols}=res;
+    // New items go in their own file, so an update file only ever holds columns that really change.
+    const isNew=i=>res.hasLive&&!live.has(B.rows[i][kb].trim())&&B.rows[i][kb].trim()!=='';
+    const used=new Set(changes.filter(c=>!isNew(c.row)).map(c=>c.c));B.head.forEach((h,c)=>{if(newCols.includes(h))used.add(c)});
+    const cols=[kb,...B.head.map((_,c)=>c).filter(c=>c!==kb&&(!opt.onlyCols||used.has(c)))];
+    const pick=B.rows.map((r,i)=>i).filter(i=>!isNew(i)).filter(i=>!opt.onlyRows||rowsChanged.has(i)||(newCols.length&&B.head.some((h,c)=>newCols.includes(h)&&B.rows[i][c].trim())));
+    const head=cols.map(c=>B.head[c]);
+    const rows=pick.map(i=>cols.map(c=>B.rows[i][c]));
+    const newRows=B.rows.filter((r,i)=>isNew(i));
+    const size=Math.max(1,opt.lim2),parts=[];for(let i=0;i<rows.length;i+=size)parts.push(rows.slice(i,i+size));
+    const uc=cols.filter(c=>c===kb||mapA[c]>=0);
+    const undoRows=[...new Set(changes.filter(c=>!c.isNew).map(c=>c.row))].map(i=>{const o=live.get(B.rows[i][kb].trim());return uc.map(c=>c===kb?B.rows[i][kb]:o[mapA[c]]??'')});
+    return{head,rows,parts,newHead:B.head,newRows,undoHead:uc.map(c=>B.head[c]),undoRows}
+  }
+  return{parse,toCSV,check,build,guessKey,gtinOk,unmoji,moji,shape,loose,num,DEF}
+})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),nf=n=>Number(n).toLocaleString('en-US'),pl=(n,a,b)=>nf(n)+' '+(n===1?a:b||a+'s');
+const st={A:null,B:null,nA:'',nB:'',set:{...Core.DEF},fx:[],col:null,q:'',page:0,open:null,sample:true};
+let R=null,dl=null;
+try{Object.assign(st.set,JSON.parse(localStorage.getItem('preflight-set')||'{}'),{key:null})}catch{}
+
+// ---- sample: made-up items with planted mistakes ----
+function sample(){
+  const upc=n=>{const b='0'+String(74512300000+n*37).slice(0,10);let s=0;[...b].reverse().forEach((x,i)=>s+=+x*(i%2?1:3));return b+(10-s%10)%10};
+  const col=['Matte Black','Chalk White','Sage','Oak'],sz=['3/4" x 12"','1" x 12"','1 1/4" x 16"','2" x 16"'],hd=['Internal ID','SKU','Name','Color','Size','Thickness','Weight (lb)','UPC','List Price','Lead Time','Description'];
+  const a=[],b=[];
+  for(let i=0;i<72;i++){const c=col[i%4],s=sz[(i>>2)%4],th=['3/4','1/2','5/8','7/8'][(i>>2)%4],w=(2.4+(i%9)*.35).toFixed(2),r=[String(410200+i*3),'SHLF-'+String(i+1).padStart(3,'0'),'Floating Shelf '+(i+1),c,s,th,w,upc(i),(38+i%12*4.5).toFixed(2),'5-7 business days','Solid shelf with hidden bracket, '+c.toLowerCase()+' finish.'];a.push(r);const n=r.slice();if(i%5)n[9]='3-5 business days';b.push(n)}
+  b[4][8]='21.25';b[17][8]='44.00';b[31][8]='4.30';
+  for(const i of[2,9,23,40])b[i][7]=b[i][7].replace(/^0+/,'');b[50][7]='7.45E+10';
+  for(const i of[0,16])b[i][5]='4-Mar';b[21][5]='2-Jan';
+  b[12][10]='';b[13][10]='';b[44][10]='';
+  b[27][6]=String((+b[27][6]*10).toFixed(1));b[8][3]='matte black';b[36][3]='Matte black';b[14][4]='1 1/4 in x 16 in';b[33][4]='3/4” x 12”';
+  b[19][10]='Solid shelf â€“ hidden bracket, oak finish.';b[52][10]='Solid shelf with CafÃ© style bracket.';b[60][2]='Floating  Shelf 61 ';
+  b.push(b[70].slice());b.push(['419999','SHLF-900','Floating Shelf 900','Sage','2" x 16"','7/8','5.10',upc(900),'92.00','3-5 business days','New extra long shelf.']);
+  return[{head:hd,rows:a},{head:hd.slice(),rows:b}]}
+function loadSample(){[st.A,st.B]=sample();st.nA='shelves-live.csv';st.nB='shelves-update.csv';st.sample=true;st.fx=[];st.set.key=null;st.col=null;st.page=0;st.open=null;run()}
+
+const V={stop:['Don’t import this yet','stop'],warn:['Worth a look first','warn'],go:['Clear to import','go'],same:['Nothing would change','note'],empty:['No rows to import','note']};
+function run(){
+  if(!st.B){R=null;$('top').dataset.v='note';$('verdict').textContent='Drop in the file you’re about to import';$('say').textContent='Add the live export too and I’ll show exactly what changes.';for(const i of['nums','finds','cols','rows','pg','files'])$(i).innerHTML='';for(const i of['fl','cl','ol'])$(i).textContent='';slots();return}
+  R=Core.check(st.A,st.B,st.set,st.fx);
+  const[t,c]=V[R.verdict],stops=R.findings.filter(f=>f.level==='stop'),warns=R.findings.filter(f=>f.level==='warn');
+  $('top').dataset.v=c;$('verdict').textContent=t;
+  const ex=stops[0]||warns[0],e0=ex&&ex.items[0];
+  $('say').textContent=R.verdict==='same'?'Every value in the new file already matches the live one.':R.verdict==='empty'?'The file has a header but nothing under it.':(ex?`${stops.length?pl(stops.length,'problem')+' would break something':pl(warns.length,'thing')+' to check'}. For example, ${e0.key}${e0.col?', '+e0.col:''}: ${e0.before!=null&&e0.before!==''?short(e0.before)+' would become ':''}${e0.after===''?'blank':short(e0.after)}.`:`${pl(R.rowsChanged.size,'row')} will change and nothing looks off.`);
+  slots();
+  $('nums').innerHTML=[[R.rowsChanged.size,'rows would change'],[R.changes.length,'cells would change'],[R.wiped,'cells would go blank'],[R.created,'new items'],[R.skipped,'rows already match']].map(([n,l])=>`<div><b>${nf(n)}</b><span>${l}</span></div>`).join('');
+  finds();cols();rows();out();keys();
+}
+const short=s=>{s=String(s);return '“'+(s.length>40?s.slice(0,38)+'…':s)+'”'};
+function slots(){
+  $('nameA').textContent=st.A?st.nA:'Live now';$('infoA').textContent=st.A?`Live now: ${nf(st.A.rows.length)} rows, ${st.A.head.length} columns`:'The export of what’s on the site today';
+  $('nameB').textContent=st.B?st.nB:'About to import';$('infoB').textContent=st.B?`About to import: ${nf(st.B.rows.length)} rows, ${st.B.head.length} columns`:'The file you’re planning to upload';
+  $('sample').innerHTML=st.sample?'Showing made-up shelves with planted mistakes. Drop your own files on the boxes. They stay in this browser.':'Your files stay in this browser. <button id="rs">Go back to the sample</button>';
+  $('rs')?.addEventListener('click',loadSample)}
+function finds(){
+  const n=R.findings.length;$('fh').textContent=n?'What to fix':'Nothing to fix';
+  $('fl').textContent=n?'Red would break something. Yellow is worth checking. Fixes only change your copy of the file, and you can undo each one.':'All the checks passed on this file.';
+  const auto=R.findings.filter(f=>f.fix&&f.id!=='fresh');$('all').hidden=auto.length<2;$('all').textContent=`Fix all ${auto.length} at once`;$('all').dataset.ids=auto.map(f=>f.id).join();
+  $('finds').innerHTML=R.findings.map(f=>`<div class="f"><span class="tag ${f.level}">${{stop:'Stop',warn:'Check',note:'Note'}[f.level]}</span><div><h3>${esc(f.title)} <span>${nf(f.count)}</span></h3><p>${esc(f.why)}</p></div><div class="acts">${f.fix?`<button class="main" data-fix="${f.id}">${esc(f.fix)}</button>`:''}<button data-open="${f.id}" aria-expanded="${st.open===f.id}">${st.open===f.id?'Hide':'Show'}</button></div>${st.open===f.id?`<div class="more"><table><tbody>${f.items.slice(0,50).map(x=>`<tr><td><b>${esc(x.key)}</b><br>${esc(x.col)}</td><td>${x.before!=null?val(x.before,'o')+' → ':''}${val(x.after,'n')}${x.note?`<br>${esc(x.note)}`:''}</td></tr>`).join('')}</tbody></table>${f.count>50?`<p>First 50 of ${nf(f.count)}. The change log has them all.</p>`:''}</div>`:''}</div>`).join('')
+   +R.done.map(d=>`<div class="f"><span class="tag done">Fixed</span><div><h3>${esc(d.label)} <span>${nf(d.count)}</span></h3></div><div class="acts"><button data-unfix="${d.id}">Undo</button></div></div>`).join('')}
+const val=(v,c)=>v==null?'<span class="blank">not there</span>':v===''?'<span class="blank">blank</span>':`<span class="${c}">${esc(v)}</span>`;
+function cols(){
+  const e=Object.entries(R.colCount).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...e.map(x=>x[1]));if(st.col&&!R.colCount[st.col])st.col=null;
+  $('cl').textContent=!st.A?'Add the live file to see old values. For now every filled cell counts as new.':e.length?'Matched on '+R.key+'. Pick a column to see only its changes.':'';
+  $('cols').innerHTML=`<button data-col="" aria-pressed="${!st.col}"><u>${nf(R.changes.length)}</u>All columns</button>`+e.map(([h,n])=>`<button data-col="${esc(h)}" aria-pressed="${st.col===h}"><u>${nf(n)}</u>${esc(h)}<i class="${R.isProt(h)?'p':''}" style="width:${n/m*100}%"></i></button>`).join('')}
+function view(){const q=st.q.trim().toLowerCase();return R.changes.filter(c=>(!st.col||c.col===st.col)&&(!q||(c.key+' '+c.col+' '+(c.before??'')+' '+c.after).toLowerCase().includes(q)))}
+function rows(){
+  const v=view(),P=50,m=Math.max(0,Math.ceil(v.length/P)-1);st.page=Math.min(st.page,m);
+  $('rows').innerHTML=v.slice(st.page*P,(st.page+1)*P).map(c=>`<tr><td>${esc(c.key)}</td><td>${esc(c.col)}</td><td>${c.isNew?'<span class="blank">new item</span>':val(c.before,'o')}</td><td>${val(c.after,'n')}</td></tr>`).join('')||`<tr><td colspan="4">${R.changes.length?'Nothing matches that search.':'No cells change.'}</td></tr>`;
+  $('pg').innerHTML=v.length>P?`<button data-pg="-1" ${st.page?'':'disabled'}>Previous</button><span>${nf(st.page*P+1)}–${nf(Math.min(v.length,(st.page+1)*P))} of ${nf(v.length)}</span><button data-pg="1" ${st.page<m?'':'disabled'}>Next</button>`:''}
+const opt=()=>({onlyRows:$('onlyRows').checked&&!!st.A,onlyCols:$('onlyCols').checked&&!!st.A,lim2:st.set.lim2});
+const base=()=>(st.nB||'import').replace(/\.[^.]+$/,'');
+function out(){
+  const b=Core.build(R,opt()),n=b.rows.length,s=st.set,stop=R.verdict==='stop';
+  $('ol').textContent=!n?(b.newRows.length?'No updates, only new items.':'There is nothing to import.'):n<=s.lim1?`${pl(n,'row')}, ${pl(b.head.length,'column')}. Under the ${nf(s.lim1)} quick queue limit.`:n<=s.lim2?`${nf(n)} rows. That’s over the ${nf(s.lim1)} quick queue limit, so use a larger queue.`:`${nf(n)} rows is over the ${nf(s.lim2)} limit for one file, so I split it into ${b.parts.length}.`;
+  const F=b.parts.map((p,i)=>({id:'p'+i,t:b.parts.length>1?`Import file ${i+1} of ${b.parts.length}`:'Import file',d:`${pl(p.length,'row')}${stop?'. Still has red problems above':''}`,main:1}));
+  if(b.newRows.length)F.push({id:'new',t:'New items file',d:`${pl(b.newRows.length,'item')} the live file doesn’t have, with every column`});
+  if(b.undoRows.length)F.push({id:'undo',t:'Undo file',d:`The live values for ${pl(b.undoRows.length,'row')}. Import it to put things back${R.created?'. It can’t remove new items':''}`});
+  if(R.changes.length)F.push({id:'log',t:'Change log',d:`All ${nf(R.changes.length)} changes, old and new, for whoever approves it`});
+  F.push({id:'sum',t:'Summary to paste',d:'A few lines for a chat or an approval',copy:1});
+  $('files').innerHTML=F.map(f=>`<div><p><b>${f.t}</b><span>${f.d}</span></p><button data-get="${f.id}" class="${f.main&&!stop?'main':''}" >${f.copy?'Copy':'Save'}</button></div>`).join('')}
+function keys(){const o=$('key'),h=st.B.head.filter(Boolean);o.innerHTML=h.map(x=>`<option${x===R.key?' selected':''}>${esc(x)}</option>`).join('')}
+function summary(){
+  const e=Object.entries(R.colCount).sort((a,b)=>b[1]-a[1]),p=R.changes.filter(c=>R.isProt(c.col)&&!c.isNew).length,x=R.changes.find(c=>!c.isNew);
+  return[`Import check: ${base()}`,`${V[R.verdict][0]}. ${pl(R.rowsChanged.size,'row')} and ${pl(R.changes.length,'cell')} would change.`,`Columns: ${e.map(([h,n])=>`${h} (${nf(n)})`).join(', ')||'none'}.`,p?`Protected columns change in ${pl(p,'cell')}.`:'No price or cost changes.',x?`Example: ${x.key}, ${x.col}: ${x.before||'blank'} to ${x.after||'blank'}.`:'',...R.findings.filter(f=>f.level!=='note').map(f=>`${f.level==='stop'?'Stop':'Check'}: ${f.title} (${nf(f.count)})`),...R.done.map(d=>`Fixed: ${d.label} (${nf(d.count)})`)].filter(Boolean).join('\n')}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function show(title,text){$('dt').textContent=title;$('dx').value=text;$('dlg').showModal();$('dx').select()}
+async function copy(t,title){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{show(title||'Copy this',t)}}
+async function save(name,text){
+  if(dl){try{await dl.save({filename:name,data:text});toast('Saved '+name)}catch(e){if(e?.code!=='declined')show(name,text)}return}
+  if(window.claude)return show(name+' (copy into a file)',text);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Saved '+name)}
+window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+
+async function take(file,w){
+  if(!file)return;if(/\.xlsx?$|\.numbers$/i.test(file.name))return toast('That’s a workbook. Save it as CSV first, since that’s what the importer reads.');
+  const buf=await file.arrayBuffer();let t,enc='';try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf);enc='Read as Windows text, not UTF-8. The saved file will be UTF-8.'}
+  const p=Core.parse(t);if(p.head.length<1||!p.head.some(Boolean))return toast('I couldn’t find a header row in '+file.name);
+  if(st.sample){st.A=st.B=null;st.nA=st.nB=''}
+  st.sample=false;st[w]=p;st['n'+w]=file.name;st.set.key=null;st.fx=[];st.col=null;st.page=0;st.open=null;run();if(enc)toast(enc)}
+for(const w of['A','B']){$('file'+w).addEventListener('change',e=>{take(e.target.files[0],w);e.target.value=''});const s=$('slot'+w);
+  for(const ev of['dragenter','dragover'])s.addEventListener(ev,e=>{e.preventDefault();s.classList.add('over')});
+  for(const ev of['dragleave','drop'])s.addEventListener(ev,()=>s.classList.remove('over'));
+  s.addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files[0],w)})}
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!R&&!b.id)return;const d=b.dataset;
+  if(b.id==='all'){st.fx=[...new Set([...st.fx,...d.ids.split(',')])];st.open=null;run();toast(R.verdict==='stop'?'Fixed what I could. The rest needs you.':'Fixed. What’s left is a judgement call.')}
+  else if(d.fix){st.fx=[...new Set([...st.fx,d.fix])];st.open=null;run()}
+  else if(d.unfix){st.fx=st.fx.filter(x=>x!==d.unfix);run()}
+  else if(d.open){st.open=st.open===d.open?null:d.open;finds()}
+  else if(d.col!==undefined){st.col=d.col||null;st.page=0;cols();rows()}
+  else if(d.pg){st.page+=+d.pg;rows()}
+  else if(d.get){const x=Core.build(R,opt()),g=d.get;
+    if(g==='sum')copy(summary(),'Summary');
+    else if(g==='new')save(base()+'-new-items.csv',Core.toCSV(x.newHead,x.newRows));
+    else if(g==='undo')save(base()+'-undo.csv',Core.toCSV(x.undoHead,x.undoRows));
+    else if(g==='log')save(base()+'-changes.csv',Core.toCSV([R.key,'Column','Live now','After import'],R.changes.map(c=>[c.key,c.col,c.isNew?'(new item)':c.before,c.after])));
+    else{const i=+g.slice(1);save(base()+(x.parts.length>1?'-part'+(i+1):'-clean')+'.csv',Core.toCSV(x.head,x.parts[i]))}}});
+$('q').addEventListener('input',e=>{st.q=e.target.value;st.page=0;if(R)rows()});
+for(const i of['onlyRows','onlyCols'])$(i).addEventListener('change',()=>R&&out());
+const keep=()=>{try{localStorage.setItem('preflight-set',JSON.stringify({...st.set,key:undefined}))}catch{}};
+function fields(){$('prot').value=st.set.prot;$('lim1').value=st.set.lim1;$('lim2').value=st.set.lim2;$('jump').value=st.set.jump;$('fmt').checked=st.set.fmt}
+$('key').addEventListener('change',e=>{st.set.key=e.target.value;run()});
+$('prot').addEventListener('change',e=>{st.set.prot=e.target.value;keep();run()});
+for(const[i,mn]of[['lim1',1],['lim2',1],['jump',1.1]])$(i).addEventListener('change',e=>{const v=parseFloat(e.target.value);st.set[i]=v>=mn?v:Core.DEF[i];fields();keep();run()});
+$('fmt').addEventListener('change',e=>{st.set.fmt=e.target.checked;keep();run()});
+$('dc').addEventListener('click',async()=>{$('dx').select();try{await navigator.clipboard.writeText($('dx').value);toast('Copied')}catch{toast('Selected. Press Ctrl+C or Cmd+C')}});$('dz').addEventListener('click',()=>$('dlg').close());
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{const s={set:st.set,fx:st.fx,sample:st.sample};if(!st.sample){const t=JSON.stringify([st.A,st.B]);if(t.length<2e6)Object.assign(s,{A:st.A,B:st.B,nA:st.nA,nB:st.nB});else s.sample=true}return s});
+function boot(d){fields();if(d&&d.B&&!d.sample){Object.assign(st,d);fields();run()}else{loadSample();if(d?.fx){st.fx=d.fx;run()}}}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

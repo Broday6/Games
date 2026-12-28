@@ -281,3 +281,7 @@ driftwood/
   build.js        bundles everything (models, PeerJS embedded) into dist/driftwood.html
 desktop/          Electron shell: main.js, pack.js (portable zips), electron-builder.yml (installers), icon generator
 ```
+
+## Workshop
+
+[`workshop/`](workshop/) holds six small single-file tools that have nothing to do with DRIFTWOOD: two toys, two CSV checkers and two planners.

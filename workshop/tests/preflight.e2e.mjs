@@ -1,0 +1,20 @@
+import {open, download} from './browser.mjs';
+import {ok, eq, done} from './lib.mjs';
+const p = await open('preflight');
+const t = s => p.textContent(s);
+eq(await t('#verdict'), 'Don’t import this yet', 'opens on the sample with a stop');
+await p.click('#all'); eq(await t('#verdict'), 'Worth a look first', 'fix all clears the reds');
+let f = await download(p, () => p.click('[data-get=p0]')); ok(/clean\.csv$/.test(f.name) && !f.text.includes('List Price') && !/E\+|4-Mar|â€/.test(f.text), 'clean file has no price column and no damage');
+f = await download(p, () => p.click('[data-get=undo]')); ok(f.text.includes('5-7 business days'), 'undo file has the old lead times');
+f = await download(p, () => p.click('[data-get=log]')); ok(f.text.startsWith('Internal ID,Column,Live now,After import'), 'log header');
+await p.click('[data-get=sum]'); ok((await p.evaluate(() => navigator.clipboard.readText())).includes('No price or cost changes.'), 'summary copied');
+await p.click('[data-unfix=prot]'); eq(await t('#verdict'), 'Don’t import this yet', 'undoing the price fix brings the stop back');
+await p.click('[data-open=prot]'); ok((await t('#finds')).includes('%'), 'shows the price move');
+// own files, including a Windows-1252 one and hostile text
+await p.setInputFiles('#fileB', {name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from('SKU,Name\nA1,<img src=x onerror=alert(1)>\nA2,Caf\xe9\n', 'latin1')}); await p.waitForTimeout(200);
+ok((await t('#rows')).includes('Café') && await p.locator('#rows img').count() === 0, 'reads Windows text and never renders markup');
+await p.setInputFiles('#fileA', {name: 'live.csv', mimeType: 'text/csv', buffer: Buffer.from('SKU,Name\nA1,<img src=x onerror=alert(1)>\nA2,Cafe\n')}); await p.waitForTimeout(200);
+eq(await t('#verdict'), 'Clear to import', 'one plain change'); eq(await p.locator('#rows tr').count(), 1, 'one change row');
+await p.fill('#q', 'zzz'); ok((await t('#rows')).includes('Nothing matches'), 'search with no match');
+await p.click('#rs'); eq(await t('#verdict'), 'Don’t import this yet', 'back to the sample');
+await p.finish(); done('preflight in the browser');

@@ -1,0 +1,22 @@
+# Workshop
+
+Six small tools. Each one is a single HTML file with no build step and no account: open `index.html` in a browser.
+Nothing you load or type leaves your computer. All sample data is made up.
+
+| Folder | What it does |
+| --- | --- |
+| `marble-machine/` | Pick a tune, play one, or open a MIDI file. It works out a wall of chimes so a bouncing marble hits every note on the beat. |
+| `daily-three/` | Three new mini golf holes a day, the same for everyone. Par comes from a solver that has already played them. |
+| `preflight/` | Compare a before and after CSV before you import it. It flags the changes that look like mistakes. |
+| `wasted-words/` | Finds the words in a search terms report that cost money and never sell, and drafts the negatives. |
+| `wall-planner/` | Lays out wall moulding around outlets, windows and furniture, then gives a cut list, marks and a job quote. |
+| `offer-check/` | Works out what a mineral or royalty offer is worth, when it pays back, and where it stops making sense. |
+
+## Tests
+
+`tests/<tool>.test.mjs` checks the maths in Node. `tests/<tool>.e2e.mjs` drives the page in a browser and needs Playwright.
+
+```
+node tests/marble-machine.test.mjs
+node tests/marble-machine.e2e.mjs
+```
