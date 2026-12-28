@@ -259,12 +259,41 @@ function makeTile(col,hgt,n,inches,{finish='natural',angle=60,rake=.55,relief=1.
   for(const l of lv)l.w=l.h=l.n;return{iw:inches,ih:inches,ppi,off:[inches*.413,inches*.631],levels:lv,avg:av}}
 /* A wall's worth of product picture becomes the same kind of tile. The picture is already lit, so light and shade only
    deepen or soften what is there. off: how far to step when a second copy hides the repeat (null = never). */
-function makeFlat(d,w,h,{iw,ih,W=1024,H=512,depth=1,gain=1.04,off=null}={}){
+function makeFlat(d,w,h,{iw,ih,W=1024,H=512,depth=1,gain=1.04,off=null,vary=null,blk=null}={}){
   const lv=[],rgb=new Float32Array(W*H*3),fx=w/W,fy=h/H;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=(x+.5)*fx-.5,Y=(y+.5)*fy-.5,x0=Math.floor(X),y0=Math.floor(Y),a=X-x0,b=Y-y0,xa=(x0+w)%w,xb=(x0+1)%w,ya=(y0+h)%h*w,yb=(y0+1)%h*w,o=(y*W+x)*3;for(let c=0;c<3;c++)rgb[o+c]=((LIN[d[(ya+xa)*4+c]]*(1-a)+LIN[d[(ya+xb)*4+c]]*a)*(1-b)+(LIN[d[(yb+xa)*4+c]]*(1-a)+LIN[d[(yb+xb)*4+c]]*a)*b)*gain}
   const L=new Float32Array(W*H);for(let i=0;i<W*H;i++)L[i]=lum(rgb[i*3],rgb[i*3+1],rgb[i*3+2])+.004;const B=blurBox(L,W,H,Math.max(2,Math.round(1.3*W/iw)),Math.max(2,Math.round(1.3*H/ih)));
   const lit=new Float32Array(W*H*4),amb=new Float32Array(W*H*4),kl=.42*depth-.3,ka=.2*depth-.36;for(let i=0;i<W*H;i++){const q=Math.log(clamp(L[i]/B[i],.08,4)),a=Math.exp(q*kl),b=Math.exp(q*ka);for(let c=0;c<3;c++){lit[i*4+c]=rgb[i*3+c]*a;amb[i*4+c]=rgb[i*3+c]*b}lit[i*4+3]=clamp(q*.5,-.6,.4)}
   lv.push({w:W,h:H,lit,amb});let m=W,n=H;while(m>4&&n>4){const p=lv[lv.length-1],q=m>>1,r=n>>1,A=new Float32Array(q*r*4),C=new Float32Array(q*r*4);for(let y=0;y<r;y++)for(let x=0;x<q;x++)for(let c=0;c<4;c++){const o=(y*q+x)*4+c,a0=(y*2*m+x*2)*4+c,b0=a0+m*4;A[o]=(p.lit[a0]+p.lit[a0+4]+p.lit[b0]+p.lit[b0+4])/4;C[o]=(p.amb[a0]+p.amb[a0+4]+p.amb[b0]+p.amb[b0+4])/4}lv.push({w:q,h:r,lit:A,amb:C});m=q;n=r}
-  return{iw,ih,ppi:Math.sqrt(W/iw*H/ih),off,levels:lv}}
+  let bk=null;if(blk){bk=blocks(blk);const A=lv[lv.length-1].amb;let t=0;for(let i=0;i<A.length;i++)if(i%4<3)t+=A[i];bk.mean=t/(A.length/4)}return{iw,ih,ppi:Math.sqrt(W/iw*H/ih),off,levels:lv,vary,blk:bk}}
+/* ---------- no two panels alike ----------
+   Every panel of a finish comes out of the same mould, but the color goes on stone by stone, so it is never the same twice.
+   Each stone in each panel takes the shade of some stone of that same finish. `lab` says which stone a pixel of the panel picture is in, 0 for joints. */
+const SHADES=64;
+function shades(px,lab,n=lab.length,{k=.82,lo=.36,hi=2.8}={}){let N=0;for(let i=0;i<n;i++)if(lab[i]>N)N=lab[i];const S=new Float64Array((N+1)*4);
+  for(let i=0;i<n;i++){const l=lab[i];if(!l||px[i*4+3]<200)continue;S[l*4]+=LIN[px[i*4]];S[l*4+1]+=LIN[px[i*4+1]];S[l*4+2]+=LIN[px[i*4+2]];S[l*4+3]++}
+  const L=[];let tot=0;for(let l=1;l<=N;l++){const a=S[l*4+3];if(a<12)continue;const c=[0,1,2].map(q=>Math.log(S[l*4+q]/a+.003));L.push({l,a,c});tot+=a}
+  const G=new Float32Array((N+1)*SHADES*3).fill(1);if(L.length<3)return{G,N,L};const pick=f=>{let t=f*tot;for(const s of L){t-=s.a;if(t<=0)return s}return L[L.length-1]};
+  let r=11;const rnd=()=>(r=r*48271%2147483647)/2147483647;
+  for(const s of L){const m=[0,0,0],o=s.l*SHADES,T=[];for(let v=0;v<SHADES;v++){const t=pick((v+rnd())/SHADES);T.push([0,1,2].map(q=>s.c[q]+(t.c[q]-s.c[q])*k))}
+    // spread the shades over the numbers at random
+    for(let v=SHADES-1;v>0;v--){const j=rnd()*(v+1)|0;[T[v],T[j]]=[T[j],T[v]]}
+    for(let v=0;v<SHADES;v++){const e=(rnd()-.5)*.07;for(let q=0;q<3;q++)G[(o+v)*3+q]=clamp(Math.exp(T[v][q]-s.c[q]+e),lo,hi)}}
+  return{G,N,L}}
+const mix32=(a,b,c)=>{let h=Math.imul(a,73856093)^Math.imul(b,19349663)^Math.imul(c,83492791);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return(h^h>>>15)>>>0};
+/* Block and slab panels: one big seamless picture of the surface, and every block takes its own piece of it.
+   {w,h} laid panel, n blocks in a panel, shift between courses, gap (in) at a tight joint, or mortar {w,rgb} between moulded blocks */
+function blocks(b){const R=256,HW=.64,N=R*2+1,st=HW/R,mk=f=>{const a=new Float32Array(N+1);for(let i=0;i<N;i++)a[i+1]=a[i]+f((i-R)*st);return a},half=(b.mortar?b.mortar.w:b.gap)/2,bev=b.bevel||.12,
+  // gain across a joint, light from above and the left. s<0 is the block before the joint, s>0 the one after
+  line=(up,dn)=>s=>{const a=Math.abs(s);if(a<half)return b.mortar?1-(s<0?.32*(1-a/half*.4)*up/.2:.05):b.dark??.2;const k=clamp(1-(a-half)/bev,0,1);return 1+(s<0?-dn:up)*k*k};
+  return{...b,bw:b.w/(b.n||1),HW,st,N,R,H:mk(line(.2,.26)),V:mk(s=>{const g=line(.1,.15)(s);return b.mortar||Math.abs(s)>=half?g:g+(1-g)*.28}),M:b.mortar?mk(s=>Math.abs(s)<half?1:0):null}}
+/* average of a joint profile over one pixel's width */
+function across(T,B,s,f){const c=s/B.st+B.R+.5,h=Math.max(.5,f/B.st/2);let a=c-h,b=c+h;const at=x=>{if(x<=0)return x*1;if(x>=B.N)return T[B.N]+(x-B.N);const i=x|0;return T[i]+(T[i+1]-T[i])*(x-i)};return(at(b)-at(a))/(b-a)}
+/* a real joint is not one even line: it opens and closes along its length */
+const along=(x,row)=>{const p=x*.42+row*37.7,i=Math.floor(p),t=p-i,q=t*t*(3-2*t);return .5+.7*(NZ[i&255]*(1-q)+NZ[(i+1)&255]*q)};
+const ripple=(x,row)=>{const p=x*1.7+row*11.3,i=Math.floor(p),t=p-i,q=t*t*(3-2*t);return NZ[i&255]*(1-q)+NZ[(i+1)&255]*q};
+/* the round hole a form tie leaves: how much darker or lighter each spot of it is, averaged over the pixel */
+function hole(T,x,y,fu,fv){const R=T.r+Math.max(fu,fv);if(x<-R||x>R||y<-R||y>R)return 1;const n=T.n,m=Math.min(5,Math.ceil(Math.max(fu,fv)/(T.r*2/n))||1);let t=0;for(let i=0;i<m;i++)for(let j=0;j<m;j++){const a=((x+((i+.5)/m-.5)*fu)/T.r+1)/2*n-.5,b=((y+((j+.5)/m-.5)*fv)/T.r+1)/2*n-.5,X=Math.floor(a),Y=Math.floor(b);if(X<0||Y<0||X>=n-1||Y>=n-1){t++;continue}const u=a-X,v=b-Y,o=Y*n+X;t+=((T.g[o]*(1-u)+T.g[o+1]*u)*(1-v)+(T.g[o+n]*(1-u)+T.g[o+n+1]*u)*v)/100}return t/(m*m)}
+function within(T,B,s,f){const c=s/B.st+B.R+.5,h=Math.max(.5,f/B.st/2),at=x=>{if(x<=0)return 0;if(x>=B.N)return T[B.N];const i=x|0;return T[i]+(T[i+1]-T[i])*(x-i)};return(at(c+h)-at(c-h))/(2*h)}
 function blurBox(s,w,h,rx,ry){const t=new Float32Array(w*h),o=new Float32Array(w*h),a=2*rx+1,b=2*ry+1;for(let y=0;y<h;y++){let q=0;for(let k=-rx;k<=rx;k++)q+=s[y*w+((k%w+w)%w)];for(let x=0;x<w;x++){t[y*w+x]=q/a;q+=s[y*w+(x+rx+1)%w]-s[y*w+((x-rx)%w+w)%w]}}
   for(let x=0;x<w;x++){let q=0;for(let k=-ry;k<=ry;k++)q+=t[((k%h+h)%h)*w+x];for(let y=0;y<h;y++){o[y*w+x]=q/b;q+=t[((y+ry+1)%h)*w+x]-t[(((y-ry)%h+h)%h)*w+x]}}return o}
 function blurWrap(h,n,r){const t=new Float32Array(n*n),o=new Float32Array(n*n),w=2*r+1;for(let y=0;y<n;y++){let s=0;for(let k=-r;k<=r;k++)s+=h[y*n+((k%n+n)%n)];for(let x=0;x<n;x++){t[y*n+x]=s/w;s+=h[y*n+(x+r+1)%n]-h[y*n+((x-r)%n+n)%n]}}for(let x=0;x<n;x++){let s=0;for(let k=-r;k<=r;k++)s+=t[((k%n+n)%n)*n+x];for(let y=0;y<n;y++){o[y*n+x]=s/w;s+=t[((y+r+1)%n)*n+x]-t[(((y-r)%n+n)%n)*n+x]}}return o}
@@ -355,7 +384,7 @@ function coverage(geo,poly,ops,mask,w,h,k=1){const im=poly.map(p=>proj(geo.M,p[0
    px: photo RGBA (changed in place), then what coverage() gave for this same size: how much stone shows at each pixel, darkening at joints, and the box to work in */
 const NZ=(()=>{const a=new Float32Array(256);let s=7;for(let i=0;i<256;i++){s=(s*16807)%2147483647;a[i]=s/2147483647}return a})();
 function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,shift=[0,0],k=1}={}){
-  const m=k===1?geo.Mi:mul3(geo.Mi,[1/k,0,0,0,1/k,0,0,0,1]),LV=tile.levels,E=light.E*bright,gs=light.s,gw=light.gw,gh=light.gh,gr=light.rgb;let done=0;const BL=8,O=[0,0,0,0],NF=1/(Math.min(tile.iw,tile.ih*1.6)*.42),two=!!tile.off,OX=two?tile.off[0]:0,OY=two?tile.off[1]:0;
+  const m=k===1?geo.Mi:mul3(geo.Mi,[1/k,0,0,0,1/k,0,0,0,1]),LV=tile.levels,E=light.E*bright,gs=light.s,gw=light.gw,gh=light.gh,gr=light.rgb;let done=0;const BL=8,O=[0,0,0,0],NF=1/(Math.min(tile.iw,tile.ih*1.6)*.42),two=!!tile.off,OX=two?tile.off[0]:0,OY=two?tile.off[1]:0,BK=tile.blk,VA=tile.vary,A3=[1,1,1];
   for(let by=y0;by<y1;by+=BL)for(let bx=x0;bx<x1;bx+=BL){
     const cx=bx+BL/2,cy=by+BL/2,d0=m[6]*cx+m[7]*cy+m[8],u0=(m[0]*cx+m[1]*cy+m[2])/d0,v0=(m[3]*cx+m[4]*cy+m[5])/d0;
     const ax=(m[0]-u0*m[6])/d0,ay=(m[3]-v0*m[6])/d0,bx2=(m[1]-u0*m[7])/d0,by2=(m[4]-v0*m[7])/d0;const la=Math.hypot(ax,ay)*tile.ppi,lb=Math.hypot(bx2,by2)*tile.ppi,mn=Math.min(la,lb),mx=Math.max(la,lb);
@@ -367,6 +396,13 @@ function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,s
       g+=(S[i0+1]*a0+S[i1+1]*a1+S[i2+1]*a2+S[i3+1]*a3)*q+(A[i0+1]*a0+A[i1+1]*a1+A[i2+1]*a2+A[i3+1]*a3)*p;
       b+=(S[i0+2]*a0+S[i1+2]*a1+S[i2+2]*a2+S[i3+2]*a3)*q+(A[i0+2]*a0+A[i1+2]*a1+A[i2+2]*a2+A[i3+2]*a3)*p;
       H+=S[i0+3]*a0+S[i1+3]*a1+S[i2+3]*a2+S[i3+3]*a3}O[0]=r;O[1]=g;O[2]=b;O[3]=H};
+    const fu=Math.hypot(ax,bx2),fv=Math.hypot(ay,by2);
+    // the shade of the stone under this pixel, from four points in it so edges stay smooth
+    const shade=(U,V)=>{let r=0,g=0,b=0;for(let t=0;t<4;t++){const a=t&1?.25:-.25,c=t&2?.25:-.25,x=(U+ax*a+bx2*c)/tile.iw,y=(V+ay*a+by2*c)/tile.ih,tu=Math.floor(x),tv=Math.floor(y),i=((y-tv)*VA.h|0)*VA.w+((x-tu)*VA.w|0),l=VA.lab[i];if(!l){r++;g++;b++;continue}const o=VA.own[i],k=(l*SHADES+(mix32(VA.row[o]-2*tv+512,tu+VA.col[o]+512,l)&SHADES-1))*3;r+=VA.G[k];g+=VA.G[k+1];b+=VA.G[k+2]}A3[0]=r/4;A3[1]=g/4;A3[2]=b/4};
+    // slabs and blocks: which one, where in it, and its own piece of the surface
+    const block=(U,V)=>{const cy=Math.floor(V/BK.h),y=V-cy*BK.h,X=U+(cy&1?0:(BK.shift||0)*BK.w),cx=Math.floor(X/BK.bw),x=X-cx*BK.bw,h=mix32(cx+4096,cy+4096,77),h2=mix32(cy+512,cx+512,5);
+      samp(x+(h&1023)/1024*tile.iw,BK.strips?y+(h>>>10)%BK.strips*BK.h:y+(h>>>10&1023)/1024*tile.ih);let sx=x<BK.bw/2?x:x-BK.bw,sy=y<BK.h/2?y:y-BK.h;if(BK.wob){sy+=(ripple(U,cy+(sy<0?1:0))-.5)*BK.wob;sx+=(ripple(V,cx+53+(sx<0?1:0))-.5)*BK.wob}const gh=across(BK.H,BK,sy,fv),gv=across(BK.V,BK,sx,fu);let k=(1+(gh-1)*along(U,cy+(sy<0?1:0)))*(1+(gv-1)*along(V,cx+97+(sx<0?1:0)))*(1+((h2&255)/255-.5)*(BK.spread??.05));if(BK.tie)k*=hole(BK.tie,x-BK.bw*.25,y-BK.h*.5,fu,fv)*hole(BK.tie,x-BK.bw*.75,y-BK.h*.5,fu,fv);
+      if(BK.M){const a=within(BK.M,BK,sy,fv),c=within(BK.M,BK,sx,fu),t=a+c-a*c,z=BK.mortar.rgb;const e=(O[0]+O[1]+O[2])/(BK.mean||1)*.18+.82;O[0]=(O[0]+(z[0]*e-O[0])*t)*k;O[1]=(O[1]+(z[1]*e-O[1])*t)*k;O[2]=(O[2]+(z[2]*e-O[2])*t)*k}else{O[0]*=k;O[1]*=k;O[2]*=k}};
     for(let y=by;y<ye;y++)for(let x=bx;x<xe;x++){const e=y*w+x,cv=cover[e];if(!cv)continue;
       const X=x+.5,Y=y+.5,d=1/(m[6]*X+m[7]*Y+m[8]),u=(m[0]*X+m[1]*Y+m[2])*d,v=(m[3]*X+m[4]*Y+m[5])*d;
       // light
@@ -376,9 +412,9 @@ function render(px,w,h,geo,tile,light,{cover,edge,box:[x0,y0,x1,y1]},{bright=1,s
       // stone: two copies of the scan at different offsets, joined stone by stone so the pattern does not repeat
       let nx=u*NF+64,ny=v*NF+64;const nx0=nx|0,ny0=ny|0;nx-=nx0;ny-=ny0;nx=nx*nx*(3-2*nx);ny=ny*ny*(3-2*ny);const NA=NZ[(ny0&15)*16+(nx0&15)],NB=NZ[(ny0&15)*16+((nx0+1)&15)],NC=NZ[((ny0+1)&15)*16+(nx0&15)],ND=NZ[((ny0+1)&15)*16+((nx0+1)&15)],nz=(NA*(1-nx)+NB*nx)*(1-ny)+(NC*(1-nx)+ND*nx)*ny;
       let r=0,g=0,b=0;const p=1-q;
-      if(nz<.44||!two)samp(u+shift[0],v+shift[1]);else if(nz>.56)samp(u+shift[0]+OX,v+shift[1]+OY);
+      if(BK){block(u+shift[0],v+shift[1])}else if(nz<.44||!two)samp(u+shift[0],v+shift[1]);else if(nz>.56)samp(u+shift[0]+OX,v+shift[1]+OY);
       else{samp(u+shift[0],v+shift[1]);const r1=O[0],g1=O[1],b1=O[2],h1=O[3];samp(u+shift[0]+OX,v+shift[1]+OY);let w2=(nz-.44)/.12,t=.5+(O[3]+w2*.9-.45-h1)*5;t=t<0?0:t>1?1:t;O[0]=r1+(O[0]-r1)*t;O[1]=g1+(O[1]-g1)*t;O[2]=b1+(O[2]-b1)*t}
-      r=O[0];g=O[1];b=O[2];
+      r=O[0];g=O[1];b=O[2];if(VA){shade(u+shift[0],v+shift[1]);r*=A3[0];g*=A3[1];b*=A3[2]}
       let z=E;if(edge)z*=1-edge[e]/255;r*=Lr*z;g*=Lg*z;b*=Lb*z;
       // roll off highlights so sunlit stone never clips flat
       r=r>.6?.6+.4*(1-Math.exp(-(r-.6)/.4)):r;g=g>.6?.6+.4*(1-Math.exp(-(g-.6)/.4)):g;b=b>.6?.6+.4*(1-Math.exp(-(b-.6)/.4)):b;
@@ -476,7 +512,7 @@ function parseLen(s,bare='in'){s=String(s).trim().toLowerCase().replace(/[’′
   if(m=s.match(/^([\d.\s/-]+?)\s*(?:"|in|inches|inch)$/))return num(m[1]);
   const v=num(s);return bare==='ft'?v*12:v}
 const csv=rows=>rows.map(r=>r.map(c=>{c=String(c??'');if(/^[=+\-@]/.test(c)&&isNaN(+c))c="'"+c;return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
-return{clamp,inv3,mul3,proj,rectTo,aspect,convex,solve,area,clipRect,clipHalf,inside,bbox,zone,netArea,pieces,labelAt,nest,layout,LIN,SR,lum,FIN,makeTile,makeFlat,readLight,findFront,coverage,render,cutout,finer,Cut,soften,defringe,snapOpening,settle,lensFrom,ftIn,inch,money,parseLen,csv,fill}
+return{clamp,inv3,mul3,proj,rectTo,aspect,convex,solve,area,clipRect,clipHalf,inside,bbox,zone,netArea,pieces,labelAt,nest,layout,LIN,SR,lum,FIN,makeTile,makeFlat,shades,readLight,findFront,coverage,render,cutout,finer,Cut,soften,defringe,snapOpening,settle,lensFrom,ftIn,inch,money,parseLen,csv,fill}
 })();
 /* ---------- a wall's worth of stone from one product picture ----------
    Lays patches of the picture edge to edge, picks each patch so its overlap agrees with what is already down, and joins
@@ -613,7 +649,7 @@ function rival(walls,cat,tex,fin,o={}){const c=closestIn(tex,fin.lab,o.brand);if
 function stops(wall,tex,cat,o={}){const b=bbox(wall.geo.poly),H=b[3]-b[1],h=o.size?.h||tex.lh,R=[];for(let n=1;n*h<H-2&&n<=12;n++)R.push(n*h);R.push(0);return R.map((t,i)=>{const J=job([{...wall,top:t}],tex,cat,o),W=waste(J);return{rows:t?i+1:0,top:t,panels:J.panels,pct:W.pct}})}
 
 /* how a finish picture becomes a wall: which way to lay it, and how big the repeat is */
-function plan(tex,fin){if(tex.pic){const wide=tex.lw>60;return{m:'pic',W:wide?2048:1024,H:wide?512:1024,off:null}};
+function plan(tex,fin){if(tex.pic?.skin)return{m:'skin',W:2048,H:tex.pic.skin.j.strips?512:1024,off:null};if(tex.pic){const wide=tex.lw>60;return{m:'pic',W:wide?2048:1024,H:wide?512:1024,off:null}};
   if(tex.kind==='herring'&&fin.br?.length)return{m:'herring',W:1040,H:468,o:{},off:[52*7/PX,156/PX]};
   if(tex.kind==='bond'&&fin.lat){const[px,py]=fin.lat,n=Math.max(2,Math.round(1024/px)),k=Math.max(1,Math.round(256/py)),ov=Math.min(18,fin.at[2]-px-2)&~1;return{m:'quilt',W:n*px,H:2*k*py,o:{lat:[px,0,px/2,py],step:[px,py],bw:px+ov,bh:py+ov,ov,slack:tex.loose?5:2.2,tol:.5},off:[Math.round(n*.41)*px/PX,2*Math.round(k*.6)*py/PX]}}
   if(tex.kind==='panel')return{m:'quilt',W:Math.round(tex.lw*PX)&~1,H:Math.round(tex.lh*2*PX)&~1,o:{bw:120,bh:96,ov:30,tol:.35},off:null,joint:tex.joint};
@@ -784,8 +820,20 @@ const accU=new Map,accURL=async f=>{const A=CAT.accPic,j=A?.pic[f.e[0]];if(j==nu
   const cut=(x,y,w,h,W)=>{const c=document.createElement('canvas');c.width=W;c.height=Math.round(W*h/w);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(im,x,y,w,h,0,0,c.width,c.height);q.globalCompositeOperation='destination-in';q.drawImage(m,x,y,w,h,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/webp',.92))};
   for(const[k,[x,y,w,h]]of Object.entries(A.box)){const n=Math.round(h*1.42),s=k==='cover'?null:{out:660,in:560,sill:790}[k];out[k]=k==='cover'?{u:await cut(x,y,w,h,w),w,h}:{u:await cut(x+s,y,n,h,n*2),w:n,h,strip:await cut(x,y,w,h,w)}}return out})();accU.set(j,p);p.catch(()=>accU.delete(j));return p};
 const cutU=new Map,cutURL=async(t,f)=>{const k=t.id+'|'+f.pic;if(cutU.has(k))return cutU.get(k);const a=await cutout(t,f),c=document.createElement('canvas');c.width=720;c.height=Math.round(720*a.height/a.width);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(a,0,0,c.width,c.height);const u=await new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/webp',.9));cutU.set(k,u);return u};
-async function lay(t,f,N,M){const p=t.pic,[x0,y0,cw,ch]=p.cell,kx=N/cw,ky=M/2/ch,src=await cutout(t,f),c=document.createElement('canvas');c.width=N;c.height=M;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle=`rgb(${f.u})`;q.fillRect(0,0,N,M);q.imageSmoothingQuality='high';if(p.shade){q.shadowColor=`rgba(0,0,0,${p.shade})`;q.shadowBlur=5;q.shadowOffsetX=1.2;q.shadowOffsetY=2.4}
+/* the photo of one panel has no neighbour to shade its flange. Shade it as the joints inside the panel are, so joins look like any other joint */
+async function gaps(t,src){if(!t.pic.mort)return src;const{w,h}=t.pic,L=await labOf(t),c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(src,0,0);const I=q.getImageData(0,0,w,h),d=I.data,K=new Float32Array(w*h).fill(1),D=14,to=(i,n)=>{const k=n<3?.62-.06*n:.44+.05*(n-3);if(k<K[i])K[i]=k};
+  for(let y=0;y<h;y++){let x=w-1;while(x>=0&&!L[y*w+x])x--;if(x>w*.6)for(let n=1;n<=D&&x+n<w;n++)to(y*w+x+n,n-1)}
+  for(let x=0;x<w;x++){let y=0;while(y<h&&!L[y*w+x])y++;if(y<h*.4)for(let n=1;n<=D&&y-n>=0;n++)to((y-n)*w+x,D-n>9?0:Math.max(0,9-n))}
+  for(let i=0;i<w*h;i++)if(K[i]<1&&!L[i])for(let e=0;e<3;e++)d[i*4+e]*=K[i];q.putImageData(I,0,0);return c}
+async function lay(t,f,N,M){const p=t.pic,[x0,y0,cw,ch]=p.cell,kx=N/cw,ky=M/2/ch,src=await gaps(t,await cutout(t,f)),c=document.createElement('canvas');c.width=N;c.height=M;const q=c.getContext('2d',{willReadFrequently:true});q.fillStyle=`rgb(${f.u})`;q.fillRect(0,0,N,M);q.imageSmoothingQuality='high';if(p.shade){q.shadowColor=`rgba(0,0,0,${p.shade})`;q.shadowBlur=5;q.shadowOffsetX=1.2;q.shadowOffsetY=2.4}
   const Rw=[-1,0,1,2],Cl=[-1,0,1,2];if(p.o<0){Rw.reverse();Cl.reverse()}for(const r of Rw)for(const i of Cl)q.drawImage(src,i*N-(r&1)*(t.shift??.5)*N-x0*kx,(1-r)*M/2-y0*ky,p.w*kx,p.h*ky);return new Uint8ClampedArray(q.getImageData(0,0,N,M).data)}
+/* which stone of which panel is where in that picture, so every panel can take its own mix of the finish's shades */
+const labC={},labOf=t=>once(labC,t.id,async()=>{const{w,h}=t.pic,d=pixels(await loadImg(`p/${t.id}-m.png`),w,h),o=new Uint8Array(w*h);for(let i=0;i<o.length;i++)o[i]=d[i*4];return o});
+const mapC={},mapOf=(t,N,M)=>once(mapC,t.id,async()=>{const p=t.pic,L=await labOf(t),[x0,y0,cw,ch]=p.cell,kx=N/cw,ky=M/2/ch,lab=new Uint8Array(N*M),own=new Uint8Array(N*M),row=[],col=[],a=(await pixels(await once(maskC,t.id,()=>loadImg(`p/${t.id}.png`)),p.w,p.h)),Rw=[-1,0,1,2],Cl=[-1,0,1,2];if(p.o<0){Rw.reverse();Cl.reverse()}
+  for(const r of Rw)for(const i of Cl){const k=row.length;row.push(r);col.push(i);const X=i*N-(r&1)*(t.shift??.5)*N-x0*kx,Y=(1-r)*M/2-y0*ky,ya=Math.max(0,Math.ceil(Y)),yb=Math.min(M,Y+p.h*ky),xa=Math.max(0,Math.ceil(X)),xb=Math.min(N,X+p.w*kx);
+    for(let y=ya;y<yb;y++){const q=Math.min(p.h-1,(y+.5-Y)/ky|0)*p.w;for(let x=xa;x<xb;x++){const e=q+Math.min(p.w-1,(x+.5-X)/kx|0);if(a[e*4+3]>127){lab[y*N+x]=L[e];own[y*N+x]=k}}}}
+  return{w:N,h:M,lab,own,row,col}});
+const shadeC=new Map,shadesOf=async(t,f)=>{const k=t.id+'|'+f.pic;if(shadeC.has(k))return shadeC.get(k);const p=t.pic,c=await cutout(t,f);return keep(shadeC,k,Core.shades(c.getContext('2d').getImageData(0,0,p.w,p.h).data,await labOf(t)).G,12)};
 /* the finish picture on its own, for the lists and the parts */
 const swC=new Map,keep=(m,k,v,n)=>{m.set(k,v);if(m.size>n){const o=m.keys().next().value;const u=m.get(o);m.delete(o);if(u?.url)setTimeout(()=>URL.revokeObjectURL(u.url),4000)}return v};
 const blobURL=c=>new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.9));
@@ -795,18 +843,18 @@ const realC=new Map,realURL=f=>{const k=f.real.join();if(!realC.has(k))realC.set
 const sw=(t,f,c='')=>`<i class="sw ${c}" data-sw="${esc(t.id+'|'+f.e[0])}"></i>`;
 /* a wall of stone from that one picture. Runs in short steps; returns null if something newer was asked for */
 const wallC=new Map;async function wallPic(t,f,dead){const k=t.id+'|'+f.e[0];if(wallC.has(k))return wallC.get(k);let g=f,gray=false;if(!f.at){g=t.fins.find(q=>q.at);gray=true;if(!g)return null}
-  const pl=Shop.plan(t,g);let o;if(pl.m==='pic')o=await lay(t,g,pl.W,pl.H);else{const[x,y,w,h]=g.at,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(await sheet(t),x,y,w,h,0,0,w,h);const src=Synth.even({d:q.getImageData(0,0,w,h).data,w,h});
+  const pl=Shop.plan(t,g);let o,vary=null;if(pl.m==='skin')o=pixels(await loadImg(`p/${t.id}-${g.pic}t.jpg`),pl.W,pl.H);else if(pl.m==='pic'){o=await lay(t,g,pl.W,pl.H);if(!gray)vary={...await mapOf(t,pl.W,pl.H),G:await shadesOf(t,g)}}else{const[x,y,w,h]=g.at,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(await sheet(t),x,y,w,h,0,0,w,h);const src=Synth.even({d:q.getImageData(0,0,w,h).data,w,h});
   if(pl.m==='herring')o=Synth.herring(src,g.br).d;else{const it=Synth.quiltSteps([src],pl.W,pl.H,pl.o);let t0=performance.now();for(;;){const r=it.next();if(r.done){o=r.value;break}if(performance.now()-t0>28){busy(.35+.3*r.value);await tick();if(dead())return null;t0=performance.now()}}if(pl.joint)Shop.joints(o,pl.W,pl.H,pl.joint,t.lw)}}
   if(gray)for(let i=0;i<o.length;i+=4){const v=o[i]*.3+o[i+1]*.59+o[i+2]*.11;o[i]=o[i+1]=o[i+2]=v}
-  return keep(wallC,k,{d:o,pl},10)}
+  return keep(wallC,k,{d:o,pl,vary},6)}
 const tileC=new Map;async function tile(t,f,dead=()=>false){const z=t.pic&&(S.size[t.id]||{w:t.lw,h:t.lh}),k=[t.id,f.e[0],S.angle,S.rake,z?.w,z?.h].join('|');if(tileC.has(k))return tileC.get(k);let T;
   if(t.scan){const s=await scan(t.scan,1024);T=Core.makeTile(s.c,s.h,1024,t.inches,{finish:f.tint||'natural',angle:S.angle,relief:S.rake/100,gain:t.gain||1})}
-  else{const p=await wallPic(t,f,dead);if(!p||dead())return null;const{W,H,off}=p.pl;T=Core.makeFlat(p.d,W,H,{iw:z?z.w:W/Shop.PX,ih:z?z.h*2:H/Shop.PX,W:W>1300?2048:1024,H:z?H:512,depth:S.rake/100,off})}
-  T.key=k;T.panel=t.kind==='panel'||!!z;T.url=await facePic(T,t);return keep(tileC,k,T,3)}
+  else{const p=await wallPic(t,f,dead);if(!p||dead())return null;const{W,H,off,m}=p.pl;T=m==='skin'?Core.makeFlat(p.d,W,H,{iw:t.pic.skin.w,ih:t.pic.skin.j.strips?z.h*t.pic.skin.j.strips:t.pic.skin.h,W,H,depth:S.rake/100,blk:{...t.pic.skin.j,w:z.w,h:z.h,shift:t.shift??.5,tie:f.tie&&{r:.55,n:24,g:f.tie},mortar:t.pic.skin.m&&{w:t.pic.skin.m,rgb:f.m.map(v=>Core.LIN[v])}}}):Core.makeFlat(p.d,W,H,{iw:z?z.w:W/Shop.PX,ih:z?z.h*2:H/Shop.PX,W:W>1300?2048:1024,H:z?H:512,depth:S.rake/100,off,vary:p.vary})}
+  T.key=k;T.panel=t.kind==='panel'||!!z;T.url=await facePic(T,t,f);return keep(tileC,k,T,3)}
 /* one panel's worth of that wall, for the drawings */
-async function facePic(T,t){const L=T.levels[T.levels[0].w>1024?1:0],P=S.size[t.id]||{w:t.lw,h:t.lh},W=360,H=Math.round(360*P.h/P.w),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H),y0=T.panel?T.ih/2:0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=((i+.5)/W*P.w/T.iw*L.w|0)%L.w,b=((y0+(j+.5)/H*P.h)/T.ih*L.h|0)%L.h,e=(b*L.w+a)*4,o=(j*W+i)*4;for(let q=0;q<3;q++)d.data[o+q]=Core.SR[Math.min(4096,L.lit[e+q]*4096)|0];d.data[o+3]=255}x.putImageData(d,0,0);T.cv=c;return blobURL(c)}
+async function facePic(T,t,f){if(T.blk){const c=document.createElement('canvas'),a=await cutout(t,f);c.width=360;c.height=Math.round(360*T.blk.h/T.blk.w);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(a,0,0,360,c.height);T.cv=c;return blobURL(c)}const L=T.levels[T.levels[0].w>1024?1:0],P=S.size[t.id]||{w:t.lw,h:t.lh},W=360,H=Math.round(360*P.h/P.w),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),d=x.createImageData(W,H),y0=T.panel?T.ih/2:0;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const a=((i+.5)/W*P.w/T.iw*L.w|0)%L.w,b=((y0+(j+.5)/H*P.h)/T.ih*L.h|0)%L.h,e=(b*L.w+a)*4,o=(j*W+i)*4;for(let q=0;q<3;q++)d.data[o+q]=Core.SR[Math.min(4096,L.lit[e+q]*4096)|0];d.data[o+3]=255}x.putImageData(d,0,0);T.cv=c;return blobURL(c)}
 /* panels that butt have real joints: line the picture up with the cut plan */
-const lineUp=(i,T)=>{const w=T&&R.tk?.[i];if(!w||!T.panel||!w.zone.poly.length)return[0,0];const b=Core.bbox(w.zone.poly);return[-(b[0]-w.lay.start)+T.iw*8,-b[3]+T.ih*8]};
+const lineUp=(i,T)=>{const w=T&&R.tk?.[i];if(!w||!T.panel||!w.zone.poly.length)return[0,0];const b=Core.bbox(w.zone.poly);const P=T.blk||{w:T.iw,h:T.ih/2};return[-(b[0]-w.lay.start)+P.w*8,-b[3]+P.h*16]};
 async function setPhoto(im,max){const s=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),w=Math.round((im.naturalWidth||im.width)*s),h=Math.round((im.naturalHeight||im.height)*s);
   T=Q=tip=null;R={w,h,base:pixels(im,w,h),cuts:{},walls:[],ready:true};const k=R.k=Math.min(.5,700/Math.max(w,h)),hw=R.hw=Math.round(w*k),hh=R.hh=Math.round(h*k);R.kx=hw/w;R.half=pixels(im,hw,hh);
   for(const c of['after','before']){$(c).width=w;$(c).height=h;$(c).getContext('2d').drawImage(im,0,0,w,h)}
