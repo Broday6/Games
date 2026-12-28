@@ -19,7 +19,7 @@ Nothing you load or type leaves your computer. All sample data is made up.
 ## Credits
 
 `stone-quote/` uses stone scans from [Poly Haven](https://polyhaven.com) (CC0) and sample photos from Pexels (277667, 1866149, 221540; free license).
-`drawing-press/` draws its lettering with [Routed Gothic](https://webonastick.com/fonts/routed-gothic/) (SIL Open Font License 1.1).
+`drawing-press/` draws its lettering with "Press Lettering", a cut-down and renamed copy of [Routed Gothic](https://webonastick.com/fonts/routed-gothic/). Copyright (c) 2017 Darren Embry, with Reserved Font Name Routed Gothic. Licensed under the [SIL Open Font License 1.1](https://openfontlicense.org); the full license text is inside the font in the page.
 
 ## Tests
 
