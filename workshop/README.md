@@ -13,7 +13,7 @@ Nothing you load or type leaves your computer. All sample data is made up.
 | `offer-check/` | Works out what a mineral or royalty offer is worth, when it pays back, and where it stops making sense. |
 | `stone-quote/` | Take a photo of a wall, tap its corners, and see it in stone at true scale, in the photo's own light. Lists and draws every part, plans every cut, shows what goes to waste and what it costs, compares textures on the same wall, and makes the quote PDF and a cart file. Products come from `products.js` (made-up samples here; swap in your own). |
 | `drawing-press/` | Pick a product and a size, get a dimensioned shop drawing: views, section, cut plan, parts and waste, as PDF, DXF and SVG. Batch mode does a whole list. Products come from `products.js`. |
-| `plan-takeoff/` | Paste a plan's schedules and notes, or trace a drawing. It matches every line to a product, asks when the plan is silent, counts parts and waste, and makes the quote. Products come from `products.js`. |
+| `plan-takeoff/` | Drop in a floor plan. It measures the rooms, finds every place a product fits, asks when the plan is silent, counts parts and waste, and makes the quote. Products come from `products.js`. |
 | `search-rescue/` | Load a store's search report and product list. It finds the searches that end in nothing though the product is there, writes the fixes, and tests each fix on every search before you accept it. |
 
 ## Credits
