@@ -1,6 +1,6 @@
 # Workshop
 
-Six small tools. Each one is a single HTML file with no build step and no account: open `index.html` in a browser.
+Small tools that run in a browser with no build step and no account: open a folder's `index.html`.
 Nothing you load or type leaves your computer. All sample data is made up.
 
 | Folder | What it does |
@@ -11,6 +11,11 @@ Nothing you load or type leaves your computer. All sample data is made up.
 | `wasted-words/` | Finds the words in a search terms report that cost money and never sell, and drafts the negatives. |
 | `wall-planner/` | Lays out wall moulding around outlets, windows and furniture, then gives a cut list, marks and a job quote. |
 | `offer-check/` | Works out what a mineral or royalty offer is worth, when it pays back, and where it stops making sense. |
+| `stone-quote/` | Take a photo of a wall, tap its corners, and see it in stone at true scale, in the photo's own light. It counts panels from a real cut plan and makes the quote. |
+
+## Credits
+
+`stone-quote/` uses stone scans from [Poly Haven](https://polyhaven.com) (CC0) and sample photos from Pexels (277667, 1866149, 221540; free license).
 
 ## Tests
 
