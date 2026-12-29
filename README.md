@@ -284,4 +284,4 @@ desktop/          Electron shell: main.js, pack.js (portable zips), electron-bui
 
 ## Workshop
 
-[`workshop/`](workshop/) holds six small single-file tools that have nothing to do with DRIFTWOOD: two toys, two CSV checkers and two planners.
+[`workshop/`](workshop/) holds ten browser tools that have nothing to do with DRIFTWOOD: two toys and eight work tools.
