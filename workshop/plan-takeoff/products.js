@@ -3,6 +3,7 @@
    A price of null shows as "price needed" and stays out of the total. */
 window.CATALOG={
 "asof":"2026-12-01","made_up":true,
+"site":{"name":"Example Supply","url":"https://www.example.com/{item}.html","brand":["Example Supply"],"makers":["Sample Trim"]},
 "not_in_list":{"beam":"Solid wood beams are not in this list.","shutter":"Wood shutters are not in this list."},
 "alias":{"foam":["urethane"],"composite":["pvc"],"truss":["bracket"]},
 "lines":[
@@ -37,7 +38,11 @@ window.CATALOG={
 {"key":"brick","line":"Brick-look panels","role":"cover","use":"Lightweight panels for a wall or a fireplace.","material":"Urethane","interior":true,"exterior":true,"kit":[{"sku":"ADH-10","per":"each","n":1,"every":4,"confirm":true,"why":"One tube for four, {n}. The list gives no count, so this is a working number."}]},
 {"key":"corners","line":"Stone-look corners","role":"piece","use":"The matching outside corner.","material":"Urethane","interior":true,"exterior":true},
 {"key":"slats","line":"Slat wall kits","role":"cover","use":"Wood slats, fixed one by one.","material":"Wood","interior":true,"exterior":false,"sold_by":"kit","flags":["A wall taller than 94 1/2\" needs a second row."]},
-{"key":"taper","line":"Tapered post wraps","role":"column","use":"A tapered wrap over a post that already carries the roof.","material":"PVC","bearing":false,"interior":true,"exterior":true,"sold_by":"set"}
+{"key":"taper","line":"Tapered post wraps","role":"column","use":"A tapered wrap over a post that already carries the roof.","material":"PVC","bearing":false,"interior":true,"exterior":true,"sold_by":"set"},
+{"key":"rails","line":"Porch railing kits","role":"piece","material":"Urethane","use":"One section of porch railing between two posts: rails, balusters and brackets.","interior":true,"exterior":true,"sold_by":"each","lead":"5-7 business days","install":["Trim it on site."],"kit":[],"also":["Paint"],"flags":["The local building department decides what a guardrail needs. Ask before you order."]},
+{"key":"newels","line":"Railing newel posts","role":"piece","material":"Fiberglass","use":"The post at each end and corner of a railing.","interior":true,"exterior":true,"sold_by":"each","lead":"5-7 business days","install":["Trim it on site."],"kit":[],"also":["Paint"],"flags":["It holds up the railing, not the roof."]},
+{"key":"spindles","line":"Railing balusters","role":"piece","material":"Urethane","use":"Balusters sold one at a time.","interior":true,"exterior":true,"sold_by":"each","lead":"5-7 business days","install":["Trim it on site."],"kit":[],"also":["Paint"],"flags":["The local building department decides what a guardrail needs. Ask before you order."]},
+{"key":"frpcols","line":"Load-bearing fiberglass columns","role":"column","material":"Fiberglass","use":"A round column that can hold up a porch roof, with its cap and base.","interior":true,"exterior":true,"sold_by":"each","lead":"5-7 business days","install":["Trim it on site."],"kit":[],"also":["Paint"],"flags":["The rating is a catalog figure. An engineer or the inspector decides."],"bearing":true}
 ],
 "products":[
 {"line":"posts","sku":"PW6-96","name":"Square post wrap, 6\" x 8 ft, white","type":"post wrap","w":6,"h":96,"d":6,"dim":{"iw":4.5,"cw":7.5,"ch":5.5},"fits":"Goes around a post up to 4x4","shape":"square","finish":"White","price":148},
@@ -470,5 +475,33 @@ window.CATALOG={
 {"line":"taper","sku":"TW-10-8","name":"Craftsman tapered post wrap, 10\" to 6\" x 8'","type":"column wrap, tapered","price":278,"w":10,"h":96,"shape":"tapered","dim":{"sw":9.6,"tw":6,"iw":4.2},"finish":"White"},
 {"line":"taper","sku":"TW-12-4","name":"Craftsman tapered post wrap, 12\" to 8\" x 4'","type":"column wrap, tapered","price":238,"w":12,"h":48,"shape":"tapered","dim":{"sw":11.6,"tw":8,"iw":6.2},"finish":"White"},
 {"line":"taper","sku":"TW-12-6","name":"Craftsman tapered post wrap, 12\" to 8\" x 6'","type":"column wrap, tapered","price":262,"w":12,"h":72,"shape":"tapered","dim":{"sw":11.6,"tw":8,"iw":6.2},"finish":"White"},
-{"line":"taper","sku":"TW-12-8","name":"Craftsman tapered post wrap, 12\" to 8\" x 8'","type":"column wrap, tapered","price":286,"w":12,"h":96,"shape":"tapered","dim":{"sw":11.6,"tw":8,"iw":6.2},"finish":"White"}
+{"line":"taper","sku":"TW-12-8","name":"Craftsman tapered post wrap, 12\" to 8\" x 8'","type":"column wrap, tapered","price":286,"w":12,"h":96,"shape":"tapered","dim":{"sw":11.6,"tw":8,"iw":6.2},"finish":"White"},
+{"line":"rails","sku":"RKT36X048CL","name":"Classic railing kit, 4 ft x 36\"","type":"railing kit","kind":"railing section","w":48,"h":36,"finish":"Primed","price":310},
+{"line":"rails","sku":"RKT42X048CL","name":"Classic railing kit, 4 ft x 42\"","type":"railing kit","kind":"railing section","w":48,"h":42,"finish":"Primed","price":370},
+{"line":"rails","sku":"RKT36X072CL","name":"Classic railing kit, 6 ft x 36\"","type":"railing kit","kind":"railing section","w":72,"h":36,"finish":"Primed","price":415},
+{"line":"rails","sku":"RKT42X072CL","name":"Classic railing kit, 6 ft x 42\"","type":"railing kit","kind":"railing section","w":72,"h":42,"finish":"Primed","price":475},
+{"line":"rails","sku":"RKT36X096CL","name":"Classic railing kit, 8 ft x 36\"","type":"railing kit","kind":"railing section","w":96,"h":36,"finish":"Primed","price":520},
+{"line":"rails","sku":"RKT42X096CL","name":"Classic railing kit, 8 ft x 42\"","type":"railing kit","kind":"railing section","w":96,"h":42,"finish":"Primed","price":580},
+{"line":"rails","sku":"RKT36X120CL","name":"Classic railing kit, 10 ft x 36\"","type":"railing kit","kind":"railing section","w":120,"h":36,"finish":"Primed","price":640},
+{"line":"rails","sku":"RKT42X120CL","name":"Classic railing kit, 10 ft x 42\"","type":"railing kit","kind":"railing section","w":120,"h":42,"finish":"Primed","price":700},
+{"line":"newels","sku":"NWP06X40CL","name":"Newel post, 6\" x 40\", flat cap","type":"newel post","kind":"newel post","w":6,"h":40,"finish":"Primed","price":160},
+{"line":"newels","sku":"NWP06X48CL","name":"Newel post, 6\" x 48\", flat cap","type":"newel post","kind":"newel post","w":6,"h":48,"finish":"Primed","price":175},
+{"line":"newels","sku":"NWP08X48CL","name":"Newel post, 8\" x 48\", flat cap","type":"newel post","kind":"newel post","w":8,"h":48,"finish":"Primed","price":240},
+{"line":"newels","sku":"NWP12X40CL","name":"Newel post, 12\" x 40\", flat cap","type":"newel post","kind":"newel post","w":12,"h":40,"finish":"Primed","price":390},
+{"line":"newels","sku":"NWP12X48CL","name":"Newel post, 12\" x 48\", flat cap","type":"newel post","kind":"newel post","w":12,"h":48,"finish":"Primed","price":420},
+{"line":"spindles","sku":"BLT05X20CL","name":"Classic baluster, 5\" x 20\"","type":"baluster","kind":"baluster","w":5,"h":20,"finish":"Primed","price":30},
+{"line":"spindles","sku":"BLT05X26CL","name":"Classic baluster, 5\" x 26\"","type":"baluster","kind":"baluster","w":5,"h":26,"finish":"Primed","price":36},
+{"line":"spindles","sku":"BLT05X30CL","name":"Classic baluster, 5\" x 30\"","type":"baluster","kind":"baluster","w":5,"h":30,"finish":"Primed","price":42},
+{"line":"frpcols","sku":"FCL0808TS","name":"Round fiberglass column, 8\" x 8 ft, Tuscan cap, smooth","type":"column","w":8,"h":96,"d":8,"shape":"round","bearing":true,"finish":"Paint ready","price":390},
+{"line":"frpcols","sku":"FCL0808CF","name":"Round fiberglass column, 8\" x 8 ft, Corinthian cap, fluted","type":"column","w":8,"h":96,"d":8,"shape":"round","bearing":true,"finish":"Paint ready","price":730},
+{"line":"frpcols","sku":"FCL0810TS","name":"Round fiberglass column, 8\" x 10 ft, Tuscan cap, smooth","type":"column","w":8,"h":120,"d":8,"shape":"round","bearing":true,"finish":"Paint ready","price":486},
+{"line":"frpcols","sku":"FCL0810CF","name":"Round fiberglass column, 8\" x 10 ft, Corinthian cap, fluted","type":"column","w":8,"h":120,"d":8,"shape":"round","bearing":true,"finish":"Paint ready","price":826},
+{"line":"frpcols","sku":"FCL1008TS","name":"Round fiberglass column, 10\" x 8 ft, Tuscan cap, smooth","type":"column","w":10,"h":96,"d":10,"shape":"round","bearing":true,"finish":"Paint ready","price":520},
+{"line":"frpcols","sku":"FCL1008CF","name":"Round fiberglass column, 10\" x 8 ft, Corinthian cap, fluted","type":"column","w":10,"h":96,"d":10,"shape":"round","bearing":true,"finish":"Paint ready","price":860},
+{"line":"frpcols","sku":"FCL1010TS","name":"Round fiberglass column, 10\" x 10 ft, Tuscan cap, smooth","type":"column","w":10,"h":120,"d":10,"shape":"round","bearing":true,"finish":"Paint ready","price":616},
+{"line":"frpcols","sku":"FCL1010CF","name":"Round fiberglass column, 10\" x 10 ft, Corinthian cap, fluted","type":"column","w":10,"h":120,"d":10,"shape":"round","bearing":true,"finish":"Paint ready","price":956},
+{"line":"frpcols","sku":"FCL1208TS","name":"Round fiberglass column, 12\" x 8 ft, Tuscan cap, smooth","type":"column","w":12,"h":96,"d":12,"shape":"round","bearing":true,"finish":"Paint ready","price":690},
+{"line":"frpcols","sku":"FCL1208CF","name":"Round fiberglass column, 12\" x 8 ft, Corinthian cap, fluted","type":"column","w":12,"h":96,"d":12,"shape":"round","bearing":true,"finish":"Paint ready","price":1030},
+{"line":"frpcols","sku":"FCL1210TS","name":"Round fiberglass column, 12\" x 10 ft, Tuscan cap, smooth","type":"column","w":12,"h":120,"d":12,"shape":"round","bearing":true,"finish":"Paint ready","price":786},
+{"line":"frpcols","sku":"FCL1210CF","name":"Round fiberglass column, 12\" x 10 ft, Corinthian cap, fluted","type":"column","w":12,"h":120,"d":12,"shape":"round","bearing":true,"finish":"Paint ready","price":1126}
 ]};
