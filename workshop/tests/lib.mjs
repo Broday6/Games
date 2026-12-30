@@ -9,7 +9,7 @@ export function core(name, exp = 'Core') {
   const html = fs.readFileSync(toolPath(name), 'utf8');
   const m = html.match(/<script id="core">([\s\S]*?)<\/script>/);
   if (!m) throw new Error('no core script in ' + name);
-  const ctx = {TextDecoder, console, Math, performance};
+  const ctx = {TextDecoder, atob, console, Math, performance};
   vm.createContext(ctx);
   vm.runInContext(m[1] + `\n;globalThis.__x=${exp}`, ctx);
   return ctx.__x;
