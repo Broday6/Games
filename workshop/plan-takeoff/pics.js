@@ -1,0 +1,1 @@
+window.PICS=null;

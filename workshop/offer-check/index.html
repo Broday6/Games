@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offer check</title>
+<meta name="claude:search" content="Checks whether an offer for oil and gas mineral rights or royalties is a good price. Type the acres, unit size, royalty and what the wells make, and it works out your share, draws the income year by year as a well going down through rock, marks where the price is paid back, and gives the yearly return, the most to pay for the return you want and how far prices could fall. Fits a decline curve to pasted production, checks a check stub decimal and compares deals. A mineral rights valuation calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131210);--ink:light-dark(#1a1714,#f3efe7);--mute:light-dark(#625b52,#ada597);--line:light-dark(#dcd8d0,#37332d);--soft:light-dark(#f3f2ee,#1e1c18);--gold:#ffb21a;--good:light-dark(#dff0d2,#2a4021);--sky1:light-dark(#8fc3d6,#0e1830);--sky2:light-dark(#fbe3b0,#3b3553);--sun:light-dark(#fff3cd,#e9ecf5);--mesa1:light-dark(#c69a83,#2c2a45);--mesa2:light-dark(#a87862,#221f35);--grass:light-dark(#8c8a4e,#2f3426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;line-height:1.06;font-weight:800;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(33px,4.6vw,58px);font-weight:900}h2{font-size:27px}h3{font-size:18px;letter-spacing:-.01em}
+p{margin:0}.m{color:var(--mute)}a{color:inherit}
+.w{max-width:1320px;margin:0 auto;padding-inline:max(2.4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit;font-variant-numeric:inherit}
+button{min-height:44px;padding:2px 15px 0;border:1px solid var(--ink);background:none;font-weight:700;border-radius:4px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}button.txt{border:0;text-decoration:underline;text-underline-offset:3px;padding-inline:4px;font-weight:600}
+input,textarea{border:1px solid light-dark(#89827a,#7d766b);background:var(--bg);min-height:44px;padding:9px 10px 7px;border-radius:4px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#b97500;flex:none;margin:0}
+input[type=range]{padding:0;border:0;accent-color:#d68a00;background:none}
+:focus-visible{outline:3px solid #2b7de0;outline-offset:2px}
+header.w{padding-block:22px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 30px;align-items:end}#sub{font-size:19px;line-height:1.42;margin-top:8px;max-width:64ch}
+.seg{display:inline-flex}.seg button{border-radius:0;border-right-width:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-right-width:1px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:0 34px;align-items:start}
+#pic{overflow:hidden;border-radius:4px;background:#2a2521}#pic svg{display:block;width:100%}
+.nod{animation:nod 4.6s ease-in-out infinite}.rod{animation:rod 4.6s ease-in-out infinite}.crank{animation:turn 4.6s linear infinite}
+@keyframes nod{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}@keyframes rod{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.nod,.rod,.crank{animation:none}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 146px;gap:12px;align-items:center;padding:4px 0;font-size:16px;line-height:1.3}.row small{display:block;font-size:14px;color:var(--mute)}.row input{text-align:right}
+.row.big input{font-size:21px;font-weight:800}
+.facts{border-top:2px solid var(--ink);margin-top:14px}.facts div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:8px 0 5px}.facts b{white-space:nowrap}
+section{padding-block:42px 0}
+.wells{margin-top:12px}.well{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) auto;gap:8px 12px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}.well label,.lab label{font-size:15px;line-height:1.3;display:flex;flex-direction:column;gap:4px;justify-content:end}.well:not(:first-child) label span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 60px}
+.lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin-top:14px}.lab small{color:var(--mute);font-size:14px}
+label.c{display:flex!important;flex-direction:row!important;gap:10px;align-items:center;justify-content:start!important;min-height:44px;font-size:16px!important}
+table{border-collapse:collapse;width:100%}th{font-weight:600;color:var(--mute);text-align:right;font-size:15px;padding:8px 10px 6px}th:first-child,td:first-child{text-align:left}td{padding:11px 10px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+#grid td.ok{background:var(--good);font-weight:700}#grid td.at{box-shadow:inset 0 0 0 2px var(--ink)}
+.scroll{overflow-x:auto}
+.set{background:var(--soft);margin-top:46px;padding-block:34px 48px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-weight:800;font-size:22px;width:16px}details[open]>summary::before{content:"–"}
+.say{font-size:18px;margin-top:14px;line-height:1.4}
+#assume{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#assume label{justify-content:start}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;z-index:5;max-width:90vw;border-radius:4px}
+dialog{border:0;padding:20px;width:min(700px,94vw);background:var(--bg);color:var(--ink);border-radius:6px}dialog textarea{height:30vh;margin:10px 0;font:14px/1.4 ui-monospace,Consolas,monospace}dialog::backdrop{background:#000a}#fp svg{display:block;width:100%;height:170px;background:var(--soft);margin:6px 0 10px}
+@media(max-width:1000px){.top,.two{grid-template-columns:minmax(0,1fr)}.top{gap:22px}header.w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.well{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 0}.well label:first-child{grid-column:1/-1}.well .acts{grid-column:1/-1}.well:not(:first-child) label span{position:static;clip-path:none;width:auto;height:auto}.lab{grid-template-columns:repeat(2,minmax(0,1fr))}#pic{border-radius:0;margin-inline:calc(-1*max(2.4vw,16px))}th,td{padding-inline:6px}.h{display:none}#assume{grid-template-columns:repeat(2,minmax(0,1fr))}#assume label{justify-content:end}#assume small{min-height:0}}
+</style>
+</head>
+<body>
+<header class="w"><div><h1 id="head">Doing the sums…</h1><p id="sub"></p></div><div class="acts"><div class="seg" role="group" aria-label="Which side you are on"><button data-mode="buy">I’m buying</button><button data-mode="sell">I got an offer</button></div></div></header>
+<main>
+<div class="w top"><div id="pic"></div>
+  <div><div id="form"></div><div class="facts" id="facts"></div><div class="acts" style="margin-top:16px"><button class="main" id="cp">Copy summary</button><button id="keep">Keep this deal</button></div></div></div>
+<section class="w"><h2>The wells</h2><p class="m" id="wsub"></p><div class="wells" id="wells"></div><div class="acts" style="margin-top:12px"><button id="addw">Add a well</button></div>
+  <label class="c" style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="futon">Count wells that haven’t been drilled yet</label><div class="lab" id="fut" hidden></div><p class="m" id="futsay" style="margin-top:10px" hidden></p></section>
+<section class="w two"><div><h2 id="gh">The most to pay</h2><p class="m" id="gsub"></p><div class="scroll" id="grid" style="margin-top:10px"></div></div>
+  <div><h2>Does the check match the acres?</h2><p class="m">Take one line off a check stub. If the decimal on it is lower than the acres say, someone is being underpaid.</p><div class="lab" id="stub"></div><p class="say" id="stubsay" aria-live="polite"></p></div></section>
+<section class="w" id="dealsec" hidden><h2>Deals you’ve kept</h2><p class="m" id="dsub"></p><div class="scroll" id="deals" style="margin-top:10px"></div><div class="acts" style="margin-top:12px"><button id="dcsv">Save as a spreadsheet</button></div></section>
+<div class="set"><div class="w"><h2>Prices, taxes and assumptions</h2>
+  <div class="seg" id="state" role="group" aria-label="State" style="margin-top:14px"><button data-st="TX">Texas</button><button data-st="NM">New Mexico</button><button data-st="other">Other</button></div>
+  <div class="lab" id="assume"></div>
+  <details><summary>Year by year</summary><div class="scroll" id="years"></div></details>
+  <details><summary>How it works, and what it leaves out</summary><div style="max-width:76ch;display:grid;gap:10px"><p>Your share is net mineral acres ÷ unit acres × royalty. Each well’s volumes are multiplied by that share, by price, and then by what’s left after deductions and taxes.</p><p>Wells fade fast, then slowly. Unless you type your own number or paste its history, a well follows a typical shale pattern: down 68% in its first year, easing until it loses 6% a year. That is a rule of thumb. Pasted history beats it.</p><p>Tax rates were checked in December 2026. Texas: <a href="https://comptroller.texas.gov/taxes/crude-oil/">4.6% on oil</a> and <a href="https://comptroller.texas.gov/taxes/natural-gas/">7.5% on gas</a>, plus small clean-up fees. New Mexico: about 8.2% on oil and 9% on gas, adding its school, severance, conservation and local production taxes from <a href="https://www.nmlegis.gov/handouts/LGC%20071526%20Item%201%20--%20LFC%20Staff%20--%20%20Infrastructure%20Funding%20Presentation.pdf">state budget staff figures</a>; the gas figure is from a 2023 table. For any other state, type that state’s rate.</p><p>It leaves out income tax, title problems, leases that pay less, and other liquids sold from the gas. It is an estimate to argue with, not an appraisal or advice.</p></div></details></div></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><textarea id="dx" readonly aria-labelledby="dt"></textarea><div class="acts"><button class="main" id="dc">Copy</button><button id="dz">Close</button></div></dialog>
+<dialog id="fdlg" aria-labelledby="ft"><h2 id="ft">Paste its production</h2><p class="m" style="margin-top:6px">One month per line: date, oil, gas. State well sites and spreadsheets both work.</p><textarea id="ftx" aria-labelledby="ft" spellcheck="false" placeholder="Jan 2025, 6120, 14800&#10;Feb 2025, 5790, 14100"></textarea><div id="fp" aria-live="polite"></div><div class="acts"><button class="main" id="fuse" disabled>Use this</button><button id="fx">Cancel</button></div></dialog>
+<script id="core">
+const Core=(()=>{
+// State tax on production. Checked December 2026. pct = share of value, per = dollars per barrel or mcf.
+const STATE={TX:{name:'Texas',oil:4.6,gas:7.5,oilPer:.00625,gasPer:.000667},NM:{name:'New Mexico',oil:8.2,gas:9,oilPer:0,gasPer:0},other:{name:'Somewhere else',oil:7,gas:7,oilPer:0,gasPer:0}};
+const DEF={mode:'buy',name:'Sample interest',price:65000,acres:'10',unit:640,roy:'3/16',dec:'',wells:[{name:'Well 1H',oil:6400,gas:15200,age:2,fall:null},{name:'Well 2H',oil:3000,gas:9100,age:4.5,fall:null},{name:'Old vertical',oil:240,gas:400,age:22,fall:null}],oilP:65,gasP:3,ded:15,state:'TX',tax:{oil:4.6,gas:7.5,oilPer:.00625,gasPer:.000667},prop:0,years:30,lag:2,target:15,fut:{on:false,n:2,chance:50,start:24,oil:16000,gas:28000}};
+const B=1.1,FIRST=.68,FLOOR=.06;// a typical shale curve: down 68% in year one, easing off to 6% a year
+function frac(s){s=String(s??'').trim().toLowerCase().replace(/[¼½¾⅛⅜⅝⅞]/g,c=>' '+({'¼':'1/4','½':'1/2','¾':'3/4','⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8'})[c]).replace(/,/g,'').trim();if(!s)return NaN;
+  const one=t=>{t=t.trim().replace(/\s*(?:acres?|ac\.?|nma)$/,'');let m;if((m=t.match(/^(\d*\.?\d+)\s*%$/)))return m[1]/100;if((m=t.match(/^(?:(\d+)\s+)?(\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/))&&+m[3])return(+m[1]||0)+m[2]/m[3];return/^(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
+  return s.split(/\s*(?:×|\*|\bx\b|\bof\b)\s*/).reduce((a,t)=>a*one(t),1)}
+const royalty=s=>{const v=frac(s);return v>1&&v<=100?v/100:v};
+const decimal=S=>{const d=frac(S.dec);if(S.dec!==''&&d>0)return d;const a=frac(S.acres),r=royalty(S.roy);return a>0&&S.unit>0&&r>0?a/S.unit*r:NaN};
+const nominal=(de,b)=>de<=0?0:b<1e-6?-Math.log(1-de):((1-de)**-b-1)/b;
+const typical=age=>{const d0=nominal(FIRST,B),d=d0/(1+B*d0*Math.max(0,age));return Math.max(FLOOR,1-(1+B*d)**(-1/B))};
+// rate at t years from now relative to now: hyperbolic, then steady once the yearly fall eases to the floor
+function curve(de,b=B,floor=FLOOR){const d=nominal(de,b),f=-Math.log(1-floor);if(de<=0)return()=>1;if(b<1e-6||-Math.log(1-de)<=f)return t=>(1-de)**t;const ts=(d/f-1)/(b*d),qs=(1+b*d*ts)**(-1/b);return t=>t<=ts?(1+b*d*t)**(-1/b):qs*Math.exp(-f*(t-ts))}
+const fallOf=w=>w.fall===null||w.fall===''||!isFinite(w.fall)?typical(+w.age||0):Math.min(.95,Math.max(0,w.fall/100));
+// what reaches you from one barrel and one mcf
+function net(S,oilP=S.oilP,gasP=S.gasP){const t=S.tax,p=1-S.prop/100;const g=gasP*(1-S.ded/100);return{oil:Math.max(0,oilP*(1-t.oil/100)-t.oilPer)*p,gas:Math.max(0,g*(1-t.gas/100)-t.gasPer)*p}}
+function run(S,k=1){const n=Math.round(S.years*12),u=net(S,S.oilP*k,S.gasP*k),d=decimal(S),base=new Float64Array(n),fut=new Float64Array(n),oil=new Float64Array(n),gas=new Float64Array(n);
+  for(const w of S.wells){const c=curve(fallOf(w)),own=frac(w.dec),dd=w.dec&&own>0?own:d;for(let m=0;m<n;m++){const q=c((m+.5)/12),o=(+w.oil||0)*q*dd,g=(+w.gas||0)*q*dd;oil[m]+=o;gas[m]+=g;base[m]+=o*u.oil+g*u.gas}}
+  const f=S.fut,c=curve(FIRST);for(let m=Math.max(0,Math.round(f.start));m<n;m++){const q=c((m-f.start)/12)*f.n*f.chance/100*d;fut[m]=(f.oil*u.oil+f.gas*u.gas)*q}
+  const all=f.on?base.map((x,i)=>x+fut[i]):base;return{base,fut,all,oil,gas,d,n}}
+const pv=(cf,rate,lag=0)=>{const v=(1+rate)**(-1/12);let s=0,f=v**(lag+1);for(let i=0;i<cf.length;i++){s+=cf[i]*f;f*=v}return s};
+const sum=a=>{let s=0;for(const x of a)s+=x;return s};
+function irr(cf,price,lag=0){if(!(price>0))return NaN;if(sum(cf)<=price)return sum(cf)<=0?-1:(()=>{let a=-.95,b=0;for(let i=0;i<70;i++){const m=(a+b)/2;pv(cf,m,lag)>price?a=m:b=m}return(a+b)/2})();let a=0,b=20;if(pv(cf,b,lag)>price)return Infinity;for(let i=0;i<80;i++){const m=(a+b)/2;pv(cf,m,lag)>price?a=m:b=m}return(a+b)/2}
+function payback(cf,price,lag=0){let s=0;for(let i=0;i<cf.length;i++){if(s+cf[i]>=price)return i+(price-s)/cf[i]+lag;s+=cf[i]}return Infinity}
+function analyse(S){const r=run(S),cf=r.all,t=S.target/100,worth=pv(cf,t,S.lag),out={...r,worth,irr:irr(cf,S.price,S.lag),pay:payback(cf,S.price,S.lag),total:sum(cf),month:r.base[0]||0,first:sum(cf.slice(0,12)),basePV:pv(r.base,t,S.lag),futPV:pv(r.fut,t,S.lag),pv:Object.fromEntries([10,15,20,25].map(x=>[x,pv(cf,x/100,S.lag)]))};
+  out.multiple=S.price/out.month;const a=frac(S.acres),ry=royalty(S.roy);out.perAcre=S.dec===''?S.price/a:NaN;out.perRoyalty=S.dec===''?S.price/(a*ry*8):NaN;
+  // how far prices could move before the return drops to the target
+  if(worth>0){let lo=0,hi=5;const f=k=>pv(run(S,k).all,t,S.lag)-S.price;if(f(hi)<0)out.need=Infinity;else{for(let i=0;i<40;i++){const m=(lo+hi)/2;f(m)<0?lo=m:hi=m}out.need=(lo+hi)/2}}else out.need=Infinity;
+  out.years=[];let c=0;for(let y=0;y<S.years;y++){const p=y*12,b=sum(r.base.slice(p,p+12)),f=S.fut.on?sum(r.fut.slice(p,p+12)):0;c+=b+f;out.years.push({y:y+1,base:b,fut:f,sofar:c,oil:sum(r.oil.slice(p,p+12)),gas:sum(r.gas.slice(p,p+12))})}return out}
+const grid=(S,ks=[.7,.85,1,1.15,1.3],rs=[10,15,20,25])=>ks.map(k=>{const cf=run(S,k).all;return{k,oil:S.oilP*k,gas:S.gasP*k,v:rs.map(r=>pv(cf,r/100,S.lag))}});
+// monthly production pasted from a state site or a spreadsheet: a date (optional), oil, gas
+function readHistory(text){const rows=[];const mon='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+  for(const ln of String(text).split(/\r?\n/)){let l=ln.trim();if(!l)continue;let when=null,m;const yr=y=>(y=+y)<100?y+2000:y;
+    if((m=l.match(/^"?([a-z]{3})[a-z]*\.?[\s,\-\/']*(\d{4}|\d{2})\b"?/i))&&mon.includes(m[1].toLowerCase())){when=yr(m[2])*12+mon.indexOf(m[1].toLowerCase());l=l.slice(m[0].length)}
+    else if((m=l.match(/^"?((?:19|20)\d{2})[-\/](\d{1,2})(?:[-\/]\d{1,2})?(?:[T ]\d{2}:\d{2}(?::\d{2})?)?"?(?=[\s,;]|$)/))){when=m[1]*12+(+m[2]-1);l=l.slice(m[0].length)}
+    else if((m=l.match(/^"?(\d{1,2})[-\/](?:\d{1,2}[-\/])?((?:19|20)\d{2}|\d{2})"?(?=[\s,;]|$)/))){when=yr(m[2])*12+(+m[1]-1);l=l.slice(m[0].length)}
+    l=l.replace(/"([^"]*)"/g,(_,q)=>q.replace(/,/g,''));if(/\t|;/.test(l)||/\d,\d{3}(?!\d)/.test(l)&&/\s/.test(l.trim()))l=l.replace(/(\d),(?=\d{3}(?!\d))/g,'$1');
+    const t=l.split(/[\s;,]+/).filter(Boolean),n=t.map(x=>x.replace(/[$]/g,''));if(!n.length||n.some(x=>!/^-?\d*\.?\d+$/.test(x)))continue;rows.push({when,oil:Math.max(0,+n[0]),gas:n.length>1?Math.max(0,+n[1]):0})}
+  if(rows.every(r=>r.when!==null)&&rows.length){rows.sort((a,b)=>a.when-b.when);const w0=rows[0].when;rows.forEach(r=>r.i=r.when-w0)}else rows.forEach((r,i)=>r.i=i);return rows}
+function fit(rows,oilP=65,gasP=3){const v=rows.map(r=>({t:r.i/12,q:r.oil*oilP+r.gas*gasP,...r}));const live=v.filter(r=>r.q>0);if(live.length<6)return{error:'Paste at least 6 months with production in them.'};
+  let pk=live[0];for(const r of live)if(r.q>pk.q)pk=r;let use=live.filter(r=>r.t>=pk.t);if(use.length<6)use=live.slice(-Math.max(6,Math.min(24,live.length)));const t0=use[0].t,T=use[use.length-1].t-t0;
+  let best=null;const wt=r=>.35+.65*((r.t-t0)/(T||1));
+  const tryIt=(b,d)=>{let sw=0,sr=0;const f=use.map(r=>{const x=r.t-t0,l=b<1e-6?-d*x:-Math.log(1+b*d*x)/b,w=wt(r),y=Math.log(r.q)-l;sw+=w;sr+=w*y;return[w,y]}),a=sr/sw;let e=0;for(const[w,y]of f){const z=Math.abs(y-a);e+=w*(z<.4?z*z:.8*z-.16)}e/=sw;const pen=.0004*Math.abs(b-B);if(!best||e+pen<best.s)best={b,d,a,e,s:e+pen}};
+  for(let b=0;b<=1.6001;b+=.1)for(let k=0;k<70;k++)tryIt(b,.01*1.095**k);const b0=best;for(let b=Math.max(0,b0.b-.1);b<=b0.b+.1001;b+=.02)for(let k=-10;k<=10;k++)tryIt(b,b0.d*(1+k*.01));
+  const x=T+1/24,D=best.b<1e-6?best.d:best.d/(1+best.b*best.d*x),q=t=>Math.exp(best.a)*(best.b<1e-6?Math.exp(-best.d*t):(1+best.b*best.d*t)**(-1/best.b)),now=q(x),last=live.slice(-3),val=last.reduce((a,r)=>a+r.q,0)||1,oil=last.reduce((a,r)=>a+r.oil,0)/val*now,gas=last.reduce((a,r)=>a+r.gas,0)/val*now;
+  return{months:live.length,used:use.length,oil:Math.round(oil),gas:Math.round(gas),fall:Math.max(0,1-q(x+1)/now),b:best.b,off:Math.sqrt(best.e),pts:live.map(r=>[r.t,r.q]),line:t=>t<t0?null:q(t-t0),t0,end:x+t0}}
+const stub=(vol,price,share)=>vol>0&&price>0&&share>0?share/(vol*price):NaN;
+return{DEF,STATE,frac,royalty,decimal,nominal,typical,curve,fallOf,net,run,pv,irr,payback,analyse,grid,readHistory,fit,stub,sum}})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const clone=o=>JSON.parse(JSON.stringify(o)),n0=x=>Math.round(x).toLocaleString('en-US'),money=x=>(x<0?'−$':'$')+n0(Math.abs(x)),cents=x=>'$'+x.toFixed(2),pct=(x,d=0)=>(x*100).toFixed(d)+'%',num=v=>{const s=String(v??'').replace(/[$,%\s]/g,'');return s===''?NaN:+s};
+// round a price the way a person would say it
+const round=x=>{const p=10**Math.max(0,Math.floor(Math.log10(Math.max(1,x)))-2);return Math.round(x/p)*p};
+const span=m=>{if(!isFinite(m))return'never';m=Math.max(1,Math.round(m));const y=Math.floor(m/12),r=m%12;return[y&&`${y} year${y>1?'s':''}`,r&&`${r} month${r>1?'s':''}`].filter(Boolean).join(' ')};
+let S=clone(Core.DEF),A,deals=[],dl=null,ST={vol:'',price:'',share:''},stored=true,sample=true,fitFor=null,fitted=null;
+const KEY='offer-check-1',DK='offer-check-deals-1';
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+function show(t,x){$('dt').textContent=t;$('dx').value=x;$('dlg').showModal();$('dx').select()}
+async function copy(t,n){try{await navigator.clipboard.writeText(t);toast('Copied '+n)}catch{show('Copy this',t)}}
+async function save(name,text){if(dl){try{await dl.save({filename:name,data:text});toast('Saved '+name)}catch(e){if(e?.code!=='declined')show(name,text)}return}if(window.claude)return show(name+' (copy into a file)',text);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();toast('Saved '+name)}
+window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+
+/* the picture: each layer of rock is a year, each bar is that year's income */
+const ROCK=['#6b5a47','#5e5348','#574a3d','#4d4c49','#514539','#454440','#473d34','#3d3d3b','#3f372f','#363634','#38312a','#30302f','#322c26','#2b2b2a','#2d2823','#262625','#28241f','#222221'];
+function picture(){const CW=$('pic').clientWidth||800,small=CW<560,ys=A.years,top=small?116:150,mx=Math.max(1,...ys.map(y=>y.base+y.fut));let N=ys.length;const vis=ys.filter(y=>(y.base+y.fut)/mx>.012).length;N=Math.max(4,Math.min(small?13:15,vis,ys.length));const rest=ys.slice(N),rh=small?29:30,flag=S.price>0,inN=A.pay/12<=N,fi=flag?(inN?Math.floor(A.pay/12-1e-9)+1:N+(rest.length?1:0)):99,at=i=>top+(i>=fi?i+1:i)*rh,rows=N+(rest.length?1:0)+(flag?1:0),H=top+rows*rh+14,wx=small?84:128,right=small?14:92,room=CW-wx-16-right-(small?72:84),pay=A.pay/12;
+  const wave=(y,i,a=2.6)=>{let d='';for(let x=0;x<=CW+40;x+=40)d+=`${x?'L':'M'}${x} ${(y+Math.sin(x/97+i*1.7)*a+Math.sin(x/41+i*2.9)*a*.4).toFixed(1)}`;return d};
+  let s=`<svg viewBox="0 0 ${CW} ${H}" role="img" aria-label="Income by year, drawn as a well going down through layers of rock. ${esc(ys.slice(0,5).map(y=>`Year ${y.y}: ${money(y.base+y.fut)}`).join(', '))}. ${isFinite(A.pay)?'Paid back in '+span(A.pay):'Never paid back'}."><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient><pattern id="sand" width="22" height="14" patternUnits="userSpaceOnUse"><g fill="#fff" opacity=".07"><circle cx="3" cy="4" r="1"/><circle cx="13" cy="9" r="1.2"/><circle cx="19" cy="2" r=".8"/></g></pattern><pattern id="shale" width="34" height="9" patternUnits="userSpaceOnUse"><path d="M0 3h15M18 7h13" stroke="#fff" stroke-width=".9" opacity=".07"/></pattern><pattern id="ha" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff" opacity=".12"/><rect width="2.6" height="7" fill="#ffd27a"/></pattern><linearGradient id="pipe" x1="0" x2="1"><stop offset="0" stop-color="#5d646b"/><stop offset=".4" stop-color="#d9dee2"/><stop offset="1" stop-color="#555b61"/></linearGradient></defs>`;
+  // sky, sun, mesas
+  s+=`<rect width="${CW}" height="${top+6}" fill="url(#sky)"/><circle cx="${CW*.74}" cy="${top*.5}" r="${small?20:27}" style="fill:var(--sun)"/><path d="M0 ${top}V${top-26}l${CW*.1} -4 14 -20h${CW*.12}l16 21 ${CW*.16} 6 12 -14h${CW*.07}l13 15 ${CW*.2} 3 20 -31h${CW*.13}l18 30L${CW} ${top-18}V${top}z" style="fill:var(--mesa1)"/><path d="M0 ${top}V${top-9}l${CW*.24} -5 ${CW*.21} 5 14 -13h${CW*.09}l16 14 ${CW*.22} -5L${CW} ${top-8}V${top}z" style="fill:var(--mesa2)"/>`;
+  // rock
+  for(let i=0;i<rows;i++){const y=top+i*rh;s+=`<path d="${wave(y,i,i?2.6:1.6)}V${H}H0Z" fill="${ROCK[Math.min(i,ROCK.length-1)]}"/><path d="${wave(y,i,i?2.6:1.6)}V${H}H0Z" fill="url(#${i%3===1?'shale':'sand'})"/>`}s+=`<path d="${wave(top,0,1.6)}" fill="none" stroke-width="6" style="stroke:var(--grass)"/>`;
+  // the hole
+  s+=`<rect x="${wx-9}" y="${top}" width="18" height="${H-top}" fill="#14110e"/><rect x="${wx-5}" y="${top-4}" width="10" height="${H-top+4}" fill="url(#pipe)"/>`;
+  // pumpjack, its rod straight above the hole
+  const k=small?.78:1.04;s+=`<g transform="translate(${wx} ${top+1}) scale(${k})" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="66" cy="1" rx="86" ry="4" fill="#000" opacity=".22"/><rect x="38" y="-5" width="92" height="6" fill="#3b3a38"/><path d="M50 -4L64 -76L80 -4M54 -26h20M58 -48h12" fill="none" stroke="#c8412b" stroke-width="5"/><rect x="100" y="-27" width="24" height="22" rx="2" fill="#4a4a48"/>
+    <g style="transform-origin:112px -20px" class="crank"><circle cx="112" cy="-20" r="5" fill="#222"/><path d="M112 -20l13 0" stroke="#222" stroke-width="7"/><path d="M121 -31q12 11 0 22z" fill="#2c2b29"/></g>
+    <g class="rod"><path d="M0 -44V-4" stroke="#1d1b19" stroke-width="2"/></g>
+    <g style="transform-origin:64px -78px" class="nod"><path d="M8 -80L120 -76" stroke="#c8412b" stroke-width="8"/><path d="M17 -97q-26 17 -9 41l11 -4 1 -33z" fill="#a83521"/><path d="M118 -77L118 -32" stroke="#3b3a38" stroke-width="3.500"/><circle cx="64" cy="-78" r="5" fill="#3b3a38"/></g><rect x="-7" y="-9" width="14" height="10" fill="#6a7077"/><rect x="-11" y="-3" width="22" height="4" fill="#474c51"/></g>`;
+  // years
+  const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" fill="#fff" font-size="15" font-weight="600" ${o}>${t}</text>`,bar=(x,y,w,f)=>w>0?`<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${rh-11}" fill="${f}"/>`:'';
+  for(let i=0;i<N;i++){const y=ys[i],by=at(i)+7,x0=wx+16,b=y.base/mx*room,f=y.fut/mx*room,sh=Math.max(0,Math.min(1,pay-i)),cut=isFinite(pay)?b*sh:b;s+=T(wx-20,by+15,small?`Yr ${y.y}`:`Year ${y.y}`,'text-anchor="end"')+`<path d="M${wx+9} ${by+(rh-11)/2}h7" stroke="#14110e" stroke-width="5"/>`+bar(x0,by,Math.max(1.5,cut),'#e6ddcf')+bar(x0+cut,by,b-cut,'#ffb21a')+bar(x0+b,by,f,'url(#ha)')+T(x0+b+f+8,by+15,money(y.base+y.fut));if(!small)s+=T(CW-14,by+15,S.price>0?`${Math.min(999,Math.round(y.sofar/S.price*100))}%`:'','text-anchor="end" opacity=".82"')}
+  if(rest.length){const y=at(N)+7,t=rest.reduce((a,r)=>a+r.base+r.fut,0);s+=T(wx-20,y+15,small?'Later':`${N+1} to ${ys.length}`,'text-anchor="end"')+T(wx+24,y+15,`${money(t)} in all`);if(!small)s+=T(CW-14,y+15,S.price>0?`${Math.min(999,Math.round(ys[ys.length-1].sofar/S.price*100))}%`:'','text-anchor="end" opacity=".82"')}
+  if(!small)s+=`<text x="${CW-14}" y="${top-12}" text-anchor="end" font-size="15" font-weight="700" fill="#1a1207" stroke="#fff" stroke-opacity=".55" stroke-width="3" paint-order="stroke">Price paid back</text>`;
+  // where the money is back
+  if(flag){const py=top+fi*rh+rh/2+1,lab=isFinite(pay)?`Paid back: ${span(A.pay)}`:`Not paid back in ${S.years} years`,lw=lab.length*8.4+24;s+=`<path d="M0 ${py}H${CW}" stroke="#fff" stroke-width="2" stroke-dasharray="7 5"/><rect x="${wx+16}" y="${py-13}" width="${lw}" height="26" fill="#fff"/><text x="${wx+16+lw/2}" y="${py+5.5}" text-anchor="middle" font-size="16" font-weight="800" fill="#1a1207">${lab}</text>`}
+  $('pic').innerHTML=s+'</svg>'}
+
+const row=(k,l,v,hint='',big)=>`<label class="row${big?' big':''}"><span>${l}${hint?`<small>${hint}</small>`:''}</span><input data-k="${k}" value="${esc(v)}" inputmode="${['acres','roy','dec'].includes(k)?'text':'decimal'}" autocomplete="off"></label>`;
+function form(){$('form').innerHTML=row('price',S.mode==='buy'?'Asking price':'The offer','$'+n0(S.price),'',1)+row('acres','Net mineral acres',S.acres,'Or a fraction, like 1/2 of 20')+row('unit','Acres in the unit',n0(S.unit),'On the division order')+row('roy','Royalty in the lease',S.roy,'3/16, 25% or 0.2')+row('dec','Decimal, if you know it',S.dec,'Replaces the three above')+row('target','Return wanted, % a year',S.target);$('fut').innerHTML=[['n','How many wells','2'],['chance','Chance each gets drilled, %'],['start','Months until the first check'],['oil','Oil in its first month, barrels'],['gas','Gas in its first month, mcf']].map(([k,l])=>`<label>${l}<input data-fu="${k}" inputmode="decimal" value="${n0(S.fut[k])}"></label>`).join('')}
+function wells(){$('wells').innerHTML=S.wells.map((w,i)=>`<div class="well"><label><span>Well</span><input data-w="${i}" data-p="name" aria-label="Name of well ${i+1}" value="${esc(w.name)}"></label>${[['oil','Oil last month, barrels',n0(w.oil||0)],['gas','Gas last month, mcf',n0(w.gas||0)],['age','Years on line',w.age],['fall','Falls next year, %',Math.round(Core.fallOf(w)*100)]].map(([p,l,v])=>`<label><span>${l}</span><input data-w="${i}" data-p="${p}" aria-label="${l}, ${esc(w.name)}" inputmode="decimal" value="${esc(v)}"></label>`).join('')}<div class="acts" style="flex-wrap:nowrap"><button data-hist="${i}" class="txt">Paste history</button><button data-delw="${i}" class="txt" aria-label="Remove ${esc(w.name)}">Remove</button></div></div>`).join('')||'<p style="padding:14px 0">No wells yet. Add one, or count future wells below.</p>'}
+function assume(){const f=[['oilP','Oil price, $ a barrel',S.oilP.toFixed(2),'Best source: the last check'],['gasP','Gas price, $ an mcf',S.gasP.toFixed(2),'Before deductions'],['ded','Taken out of gas, %',S.ded,'Gathering and processing'],['tax.oil','State tax on oil, %',S.tax.oil,''],['tax.gas','State tax on gas, %',S.tax.gas,''],['prop','County property tax, % of income',S.prop,'Last bill ÷ last year’s income'],['years','Years to count',S.years,''],['lag','Months until the first check',S.lag,'']];$('assume').innerHTML=f.map(([k,l,v,h])=>`<label>${l}<input data-k="${k}" inputmode="decimal" value="${esc(v)}">${h?`<small>${h}</small>`:''}</label>`).join('');document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===S.state))}
+function stubs(){$('stub').innerHTML=[['vol','Well volume'],['price','Price'],['share','Your part, before taxes']].map(([k,l])=>`<label>${l}<input data-s="${k}" inputmode="decimal" value="${esc(ST[k])}" placeholder="${{vol:'6,400',price:'65.00',share:'1,180'}[k]}"></label>`).join('')}
+function stubSay(){const d=Core.stub(num(ST.vol),num(ST.price),num(ST.share)),own=Core.frac(S.acres)/S.unit*Core.royalty(S.roy);let t='';if(d>0){t=`The check pays on <b>${d.toFixed(8)}</b>.`;if(own>0){const r=d/own-1;t+=Math.abs(r)<.01?` Your acres say ${own.toFixed(8)}. They match.`:` Your acres say <b>${own.toFixed(8)}</b>, so the check is ${pct(Math.abs(r),Math.abs(r)<.1?1:0)} ${r<0?'short. Ask the operator for the division order and how they got the decimal.':'more than your acres say. Check the acres and royalty before you pay for them.'}`}}$('stubsay').innerHTML=t}
+
+function words(){const irr=A.irr,ok=irr>=S.target/100,P=money(S.price),bad=!(A.d>0),none=!A.total;let h,b;
+  if(bad){h='What’s your share?';b='Type the acres, the unit size and the royalty, or the decimal from a check stub.'}
+  else if(none){h='No income yet';b='Add a well, or count the wells that haven’t been drilled.'}
+  else if(S.mode==='buy'){h=!(S.price>0)?`Worth about ${money(round(A.worth))}`:A.total<S.price?`At ${P}, you never get it all back`:irr>5?`At ${P}, it pays back almost at once`:`Pay ${P}, earn ${pct(irr,irr<.1?1:0)} a year`;b=(A.total<S.price?`The wells pay about ${money(round(A.total))} over ${S.years} years. `:isFinite(A.pay)&&S.price>0?`You have your money back in ${span(A.pay)}. `:'')+`To earn ${S.target}% a year, ${ok||!(S.price>0)?'you could pay up to':'pay no more than'} ${money(round(A.worth))}.`}
+  else{const m=A.multiple;h=!(S.price>0)?`Worth about ${money(round(A.worth))}`:isFinite(m)?`This offer is ${m<24?Math.round(m)+' months':(m/12).toFixed(1).replace('.0','')+' years'} of today’s checks`:`This offer is ${P}`;const diff=A.worth-S.price;b=`Kept, it should pay about ${money(round(A.total))} over ${S.years} years, if prices hold. A buyer who wants ${S.target}% a year could pay ${money(round(A.worth))}${S.price>0&&Math.abs(diff)>S.price*.02?`, ${money(round(Math.abs(diff)))} ${diff>0?'more':'less'} than this`:''}.`}
+  $('head').textContent=h;$('sub').textContent=b+(sample?' These are made-up sample numbers. Type over them.':'');return[h,b]}
+function cushion(){const n=A.need;if(!(S.price>0)||!isFinite(n))return['Room for prices to fall','none'];return n<=1?['Room for prices to fall',pct(1-n)]:[`Prices must rise, to earn ${S.target}%`,pct(n-1)]}
+function facts(){const c=cushion(),r=[['Your decimal',A.d>0?A.d.toFixed(8):'–'],['This month’s check, about',money(A.month)],['Price in months of checks',S.price>0&&isFinite(A.multiple)?n0(A.multiple):'–'],c,...(isFinite(A.perAcre)&&S.price>0?[['Per net mineral acre',money(A.perAcre)],['Per royalty acre, at 1/8',money(A.perRoyalty)]]:[])];$('facts').innerHTML=r.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+function tables(){const g=Core.grid(S);$('gh').textContent=S.mode==='buy'?'The most to pay':'What a buyer could pay';$('gsub').textContent=`Across: the return a buyer wants each year. Down: where prices go and stay. ${S.price>0?`Green is ${money(S.price)} or more.`:''}`;
+  $('grid').innerHTML=`<table><tr><th>Oil<span class="h"> / gas</span></th>${[10,15,20,25].map(r=>`<th>${r}%</th>`).join('')}</tr>${g.map(r=>`<tr><td>${cents(r.oil)}<span class="h"> / ${cents(r.gas)}</span></td>${r.v.map((v,i)=>`<td class="${v>=S.price&&S.price>0?'ok':''}${r.k===1&&[10,15,20,25][i]===S.target?' at':''}">${money(round(v))}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('years').innerHTML=`<table><tr><th>Year</th><th>Your oil, bbl</th><th>Your gas, mcf</th><th>Income</th>${S.fut.on?'<th>Future wells</th>':''}<th>So far</th></tr>${A.years.map(y=>`<tr><td>${y.y}</td><td>${n0(y.oil)}</td><td>${n0(y.gas)}</td><td>${money(y.base)}</td>${S.fut.on?`<td>${money(y.fut)}</td>`:''}<td>${money(y.sofar)}</td></tr>`).join('')}</table>`;
+  $('wsub').textContent=`Whole-well numbers from the last full month. ${A.month?`At your share they bring about ${money(A.month)} a month after taxes.`:''}`;$('futon').checked=S.fut.on;$('fut').hidden=$('futsay').hidden=!S.fut.on;if(S.fut.on)$('futsay').textContent=`Of the ${money(round(A.worth))}, ${money(round(A.futPV))} comes from wells nobody has drilled. The wells there now are worth ${money(round(A.basePV))}.`}
+function kept(){$('dealsec').hidden=!deals.length;$('dsub').textContent=stored?'Best return first. Kept in this browser.':'Best return first. Kept until you close this page, so save the spreadsheet.';$('deals').innerHTML=`<table><tr><th>Deal</th><th>Price</th><th>A year</th><th>Paid back</th><th>Worth at ${S.target}%</th><th></th></tr>${deals.map((d,i)=>({d,i,a:Core.analyse({...d,target:S.target})})).sort((x,y)=>y.a.irr-x.a.irr).map(({d,i,a})=>`<tr><td><b>${esc(d.name)}</b></td><td>${money(d.price)}</td><td>${isFinite(a.irr)?pct(a.irr):'–'}</td><td>${span(a.pay)}</td><td>${money(round(a.worth))}</td><td><button class="txt" data-open="${i}">Open</button> <button class="txt" data-drop="${i}" aria-label="Remove ${esc(d.name)}">Remove</button></td></tr>`).join('')}</table>`}
+function draw(all){A=Core.analyse(S);words();picture();facts();tables();stubSay();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));if(all){form();wells();assume();stubs();kept()}try{localStorage.setItem(KEY,JSON.stringify({S,ST,sample}));localStorage.setItem(DK,JSON.stringify(deals))}catch{stored=false}}
+const mine=()=>{sample=false};
+const LIM={price:[0,1e10],unit:[.01,1e6],target:[1,100],oilP:[0,1000],gasP:[0,200],ded:[0,100],'tax.oil':[0,60],'tax.gas':[0,60],prop:[0,60],years:[1,50],lag:[0,36]};
+// typing updates the answer straight away; leaving the box tidies it
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;t.setCustomValidity?.('');
+  if(d.k){const k=d.k;if(['acres','roy','dec'].includes(k)){const v=k==='roy'?Core.royalty(t.value):Core.frac(t.value);if(t.value.trim()!==''&&!(v>0)&&k!=='acres'&&k!=='roy')return;S[k]=t.value.trim()}else{const v=num(t.value),[a,b]=LIM[k];if(!(v>=a&&v<=b))return;if(k.startsWith('tax.'))S.tax[k.slice(4)]=v;else S[k]=k==='years'?Math.round(v):v}mine();draw()}
+  else if(d.w!==undefined){const w=S.wells[d.w];if(d.p==='name')w.name=t.value;else{const v=num(t.value);if(!(v>=0)||d.p==='fall'&&v>95)return;w[d.p]=v;if(d.p==='age')w.fall=null}mine();draw();if(d.p==='age'){const f=document.querySelector(`[data-w="${d.w}"][data-p=fall]`);if(f)f.value=Math.round(Core.fallOf(w)*100)}}
+  else if(d.fu){const v=num(t.value);if(!(v>=0)||d.fu==='chance'&&v>100)return;S.fut[d.fu]=v;mine();draw()}
+  else if(d.s){ST[d.s]=t.value;stubSay()}
+  else if(t.id==='ftx')preview()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(t.id==='futon'){S.fut.on=t.checked;mine();return draw()}
+  if(d.k||d.w!==undefined||d.fu){const k=d.k,v=k==='roy'?Core.royalty(t.value):['acres','dec'].includes(k)?Core.frac(t.value):num(t.value);if(d.p!=='name'&&t.value.trim()!==''&&Number.isNaN(v))toast('I can’t read that number.');else if(k&&LIM[k]&&!(v>=LIM[k][0]&&v<=LIM[k][1]))toast(`That needs to be between ${n0(LIM[k][0])} and ${n0(LIM[k][1])}.`);
+    setTimeout(()=>{const a=document.activeElement,s=a?.dataset&&(a.dataset.k?`[data-k="${a.dataset.k}"]`:a.dataset.w!==undefined?`[data-w="${a.dataset.w}"][data-p="${a.dataset.p}"]`:a.dataset.fu?`[data-fu="${a.dataset.fu}"]`:null);form();wells();assume();if(s){const x=document.querySelector(s);x?.focus();x?.select?.()}})}
+  if(d.k==='target')kept()});
+function summary(){const[h,b]=words(),c=cushion();return[S.name&&S.name!=='Sample interest'?S.name:null,h+'.',b,'',`${S.dec!==''?`Decimal ${A.d.toFixed(8)}`:`${S.acres} net mineral acres, ${n0(S.unit)}-acre unit, ${S.roy} royalty (decimal ${A.d.toFixed(8)})`}`,`This month's check: about ${money(A.month)} from ${S.wells.length} well${S.wells.length===1?'':'s'}`,isFinite(A.perAcre)&&S.price>0?`${money(A.perAcre)} per net mineral acre, ${n0(A.multiple)} months of checks`:null,`${c[0]}: ${c[1]}`,S.fut.on?`Includes ${money(round(A.futPV))} for wells not drilled yet`:'Counts only wells already producing',`Assumes ${cents(S.oilP)} oil and ${cents(S.gasP)} gas. An estimate, not an appraisal.`].filter(x=>x!==null).join('\n')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.mode){S.mode=d.mode;draw(1)}
+  else if(d.st){S.state=d.st;const t=Core.STATE[d.st];S.tax={oil:t.oil,gas:t.gas,oilPer:t.oilPer,gasPer:t.gasPer};draw();assume();if(d.st==='other')toast('Type that state’s tax rates.')}
+  else if(d.delw!==undefined){S.wells.splice(+d.delw,1);mine();draw();wells()}
+  else if(d.hist!==undefined){fitFor=+d.hist;fitted=null;$('ft').textContent=`Paste production for ${S.wells[fitFor].name||'this well'}`;$('ftx').value='';$('fp').innerHTML='';$('fuse').disabled=true;$('fdlg').showModal();$('ftx').focus()}
+  else if(d.open!==undefined){const x=deals[+d.open];S=clone({...x,target:S.target});sample=false;draw(1);scrollTo({top:0,behavior:'smooth'});toast('Opened '+x.name)}
+  else if(d.drop!==undefined){const x=deals.splice(+d.drop,1)[0];draw();kept();toast('Removed '+x.name)}});
+$('addw').addEventListener('click',()=>{S.wells.push({name:`Well ${S.wells.length+1}`,oil:0,gas:0,age:1,fall:null});mine();draw();wells();const i=document.querySelector(`[data-w="${S.wells.length-1}"][data-p=oil]`);i.focus();i.select()});
+$('cp').addEventListener('click',()=>copy(summary(),'the summary'));
+$('keep').addEventListener('click',()=>{const def=S.name&&S.name!=='Sample interest'?S.name:`Deal ${deals.length+1}`,i=deals.findIndex(d=>d.name===S.name);if(i>=0&&S.name!=='Sample interest'){deals[i]=clone(S);draw();kept();return toast('Updated '+S.name)}S.name=def;deals.push(clone(S));draw();kept();rename(deals.length-1)});
+function rename(i){const c=[...$('deals').querySelectorAll('tr')].find(r=>r.querySelector(`[data-open="${i}"]`))?.cells[0];if(!c)return;c.innerHTML=`<input aria-label="Name this deal" value="${esc(deals[i].name)}" style="min-width:150px">`;const x=c.firstChild;x.focus();x.select();const done=()=>{if(!deals[i])return;const v=x.value.trim()||deals[i].name;deals[i].name=v;S.name=v;draw();kept()};x.addEventListener('blur',done,{once:true});x.addEventListener('keydown',e=>{if(e.key==='Enter')x.blur()})}
+$('dcsv').addEventListener('click',()=>save('mineral-deals.csv',['Deal,Price,Decimal,Net mineral acres,Price per acre,Monthly check,Return a year %,Months to pay back,Worth at '+S.target+'%,Oil price,Gas price',...deals.map(d=>{const a=Core.analyse({...d,target:S.target});return[d.name,d.price,a.d.toFixed(8),d.dec===''?Core.frac(d.acres):'',isFinite(a.perAcre)?Math.round(a.perAcre):'',Math.round(a.month),isFinite(a.irr)?(a.irr*100).toFixed(1):'',isFinite(a.pay)?Math.round(a.pay):'',Math.round(a.worth),d.oilP,d.gasP].map(q).join()})].join('\n')));
+function preview(){const r=Core.readHistory($('ftx').value);$('fuse').disabled=true;fitted=null;if(!r.length){$('fp').innerHTML=$('ftx').value.trim()?'<p>No numbers found yet.</p>':'';return}const f=Core.fit(r,S.oilP,S.gasP);if(f.error){$('fp').innerHTML=`<p>${r.length} month${r.length===1?'':'s'} read. ${f.error}</p>`;return}fitted={...f,age:Math.round((f.pts[f.pts.length-1][0]+1/12)*10)/10};
+  const W=640,H=170,X=Math.max(...f.pts.map(p=>p[0]))+2,Y=Math.max(...f.pts.map(p=>p[1]))*1.06,x=t=>10+t/X*(W-20),y=v=>H-8-v/Y*(H-20);let d='';for(let t=f.t0;t<=X;t+=X/120)d+=`${d?'L':'M'}${x(t).toFixed(1)} ${y(f.line(t)).toFixed(1)}`;
+  $('fp').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Months of production with the fitted curve and two years ahead"><rect x="${x(f.end)}" width="${W-x(f.end)}" height="${H}" fill="var(--gold)" opacity=".16"/><path d="${d}" fill="none" stroke="#d68a00" stroke-width="3" vector-effect="non-scaling-stroke"/>${f.pts.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3" fill="currentColor"/>`).join('')}</svg><p><b>${f.months} months read.</b> Now about ${n0(f.oil)} barrels and ${n0(f.gas)} mcf a month, falling ${pct(f.fall)} over the next year.${f.off>.25?' The months jump around a lot, so treat this as rough.':''}</p>`;$('fuse').disabled=false}
+$('fuse').addEventListener('click',()=>{if(!fitted)return;const w=S.wells[fitFor];Object.assign(w,{oil:fitted.oil,gas:fitted.gas,fall:Math.round(fitted.fall*1000)/10,age:Math.max(+w.age||0,fitted.age)});$('fdlg').close();mine();draw();wells();toast(`${w.name} now follows its own history.`)});$('fx').addEventListener('click',()=>$('fdlg').close());
+$('dc').addEventListener('click',async()=>{$('dx').select();try{await navigator.clipboard.writeText($('dx').value);toast('Copied')}catch{toast('Selected. Press Ctrl+C or Cmd+C')}});$('dz').addEventListener('click',()=>$('dlg').close());
+let lw=0;new ResizeObserver(()=>{const w=$('pic').clientWidth;if(A&&w!==lw){lw=w;picture()}}).observe($('pic'));
+const good=s=>s&&typeof s==='object'&&Array.isArray(s.wells)&&s.tax&&s.fut;
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,ST,deals,sample}));
+const boot=d=>{let x=d;if(!good(x?.S)){x=null;try{x=JSON.parse(localStorage.getItem(KEY))}catch{stored=false}}try{deals=d?.deals||JSON.parse(localStorage.getItem(DK))||[]}catch{deals=[]}deals=deals.filter(good);if(good(x?.S)){S={...clone(Core.DEF),...x.S};ST=x.ST||ST;sample=!!x.sample}draw(1);window.__offer={get S(){return S},get A(){return A}}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

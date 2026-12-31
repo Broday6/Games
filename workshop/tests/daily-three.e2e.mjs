@@ -1,0 +1,27 @@
+import {open} from './browser.mjs';
+import {ok, eq, near, done} from './lib.mjs';
+const p = await open('daily-three'), t = s => p.textContent(s), g = (f, a) => p.evaluate(f, a), all = () => p.waitForFunction(() => __golf.holes.filter(Boolean).length === 3, null, {timeout: 60000}), still = () => p.waitForFunction(() => ['aim', 'in'].includes(__golf.phase), null, {timeout: 20000});
+await all(); eq(await g(() => __golf.phase), 'aim', 'ready to putt'); ok(/Hole 1/.test(await t('#at')), 'hole 1');
+{ // pull back down and right: the ball goes up and left, as far as the drag says
+  const a = await g(() => ({b: [__golf.b.x, __golf.b.y], rot: __golf.V.rot})); await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(660, 302, {steps: 3}); await p.mouse.up(); await p.waitForTimeout(60); eq(await g(() => __golf.n), 1, 'a drag putts'); await still(); const b = await g(() => [__golf.b.x, __golf.b.y]); ok(b[0] !== a.b[0] || b[1] !== a.b[1], 'the ball moved');
+  await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(700, 340, {steps: 3}); await p.keyboard.press('Escape'); await p.mouse.up(); await p.waitForTimeout(50); eq(await g(() => __golf.n), 1, 'Escape puts it back'); await p.mouse.click(500, 300); eq(await g(() => __golf.n), 1, 'a click alone does nothing'); }
+{ // reloading does not undo a stroke
+  const b = await g(() => [__golf.b.x, __golf.b.y]); await p.reload(); await all(); eq(await g(() => [__golf.n, __golf.b.x, __golf.b.y]), [1, ...b], 'reload keeps the stroke and the ball'); }
+await p.locator('#cv').focus(); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.waitForTimeout(60); eq(await g(() => __golf.n), 2, 'keys putt too'); await still();
+// the computer's shots work in the page exactly as in the solver
+const play = async () => { const shots = await g(() => __golf.h.shots); for (const s of shots) { await still(); await g(s => { __golf.gt = s[2]; __golf.putt(s[0], s[1]); }, s); await p.waitForTimeout(40); } await still(); };
+await p.evaluate(() => { localStorage.clear(); }); await g(() => { __golf.S.cur = null; __golf.S.rounds = {}; __golf.open(__golf.S.x || new Date().toLocaleDateString('en-CA'), true); }); await all();
+for (let i = 0; i < 3; i++) { await play(); eq(await g(() => __golf.phase), 'in', `hole ${i + 1} in the cup`); eq(await g(i => __golf.sc[i] === __golf.holes[i].best, i), true, `hole ${i + 1} in the computer's number`); if (i < 2) await p.click('[data-a=next]'); }
+ok(/Round of \d+, 3 under par/.test(await t('#say')), await t('#say')); eq(await g(() => Object.keys(__golf.S.rounds).length), 1, 'round saved');
+{ const r = await g(() => __golf.result()), L = r.split('\n'); eq(L.length, 5, 'result has five lines'); ok(L.slice(1, 4).every(l => l.endsWith('⛳')) && L[4].endsWith('3 under par'), r); }
+await p.click('[data-a=copy]'); await p.waitForTimeout(150); ok(await p.locator('#dlg[open]').count() || (await t('[data-a=copy]')) === 'Copied', 'copy, or a box to copy from'); if (await p.locator('#dlg[open]').count()) await p.click('#dlg button');
+await p.click('[data-a=watch]'); await p.waitForTimeout(200); ok((await t('#say')).includes('computer'), 'watch the computer'); await p.waitForFunction(() => __golf.phase === 'in', null, {timeout: 30000}); eq(await g(() => __golf.sc.length), 3, 'watching changes no score');
+await p.reload(); await p.waitForFunction(() => __golf.h && __golf.holes.filter(Boolean).length === 3, null, {timeout: 60000}); eq(await g(() => __golf.phase), 'in', 'the day is done after a reload'); ok(/tomorrow/.test(await t('#sub')), 'come back tomorrow');
+await g(() => { const d = new Date(), k = n => { const e = new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); return e.toLocaleDateString('en-CA'); }; for (const n of [1, 2]) __golf.S.rounds[k(n)] = {sc: [2, 2, 2], par: [2, 3, 3]}; __golf.open(k(0), true); }); await all(); ok((await t('#sub')).startsWith('3 days in a row'), await t('#sub'));
+await p.click('[data-a=prac]'); await all(); eq(await t('#when'), 'Practice course', 'practice'); await play(); await p.click('[data-a=day]'); await all(); eq(await g(() => Object.keys(__golf.S.rounds).length), 3, 'practice is not counted');
+// water: find a course with some and hit it in
+{ let r = null; for (let s = 1; s < 30 && !r; s++) { await g(s => __golf.open('p' + s, false), s); await all(); r = await g(() => { for (let i = 0; i < 3; i++) { const H = __golf.holes[i]; for (const w of H.water) for (let a = 0; a < 360; a += 3) for (const v of [300, 500, 700]) { const c = Math.cos(a / 57.3) * v, q = Math.sin(a / 57.3) * v; if (Core.shoot(H, H.tee[0], H.tee[1], c, q, 0).end === 5) return [i, c, q]; } } return null; }); }
+  ok(!!r, 'found a pond'); await g(i => __golf.goto(i), r[0]); await g(r => { __golf.gt = 0; __golf.putt(r[1], r[2]); }, r); await p.waitForFunction(() => __golf.n === 2 && __golf.phase === 'aim', null, {timeout: 9000}); eq(await g(() => [__golf.b.x, __golf.b.y].join() === __golf.h.tee.join()), true, 'water: a stroke, and back where you were'); }
+// the limit
+await g(() => { __golf.open('p7', false); }); await all(); for (let i = 0; i < 9 && await g(() => __golf.phase) !== 'in'; i++) { await g(() => __golf.putt(12, 0)); await p.waitForTimeout(80); await still(); } eq(await g(() => __golf.sc[0]), 8, 'eight and out'); ok((await t('#say')).includes('limit'), 'says so');
+await p.finish(); done('daily three in the browser');
